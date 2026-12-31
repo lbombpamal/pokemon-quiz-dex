@@ -753,6 +753,11 @@
   .btn-partner { background: var(--blue); color: #FFFFFF; border: none; min-height: 46px; border-radius: 13px; font-family: 'Jua', sans-serif; font-size: 17px; cursor: pointer; }
   .btn-close { background: var(--bg); color: var(--ink); border: 2px solid var(--line); min-height: 42px; border-radius: 12px; font-weight: 800; cursor: pointer; }
 </style>
+  <style>
+    .app { max-width: 100% !important; padding: 6px 8px 16px !important; }
+    .forest-wrap { min-height: calc(100vh - 96px) !important; height: calc(100vh - 96px) !important; }
+    .battle-layout { min-height: calc(100vh - 96px) !important; }
+  </style>
 </head>
 <body>
   <!-- GRAND CAPTURE CELEBRATION OVERLAY -->
@@ -800,15 +805,16 @@
       <div class="pill-stat" id="coinPill">💰 100</div>
       <button class="sound-btn" id="bgmBtn" type="button" title="BGM 켜기/끄기">🎵</button>
       <button class="sound-btn" id="soundBtn" type="button">🔊</button>
+      <button class="sound-btn" id="menuToggleBtn" type="button" title="메뉴" style="background:#0F172A;color:#FFF;min-width:44px;font-size:20px;">☰</button>
     </div>
   </header>
 
-  <nav class="main-tabs">
-    <button class="main-tab active" data-tab="catch" type="button">포켓몬 탐험</button>
-    <button class="main-tab" data-tab="daily" type="button">볼 10문제</button>
-    <button class="main-tab" data-tab="dex" type="button">전체 도감</button>
-    <button class="main-tab" data-tab="shop" type="button">🛍️ 상점·진화</button>
-    <button class="main-tab" data-tab="settings" type="button">⚙️ 설정</button>
+  <nav class="main-tabs" id="drawerTabs" style="display:none;position:fixed;top:62px;right:12px;z-index:950;flex-direction:column;gap:6px;background:rgba(255,255,255,0.98);border:3px solid #1E293B;border-radius:18px;padding:10px;min-width:190px;box-shadow:0 10px 24px rgba(0,0,0,0.28);">
+    <button class="main-tab active" data-tab="catch" type="button" style="text-align:left;width:100%;">🌲 포켓몬 탐험</button>
+    <button class="main-tab" data-tab="daily" type="button" style="text-align:left;width:100%;">🎯 볼 10문제</button>
+    <button class="main-tab" data-tab="dex" type="button" style="text-align:left;width:100%;">📖 전체 도감</button>
+    <button class="main-tab" data-tab="shop" type="button" style="text-align:left;width:100%;">🛍️ 상점·진화</button>
+    <button class="main-tab" data-tab="settings" type="button" style="text-align:left;width:100%;">⚙️ 설정</button>
   </nav>
 
   <!-- TAB 1: CATCH (Starts with Forest Overworld -> bumps ball -> Quiz Battle!) -->
@@ -2456,12 +2462,32 @@
     if (e.target.id === 'modalBg') document.getElementById('modalBg').classList.remove('open');
   });
 
+  // Top-right hamburger menu drawer toggle (gives maximum fullscreen game space!)
+  const menuToggleBtn = document.getElementById('menuToggleBtn');
+  const drawerTabs = document.getElementById('drawerTabs');
+  if (menuToggleBtn && drawerTabs) {
+    menuToggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = drawerTabs.style.display === 'flex';
+      drawerTabs.style.display = open ? 'none' : 'flex';
+      menuToggleBtn.textContent = open ? '☰' : '✕';
+    });
+    document.addEventListener('click', (e) => {
+      if (drawerTabs.style.display === 'flex' && !drawerTabs.contains(e.target) && e.target !== menuToggleBtn) {
+        drawerTabs.style.display = 'none';
+        menuToggleBtn.textContent = '☰';
+      }
+    });
+  }
+
   // Wire navigation & filters
   document.querySelectorAll('.main-tab').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.main-tab').forEach(b => b.classList.toggle('active', b === btn));
       document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
       document.getElementById(`view-${btn.dataset.tab}`).classList.add('active');
+      if (drawerTabs) drawerTabs.style.display = 'none';
+      if (menuToggleBtn) menuToggleBtn.textContent = '☰';
       if (btn.dataset.tab === 'daily') renderDaily();
       if (btn.dataset.tab === 'dex') renderDex();
       if (btn.dataset.tab === 'shop') renderShop();
