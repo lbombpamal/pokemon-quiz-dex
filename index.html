@@ -216,7 +216,21 @@
     width: 100%; height: 100%; object-fit: contain;
     filter: drop-shadow(0 12px 10px rgba(0,0,0,0.28));
   }
-  .stage-poke.shiny img { filter: hue-rotate(42deg) saturate(1.25) drop-shadow(0 12px 12px rgba(250,204,21,0.55)); }
+  .stage-poke.shiny img, img.shiny {
+    filter: hue-rotate(48deg) saturate(1.45) brightness(1.06) drop-shadow(0 0 14px rgba(250,204,21,0.85)) !important;
+  }
+  .dex-slot.shiny-card {
+    border-color: #EAB308 !important;
+    background: linear-gradient(180deg, #FEFCE8 0%, #FFFFFF 100%) !important;
+    box-shadow: 0 3px 0 #CA8A04, 0 0 10px rgba(250,204,21,0.45);
+  }
+  .dex-shiny-tag {
+    position: absolute; top: 4px; left: 4px; z-index: 3;
+    background: linear-gradient(135deg, #F59E0B, #FDE047);
+    color: #1E293B; border: 1.5px solid #1E293B;
+    border-radius: 999px; font-size: 9px; font-weight: 900; padding: 1px 5px;
+    line-height: 1.2;
+  }
   .stage-emblem {
     width: 100%; height: 100%; border-radius: 18px; display: flex; flex-direction: column;
     align-items: center; justify-content: center; color: #FFFFFF; font-family: 'Jua', sans-serif;
@@ -1383,6 +1397,7 @@
 
     <div class="selector-row" id="dexTypeFilter">
       <button class="seg-btn active" data-type="all" type="button">전체</button>
+      <button class="seg-btn" data-type="shiny" id="dexShinyTabBtn" type="button" style="border-color:#CA8A04;background:#FEF9C3;color:#854D0E;">✨ 이로치 (0)</button>
       <button class="seg-btn" data-type="mega" type="button">🧬 메가진화 (48)</button>
       <button class="seg-btn" data-type="caught" type="button">잡은 것만</button>
       <button class="seg-btn" data-type="legend" type="button">전설·환상</button>
@@ -2240,7 +2255,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       if (!pool.length) pool = DEX;
       currentPoke = pool[Math.floor(Math.random() * pool.length)];
     }
-    isShiny = Math.random() < 0.08;
+    isShiny = Math.random() < 0.12;
     busy = false;
     hintUsed = false;
 
@@ -2252,18 +2267,19 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
 
     currentCP = rollPokemonCP(currentPoke, encounterTier);
     resetBattleTrainer();
-    document.getElementById('pokeName').textContent = (isShiny ? '✨ ' : '') + currentPoke.name;
+    document.getElementById('pokeName').textContent = (isShiny ? '✨ 이로치! ' : '') + currentPoke.name;
     const tEl = document.getElementById('pokeType');
-    tEl.textContent = `${currentPoke.type1}${currentPoke.type2 ? '·' + currentPoke.type2 : ''} · ⚡CP ${currentCP}`;
-    tEl.style.background = TYPE_COLOR[currentPoke.type1] || '#64748B';
+    tEl.textContent = `${currentPoke.type1}${currentPoke.type2 ? '·' + currentPoke.type2 : ''} · ⚡CP ${currentCP}${isShiny ? ' · ✨이로치!' : ''}`;
+    tEl.style.background = isShiny ? 'linear-gradient(135deg,#D97706,#EAB308)' : (TYPE_COLOR[currentPoke.type1] || '#64748B');
     document.getElementById('legendTag').style.display = (currentPoke.legend || currentPoke.mega) ? 'inline-block' : 'none';
     document.getElementById('legendTag').textContent = currentPoke.mega ? '🧬 메가진화' : '전설·환상';
     document.getElementById('legendTag').style.background = currentPoke.mega ? '#7C3AED' : '#D97706';
 
     const sp = document.getElementById('stagePoke');
-    sp.classList.remove('hidden', 'enter');
+    sp.classList.remove('hidden', 'enter', 'shiny');
     void sp.offsetWidth;
     sp.classList.add('enter');
+    if (isShiny) sp.classList.add('shiny');
     sp.innerHTML = pokemonVisualHTML(currentPoke, isShiny);
     beep([[392, 0.08, 0, 'triangle'], [523.25, 0.1, 0.07, 'triangle'], [659.25, 0.14, 0.15, 'triangle']]);
 
@@ -3229,8 +3245,8 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
           const cs = document.getElementById('celebSub');
           if (co && cr && ch && cs) {
             cr.innerHTML = pokemonVisualHTML(poke, shiny);
-            ch.textContent = `${trainerName}님이 ${poke.name}을(를) 잡았다!`;
-            cs.textContent = `⚡CP ${currentCP} · ${isNew ? '🌟 신규 도감 · ' : ''}사탕 +${gotCandy}${ballDropMsg}`;
+            ch.textContent = `${trainerName}님이 ${shiny ? '✨ 이로치 ' : ''}${poke.name}을(를) 잡았다!`;
+            cs.textContent = `⚡CP ${currentCP} · ${shiny ? '✨ 이로치 보너스 +150코인·💎돌 +1 · ' : ''}${isNew ? '🌟 신규 도감 · ' : ''}사탕 +${gotCandy}${ballDropMsg}`;
             co.classList.add('open');
           }
         }, 2550);
@@ -3407,9 +3423,16 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     const grid = document.getElementById('dexGrid');
     grid.innerHTML = '';
 
+    const shinyBtn = document.getElementById('dexShinyTabBtn');
+    if (shinyBtn) {
+      const shinyTotal = DEX.filter(x => { const ee = getDexEntry(x.id); return !!(ee && ee.shiny); }).length;
+      shinyBtn.textContent = `✨ 이로치 (${shinyTotal})`;
+    }
+
     const filtered = DEX.filter(p => {
       if (q && !p.name.toLowerCase().includes(q) && !String(p.id).includes(q)) return false;
       const e = getDexEntry(p.id);
+      if (dexFilter === 'shiny') return !!(e && e.shiny);
       if (dexFilter === 'mega') return !!p.mega;
       if (dexFilter === 'caught') return !!(e && e.count > 0);
       if (dexFilter === 'legend') return p.legend;
@@ -3418,32 +3441,40 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       return true;
     });
 
+    if (dexFilter === 'shiny' && !filtered.length) {
+      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:34px 16px;background:#FEFCE8;border:3px dashed #EAB308;border-radius:18px;font-family:'Jua',sans-serif;font-size:19px;color:#854D0E;">✨ 아직 잡은 이로치(색이 다른 포켓몬)가 없어요!<br><span style="font-size:15px;color:#92400E;">숲속에서 12% 확률로 반짝이며 나타나요!</span></div>`;
+      return;
+    }
+
     const visible = filtered.slice(0, dexLimit);
     visible.forEach(p => {
       const e = getDexEntry(p.id);
       const caught = !!(e && e.count > 0);
+      const hasShiny = !!(e && e.shiny);
+      const showAsShiny = hasShiny && (dexFilter === 'shiny' || true);
       const slot = document.createElement('div');
-      slot.className = 'dex-slot' + (caught ? ' caught' : ' locked') + (p.legend ? ' legend' : '') + (p.id === partnerId ? ' partner' : '');
+      slot.className = 'dex-slot' + (caught ? ' caught' : ' locked') + (p.legend ? ' legend' : '') + (hasShiny ? ' shiny-card' : '') + (p.id === partnerId ? ' partner' : '');
       const thumb = document.createElement('div');
       thumb.className = 'dex-thumb';
       const bg = TYPE_COLOR[p.type1] || '#64748B';
       if (FEATURED_IMG[p.id]) {
         thumb.style.background = '#FFFFFF';
-        thumb.innerHTML = `<img src="${FEATURED_IMG[p.id]}" alt="${p.name}">`;
+        thumb.innerHTML = `<img src="${FEATURED_IMG[p.id]}" alt="${p.name}" class="${showAsShiny ? 'shiny' : ''}">`;
       } else {
         thumb.style.background = bg;
         thumb.innerHTML = `<span class="ph-lbl" style="font-size:10px;color:#fff;font-weight:800;">${p.type1}</span>`;
         const img = document.createElement('img');
         img.alt = p.name;
+        if (showAsShiny) img.className = 'shiny';
         img.style.opacity = '0';
         img.style.transition = 'opacity 0.2s';
         thumb.appendChild(img);
         enqueueSprite(img, p.img, bg, p.type1, myToken);
       }
-      slot.innerHTML = `${p.legend ? '<span class="dex-crown">👑</span>' : ''}${caught ? `<span class="dex-badge">×${e.count}</span>` : ''}`;
+      slot.innerHTML = `${hasShiny ? '<span class="dex-shiny-tag">✨이로치</span>' : ''}${p.legend ? '<span class="dex-crown">👑</span>' : ''}${caught ? `<span class="dex-badge">×${e.count}</span>` : ''}`;
       slot.appendChild(thumb);
       const num = document.createElement('div'); num.className = 'dex-num'; num.textContent = `No.${String(p.id).padStart(4,'0')}`;
-      const nm = document.createElement('div'); nm.className = 'dex-name'; nm.textContent = p.name;
+      const nm = document.createElement('div'); nm.className = 'dex-name'; nm.textContent = (hasShiny ? '✨ ' : '') + p.name;
       slot.appendChild(num); slot.appendChild(nm);
       slot.addEventListener('click', () => openModal(p));
       grid.appendChild(slot);
