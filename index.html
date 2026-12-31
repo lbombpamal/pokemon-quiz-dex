@@ -6375,6 +6375,20 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         if (arTier === 'raid') { setStones(getStones() + 2); addBallCount('safari', 5); extra = ' · 💎진화의 돌+2 · 🟢사파리볼+5'; }
         else if (arTier === 'boss') { setStones(getStones() + 1); extra = ' · 💎진화의 돌 +1'; }
         else if (arTier === 'mid') { addBallCount('normal', 1); extra = ' · 🔴몬스터볼 +1'; }
+        // Level up every team member that fought together (no duplicate consumed, max Lv.10!)
+        const lvUpNames = [];
+        arState.myTeam.forEach(f => {
+          const cur = getDexEntry(f.p.id);
+          if (!cur || (cur.lv || 1) >= 10) return;
+          cur.lv = Math.min(10, (cur.lv || 1) + 1);
+          cur.bestCP = (cur.bestCP || 500) + 55 + Math.floor(Math.random() * 41);
+          cur.hpB = (cur.hpB || 0) + 12 + Math.floor(Math.random() * 19);
+          cur.atkB = (cur.atkB || 0) + 4 + Math.floor(Math.random() * 7);
+          cur.defB = (cur.defB || 0) + 3 + Math.floor(Math.random() * 7);
+          setDexEntry(f.p.id, cur);
+          lvUpNames.push(`${f.p.name}(Lv.${cur.lv})`);
+        });
+        if (lvUpNames.length) extra += ` · ⬆️ ${lvUpNames.length}마리 레벨업!`;
         updateHud();
         const winMsg = `🎉 ${arState.isRaid ? '레이드 보스 토벌 성공!!' : '3 vs 3 완전 승리!'} 보상: 🪙+${rewardCoin} · XP+${rewardXp}${extra}!${arState.isRaid ? ' 곧바로 ✨ 이로치 보스 포획 찬스로 이동!' : ' (대기실로 복귀)'}`;
         log.textContent = winMsg;
