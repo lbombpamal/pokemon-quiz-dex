@@ -8,7 +8,15 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>포켓몬 퀴즈 도감</title>
+<script>
+  try {
+    if (sessionStorage.getItem('pkc_skip_cs') === '1' || localStorage.getItem('pkc_trainer_char')) {
+      document.documentElement.classList.add('skip-cs-once');
+    }
+  } catch (e) {}
+</script>
 <style>
+  html.skip-cs-once #csOverlay, html.skip-cs-once #charSelectOverlay, html.skip-cs-once .char-select-overlay { display: none !important; opacity: 0 !important; pointer-events: none !important; }
   :root {
     --bg: #F3EDE2;
     --shell: #FFFFFF;
@@ -4835,6 +4843,8 @@
     btn.addEventListener('click', () => setTimeout(syncScrollLock, 20));
   });
   setTimeout(syncScrollLock, 60);
+  // Remove pre-paint skip class once JS takes over (so "캐릭터·이름 변경" button still works!)
+  setTimeout(() => document.documentElement.classList.remove('skip-cs-once'), 120);
 
   // Start on forest tab with rolling balls!
   // Lively periodic Pokemon idle roar / wing-flutter / wink sparkle!
