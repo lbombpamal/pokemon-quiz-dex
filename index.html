@@ -250,7 +250,7 @@
     animation: shinyStarFly 1.15s ease-out forwards;
   }
   .stage-poke.shiny img, img.shiny {
-    filter: hue-rotate(48deg) saturate(1.45) brightness(1.06) drop-shadow(0 0 14px rgba(250,204,21,0.85)) !important;
+    filter: drop-shadow(0 0 14px rgba(250,204,21,0.88)) !important;
   }
   .dex-slot.shiny-card {
     border-color: #EAB308 !important;
@@ -2220,8 +2220,20 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     return '초보 트레이너';
   }
 
+  function getShinySpriteUrl(p) {
+    if (!p || !p.id) return '';
+    return spriteBackendOk ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/${p.id}.png` : (p.img || '');
+  }
+
   function pokemonVisualHTML(p, shiny) {
-    if (p.img) return `<img src="${p.img}" alt="${p.name}" class="${shiny ? 'shiny' : ''}">`;
+    if (p.img) {
+      if (shiny) {
+        const sUrl = getShinySpriteUrl(p);
+        const fb = String(p.img).replace(/'/g, "\\'");
+        return `<img src="${sUrl}" alt="${p.name}" class="shiny" onerror="this.onerror=null;this.src='${fb}';">`;
+      }
+      return `<img src="${p.img}" alt="${p.name}">`;
+    }
     const c = TYPE_COLOR[p.type1] || '#64748B';
     return `<div class="stage-emblem" style="background:linear-gradient(145deg, ${c}, #1E293B);"><div class="em-num">No.${String(p.id).padStart(4,'0')}</div><div class="em-name">${p.name}</div><div class="em-gen">${p.gen}세대 · ${p.type1}</div></div>`;
   }
@@ -3690,15 +3702,19 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       const thumb = document.createElement('div');
       thumb.className = 'dex-thumb';
       const bg = TYPE_COLOR[p.type1] || '#64748B';
-      if (FEATURED_IMG[p.id]) {
+      if (showAsShiny) {
+        const sUrl = getShinySpriteUrl(p);
+        const fb = String(p.img || FEATURED_IMG[p.id] || '').replace(/'/g, "\\'");
+        thumb.style.background = '#FEFCE8';
+        thumb.innerHTML = `<img src="${sUrl}" alt="${p.name}" class="shiny" onerror="this.onerror=null;this.src='${fb}';">`;
+      } else if (FEATURED_IMG[p.id]) {
         thumb.style.background = '#FFFFFF';
-        thumb.innerHTML = `<img src="${FEATURED_IMG[p.id]}" alt="${p.name}" class="${showAsShiny ? 'shiny' : ''}">`;
+        thumb.innerHTML = `<img src="${FEATURED_IMG[p.id]}" alt="${p.name}">`;
       } else {
         thumb.style.background = bg;
         thumb.innerHTML = `<span class="ph-lbl" style="font-size:10px;color:#fff;font-weight:800;">${p.type1}</span>`;
         const img = document.createElement('img');
         img.alt = p.name;
-        if (showAsShiny) img.className = 'shiny';
         img.style.opacity = '0';
         img.style.transition = 'opacity 0.2s';
         thumb.appendChild(img);
