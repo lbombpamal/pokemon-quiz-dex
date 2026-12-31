@@ -1398,8 +1398,8 @@
     <div id="arControls" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px;">
       <button id="arAtkBtn" type="button" style="min-height:52px;border:3px solid #1E293B;border-radius:14px;background:#38BDF8;color:#0F172A;font-family:'Jua',sans-serif;font-size:14.5px;cursor:pointer;box-shadow:0 3px 0 #1E293B;">⚡ 공격</button>
       <button id="arSpBtn" type="button" style="min-height:52px;border:3px solid #1E293B;border-radius:14px;background:linear-gradient(135deg,#F97316,#EF4444);color:#FFF;font-family:'Jua',sans-serif;font-size:14.5px;cursor:pointer;box-shadow:0 3px 0 #1E293B;">🔥 필살기 (3)</button>
-      <button id="arDefBtn" type="button" style="min-height:52px;border:3px solid #1E293B;border-radius:14px;background:#93C5FD;color:#0F172A;font-family:'Jua',sans-serif;font-size:14.5px;cursor:pointer;box-shadow:0 3px 0 #1E293B;">🛡️ 방어</button>
-      <button id="arHealBtn" type="button" style="min-height:52px;border:3px solid #1E293B;border-radius:14px;background:#4ADE80;color:#0F172A;font-family:'Jua',sans-serif;font-size:14.5px;cursor:pointer;box-shadow:0 3px 0 #1E293B;">💖 회복 (2)</button>
+      <button id="arDefBtn" type="button" style="min-height:52px;border:3px solid #1E293B;border-radius:14px;background:#93C5FD;color:#0F172A;font-family:'Jua',sans-serif;font-size:14.5px;cursor:pointer;box-shadow:0 3px 0 #1E293B;">🛡️ 방어 (2)</button>
+      <button id="arHealBtn" type="button" style="min-height:52px;border:3px solid #1E293B;border-radius:14px;background:#4ADE80;color:#0F172A;font-family:'Jua',sans-serif;font-size:14.5px;cursor:pointer;box-shadow:0 3px 0 #1E293B;">💖 회복 (1)</button>
     </div>
     <button id="arStartBtn" type="button" style="width:100%;min-height:48px;margin-top:8px;border:3px solid #1E293B;border-radius:14px;background:#FDE047;color:#0F172A;font-family:'Jua',sans-serif;font-size:18px;cursor:pointer;box-shadow:0 3px 0 #1E293B;">⚔️ 새 배틀 시작!</button>
 
@@ -5904,7 +5904,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
 
     arState = {
       myTeam, myIdx: 0, enemyTeam, enemyIdx: 0,
-      spLeft: 4, healLeft: 2, turn: 1, guarding: false, active: true
+      spLeft: 3, defLeft: 2, healLeft: 1, turn: 1, guarding: false, active: true
     };
     arBusy = false;
     const sh = document.getElementById('arMyShield');
@@ -5912,6 +5912,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     arSyncFightersUI();
 
     document.getElementById('arSpBtn').textContent = `🔥 필살기 (${arState.spLeft})`;
+    document.getElementById('arDefBtn').textContent = `🛡️ 방어 (${arState.defLeft})`;
     document.getElementById('arHealBtn').textContent = `💖 회복 (${arState.healLeft})`;
     arSetTurnUI(true);
     document.getElementById('arLog').textContent = `⚔️ 3 vs 3 팀 배틀 시작! 1번 ${arState.myP.name} vs ${arState.enemyP.name}!`;
@@ -5976,8 +5977,9 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
   }
   function arTurn(move) {
     if (!arState || !arState.active || arBusy) return;
-    if (move === 'sp' && arState.spLeft <= 0) { document.getElementById('arLog').textContent = '필살기를 다 썼어요! 일반 공격이나 방어를 써 보세요.'; return; }
-    if (move === 'heal' && arState.healLeft <= 0) { document.getElementById('arLog').textContent = '회복 포션을 다 썼어요!'; return; }
+    if (move === 'sp' && arState.spLeft <= 0) { document.getElementById('arLog').textContent = '필살기(3회)를 다 썼어요! 일반 공격이나 방어를 써 보세요.'; return; }
+    if (move === 'def' && arState.defLeft <= 0) { document.getElementById('arLog').textContent = '방어(2회)를 다 썼어요! 공격하거나 회복을 써 보세요.'; return; }
+    if (move === 'heal' && arState.healLeft <= 0) { document.getElementById('arLog').textContent = '회복(1회)을 이미 썼어요!'; return; }
     arBusy = true;
     arSetTurnUI(false);
     const log = document.getElementById('arLog');
@@ -5988,6 +5990,8 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     const curEn = arState.enemyTeam[arState.enemyIdx];
 
     if (move === 'def') {
+      arState.defLeft -= 1;
+      document.getElementById('arDefBtn').textContent = `🛡️ 방어 (${arState.defLeft})`;
       arState.guarding = true;
       if (sh) sh.style.display = 'block';
       arSpawnDmg('arMySpriteWrap', '🛡️ 방어 태세!', '#7DD3FC');
