@@ -2483,6 +2483,23 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       setBalls(getBalls() + 2);
       setCandy(getCandy() + 2);
       setStones(getStones() + 1);
+      // Exp. Share: Every caught Pokemon gains +35 XP on Trainer level-up (100 XP => +1 Lv, max Lv.10!)
+      const lvs = newLv - oldLv;
+      DEX.forEach(pk => {
+        const cur = getDexEntry(pk.id);
+        if (!cur || (cur.count || 0) <= 0 || (cur.lv || 1) >= 10) return;
+        cur.pxp = (cur.pxp || 0) + 35 * lvs;
+        while (cur.pxp >= 100 && (cur.lv || 1) < 10) {
+          cur.pxp -= 100;
+          cur.lv = Math.min(10, (cur.lv || 1) + 1);
+          cur.bestCP = (cur.bestCP || 500) + 55 + Math.floor(Math.random() * 41);
+          cur.hpB = (cur.hpB || 0) + 12 + Math.floor(Math.random() * 19);
+          cur.atkB = (cur.atkB || 0) + 4 + Math.floor(Math.random() * 7);
+          cur.defB = (cur.defB || 0) + 3 + Math.floor(Math.random() * 7);
+        }
+        if ((cur.lv || 1) >= 10) cur.pxp = 0;
+        setDexEntry(pk.id, cur);
+      });
       beep([[523.25,0.08,0],[659.25,0.08,0.08],[783.99,0.08,0.16],[1046.5,0.28,0.24]]);
       const sb = document.getElementById('statusBanner');
       if (sb) sb.textContent = `🎊 레벨업! Lv.${newLv} 달성! 💎진화의 돌 +1 · 볼 +2 · 사탕 +2!`;
@@ -4074,7 +4091,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         <span style="text-align:right;">${val}</span>
       </div>`;
     document.getElementById('modalMeta').innerHTML =
-      `<div style="margin-bottom:6px;">${caught ? `Lv.${e.lv || 1} · 보유 중 ×${e.count}` + (e.bestCP ? ` · 최고 ⚡CP ${e.bestCP}` : '') : '아직 잡지 못한 포켓몬이에요 (기본 능력치)'}</div>` +
+      `<div style="margin-bottom:6px;">${caught ? `Lv.${e.lv || 1}${(e.lv || 1) < 10 ? ` (XP ${e.pxp || 0}/100)` : ' MAX'} · 보유 중 ×${e.count}` + (e.bestCP ? ` · 최고 ⚡CP ${e.bestCP}` : '') : '아직 잡지 못한 포켓몬이에요 (기본 능력치)'}</div>` +
       `<div style="display:inline-flex;align-items:center;gap:6px;background:${starInfo.perfect ? 'linear-gradient(135deg,#FEF08A,#FDBA74)' : '#FFFBEB'};border:2px solid ${starInfo.col};border-radius:999px;padding:3px 12px;margin-bottom:8px;font-family:'Jua',sans-serif;font-size:16px;color:${starInfo.col};${starInfo.perfect ? 'box-shadow:0 0 12px rgba(245,158,11,0.75);' : ''}">
         <span style="font-size:19px;letter-spacing:1px;">${starInfo.txt}</span>
         <span style="font-size:13px;">${starInfo.label}</span>
