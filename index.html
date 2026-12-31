@@ -6433,7 +6433,14 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     const grid = document.getElementById('arTeamGrid');
     const selEl = document.getElementById('arTeamSelected');
     const caught = DEX.filter(p => (getDexEntry(p.id)?.count || 0) > 0)
-      .sort((a, b) => ((getDexEntry(b.id)?.bestCP || 0) + (getDexEntry(b.id)?.lv || 1) * 100) - ((getDexEntry(a.id)?.bestCP || 0) + (getDexEntry(a.id)?.lv || 1) * 100));
+      .sort((a, b) => {
+        const ea = getDexEntry(a.id), eb = getDexEntry(b.id);
+        const sa = getPokemonStats(a, ea?.lv || 1, ea?.bestCP || 500, ea);
+        const sb = getPokemonStats(b, eb?.lv || 1, eb?.bestCP || 500, eb);
+        const pa = sa.hp * 0.5 + sa.atk * 2.2 + sa.def * 1.8 + (ea?.perfect ? 400 : 0);
+        const pb = sb.hp * 0.5 + sb.atk * 2.2 + sb.def * 1.8 + (eb?.perfect ? 400 : 0);
+        return pb - pa;
+      });
     if (!caught.length) {
       grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:18px;color:#64748B;font-weight:700;">아직 잡은 포켓몬이 없어요!</div>`;
       return;
@@ -6448,9 +6455,11 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     if (selEl) selEl.textContent = `출전 순서 (${arMyTeamIds.length}/${cap}): ` + arMyTeamIds.map((id, i) => `${i + 1}️⃣ ${DEX_MAP[id]?.name || ''}`).join(' → ');
     grid.innerHTML = caught.slice(0, 60).map(p => {
       const e = getDexEntry(p.id);
+      const stInfo = getStatStars(getPokemonStats(p, e.lv || 1, e.bestCP || 500, e), e);
       const order = arMyTeamIds.indexOf(p.id);
       return `<button type="button" data-ar-pick="${p.id}" style="position:relative;background:${order >= 0 ? '#FEF08A' : '#FFF'};border:${order >= 0 ? '3px solid #D97706' : '2px solid #CBD5E1'};border-radius:12px;padding:6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;">
         ${order >= 0 ? `<span style="position:absolute;top:2px;left:4px;font-size:12px;font-weight:900;">${order + 1}️⃣</span>` : ''}
+        <span style="position:absolute;top:2px;right:4px;font-size:${stInfo.perfect ? '12px' : '9px'};font-weight:900;color:${stInfo.col};letter-spacing:-1px;">${stInfo.txt}</span>
         <img src="${e.shiny ? getShinySpriteUrl(p) : p.img}" style="width:52px;height:52px;object-fit:contain;">
         <div style="font-size:11px;font-weight:800;line-height:1.1;">${e.shiny ? '✨' : ''}${p.name}</div>
         <div style="font-size:10px;color:#2563EB;font-weight:800;">Lv.${e.lv || 1} · ⚡${e.bestCP || 500}</div>
