@@ -805,6 +805,7 @@
       <div class="pill-stat" id="coinPill">💰 100</div>
       <button class="sound-btn" id="bgmBtn" type="button" title="BGM 켜기/끄기">🎵</button>
       <button class="sound-btn" id="soundBtn" type="button">🔊</button>
+      <button class="sound-btn" id="fsBtn" type="button" title="전체화면">⛶</button>
       <button class="sound-btn" id="menuToggleBtn" type="button" title="메뉴" style="background:#0F172A;color:#FFF;min-width:44px;font-size:20px;">☰</button>
     </div>
   </header>
@@ -2461,6 +2462,23 @@
   document.getElementById('modalBg').addEventListener('click', (e) => {
     if (e.target.id === 'modalBg') document.getElementById('modalBg').classList.remove('open');
   });
+
+  // True fullscreen toggle button (hides Chrome URL bar on tablet!)
+  const fsBtn = document.getElementById('fsBtn');
+  if (fsBtn) {
+    fsBtn.addEventListener('click', () => {
+      const el = document.documentElement;
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        const req = el.requestFullscreen || el.webkitRequestFullscreen;
+        if (req) req.call(el).catch(() => {});
+        fsBtn.textContent = '🗗';
+      } else {
+        const ex = document.exitFullscreen || document.webkitExitFullscreen;
+        if (ex) ex.call(document).catch(() => {});
+        fsBtn.textContent = '⛶';
+      }
+    });
+  }
 
   // Top-right hamburger menu drawer toggle (gives maximum fullscreen game space!)
   const menuToggleBtn = document.getElementById('menuToggleBtn');
