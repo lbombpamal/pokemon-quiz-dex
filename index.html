@@ -4662,11 +4662,11 @@
 
   // ===== 30-DAY ATTENDANCE CHECK =====
   const ATTEND_REWARDS = {
-    5:  { label: '🔴 몬스터볼 +3', give: () => addBallCount('normal', 3) },
-    10: { label: '🔵 수퍼볼 +3', give: () => addBallCount('super', 3) },
-    15: { label: '🟡 하이퍼볼 +3', give: () => addBallCount('ultra', 3) },
-    20: { label: '🟣 마스터볼 +2', give: () => addBallCount('master', 2) },
-    25: { label: '🔴+5 · 💎돌+1', give: () => { addBallCount('normal', 5); setStones(getStones() + 1); } },
+    5:  { label: '🔴 몬스터볼 +9', give: () => addBallCount('normal', 9) },
+    10: { label: '🔵 수퍼볼 +9', give: () => addBallCount('super', 9) },
+    15: { label: '🟡 하이퍼볼 +9', give: () => addBallCount('ultra', 9) },
+    20: { label: '🟣 마스터볼 +6', give: () => addBallCount('master', 6) },
+    25: { label: '🔴+15 · 💎돌+3', give: () => { addBallCount('normal', 15); setStones(getStones() + 3); } },
     30: { label: '💎돌+2·🟢사파리+1·🌈전설!', give: () => { setStones(getStones() + 2); addBallCount('safari', 1); setNum('pkc_legend_ticket', getNum('pkc_legend_ticket', 0) + 1); } }
   };
   function renderAttend() {
@@ -4678,7 +4678,7 @@
     const days = getNum('pkc_attend_days', 0);
     const doneToday = localStorage.getItem('pkc_attend_last') === todayKey();
     const tickets = getNum('pkc_legend_ticket', 0);
-    sub.textContent = `현재 누적 출석 ${days}일 / 30일 · 매일 코인 +30 지급!`;
+    sub.textContent = `현재 누적 출석 ${days}일 / 30일 · 매일 🪙+30 & 🔴몬스터볼+5 지급!`;
     btn.disabled = doneToday;
     btn.textContent = doneToday ? '✅ 오늘 출석 완료!' : '📅 오늘 출석 체크!';
     btn.style.opacity = doneToday ? '0.6' : '1';
@@ -4694,7 +4694,7 @@
       const bd = got ? '#16A34A' : (d === 30 ? '#D97706' : (rw ? '#F59E0B' : '#CBD5E1'));
       html += `<div style="min-height:66px;border-radius:12px;border:2.5px solid ${bd};background:${bg};padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px;">
         <div style="font-family:'Jua',sans-serif;font-size:15px;color:${got ? '#15803D' : '#0F172A'};">${got ? '✅ ' : ''}${d}일</div>
-        <div style="font-size:10px;font-weight:800;color:${rw ? '#92400E' : '#64748B'};line-height:1.15;word-break:keep-all;">${rw ? rw.label : '🪙+30'}</div>
+        <div style="font-size:10px;font-weight:800;color:${rw ? '#92400E' : '#64748B'};line-height:1.15;word-break:keep-all;">${rw ? rw.label : '🪙+30 · 🔴+5'}</div>
       </div>`;
     }
     grid.innerHTML = html;
@@ -4705,7 +4705,8 @@
     if (localStorage.getItem('pkc_attend_last') === todayKey()) return;
     let days = getNum('pkc_attend_days', 0) + 1;
     setCoins(getCoins() + 30);
-    let rewardMsg = `🎉 ${days}일차 출석 완료! 🪙 코인 +30`;
+    addBallCount('normal', 5);
+    let rewardMsg = `🎉 ${days}일차 출석 완료! 🪙 코인 +30 · 🔴 몬스터볼 +5`;
     const rw = ATTEND_REWARDS[days];
     if (rw) {
       rw.give();
