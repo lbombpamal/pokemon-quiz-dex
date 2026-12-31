@@ -776,7 +776,11 @@
       animation: pokeAliveRight 1.9s ease-in-out infinite !important;
       filter: drop-shadow(0 12px 14px rgba(0,0,0,0.28)) !important;
     }
-    .quiz-box { width: 100% !important; max-width: 100% !important; overflow-wrap: break-word !important; }
+    .quiz-box { width: 100% !important; max-width: 100% !important; overflow-wrap: break-word !important; background: linear-gradient(180deg, #FFFFFF 0%, #FFFDF4 100%) !important; color: #0F172A !important; }
+    .quiz-q, #quizQ { font-size: 24px !important; line-height: 1.45 !important; font-weight: 800 !important; color: #0F172A !important; }
+    .choice-btn, .choices button { font-size: 19px !important; font-weight: 800 !important; min-height: 54px !important; background: #F8FAFC !important; color: #0F172A !important; border: 2.5px solid #334155 !important; }
+    .choice-btn.correct, .choices button.correct { background: #BBF7D0 !important; border-color: #16A34A !important; color: #14532D !important; }
+    .choice-btn.wrong, .choices button.wrong { background: #FECACA !important; border-color: #DC2626 !important; color: #7F1D1D !important; }
     .region-bar { margin-bottom: 4px !important; }
     @media (max-width: 680px) {
       .battle-layout { grid-template-columns: minmax(0, 1fr) !important; }
@@ -981,9 +985,10 @@
 
       <h3 style="font-family:'Jua',sans-serif;font-size:18px;margin:14px 0 8px;">연령대 · 퀴즈 난이도</h3>
       <div class="selector-row" id="levels" style="flex-wrap:wrap;">
-        <button class="seg-btn blue active" data-level="all" type="button">전체(섞어서)</button>
+        <button class="seg-btn blue active" data-level="all" type="button">전체(학습 위주)</button>
         <button class="seg-btn blue" data-level="easy" type="button">🧸 유치원생</button>
         <button class="seg-btn blue" data-level="elem" type="button">🎒 초등 저학년</button>
+        <button class="seg-btn blue" data-level="fun" type="button">😄 넌센스·유머</button>
       </div>
     </div>
 
@@ -1403,26 +1408,64 @@
     return chosen;
   }
 
+  const WORLD_STUDY_BANK = [
+    { lv:'easy', kind:'study', cat:'나라·수도', q:'대한민국의 수도는 어디일까요?', opts:['서울','부산','제주','대구'], a:0, hint:'한강이 흐르는 가장 큰 도시!', exp:'서울은 대한민국의 수도예요!' },
+    { lv:'elem', kind:'study', cat:'나라·수도', q:'일본의 수도는 어디일까요?', opts:['도쿄','오사카','후쿠오카','삿포로'], a:0, hint:'동경이라고도 불러요!', exp:'도쿄는 일본의 수도예요!' },
+    { lv:'elem', kind:'study', cat:'나라·수도', q:'프랑스의 수도는 어디일까요?', opts:['파리','런던','로마','베를린'], a:0, hint:'에펠탑이 있는 도시!', exp:'파리는 프랑스의 수도예요!' },
+    { lv:'elem', kind:'study', cat:'나라·수도', q:'미국의 수도는 어디일까요?', opts:['워싱턴 D.C.','뉴욕','로스앤젤레스','시카고'], a:0, hint:'뉴욕이 아니라 백악관이 있는 도시!', exp:'미국의 수도는 워싱턴 D.C.예요!' },
+    { lv:'easy', kind:'study', cat:'유명 건물', q:'프랑스 파리에 있는 아주 높은 철탑은?', opts:['에펠탑','남산타워','피사의 사탑','자유의 여신상'], a:0, hint:'ㅇㅍㅌ!', exp:'에펠탑은 밤이 되면 반짝반짝 빛나요!' },
+    { lv:'elem', kind:'study', cat:'유명 건물', q:'이집트에 있는 거대한 세모 모양 무덤은?', opts:['피라미드','경복궁','콜로세움','만리장성'], a:0, hint:'사막에 있는 삼각형 건물!', exp:'피라미드는 옛날 이집트 왕들의 무덤이에요!' },
+    { lv:'easy', kind:'study', cat:'유명 건물', q:'서울에 있는 조선시대 가장 큰 궁궐은?', opts:['경복궁','청와대','롯데월드타워','한옥마을'], a:0, hint:'광화문 안쪽에 있어요!', exp:'경복궁은 서울 종로에 있는 아름다운 궁궐이에요!' },
+    { lv:'elem', kind:'study', cat:'유명 건물', q:'미국 뉴욕 앞바다에서 횃불을 든 동상은?', opts:['자유의 여신상','에펠탑','스핑크스','오페라하우스'], a:0, hint:'초록빛 큰 여신 동상!', exp:'프랑스가 미국에 선물한 유명한 동상이에요!' },
+    { lv:'elem', kind:'study', cat:'유명 건물', q:'중국에 있는 아주 길게 이어진 돌 성벽은?', opts:['만리장성','타지마할','콜로세움','빅벤'], a:0, hint:'만 리나 이어진 긴 성벽!', exp:'만리장성은 세계에서 가장 긴 성벽이에요!' },
+    { lv:'elem', kind:'study', cat:'유명 건물', q:'이탈리아에 있는 살짝 기울어진 탑은?', opts:['피사의 사탑','에펠탑','도쿄타워','남산타워'], a:0, hint:'옆으로 기울어진 하얀 탑!', exp:'땅이 물러서 조금 기울어진 채 서 있어요!' },
+    { lv:'elem', kind:'study', cat:'유명 건물', q:'인도에 있는 하얀 대리석으로 지은 건물은?', opts:['타지마할','피라미드','앙코르와트','콜로세움'], a:0, hint:'둥근 지붕이 아름다운 궁전!', exp:'왕이 왕비를 기억하며 지은 아름다운 건물이에요!' },
+    { lv:'elem', kind:'study', cat:'나라·도시', q:'빨간 2층 버스로 유명한 영국의 수도는?', opts:['런던','파리','마드리드','시드니'], a:0, hint:'큰 시계탑 빅벤이 있는 곳!', exp:'런던은 영국의 수도예요!' },
+    { lv:'easy', kind:'study', cat:'나라·도시', q:'피자와 스파게티가 유명한 나라는?', opts:['이탈리아','캐나다','브라질','이집트'], a:0, hint:'장화 모양 지도의 나라!', exp:'이탈리아는 맛있는 피자의 나라예요!' },
+    { lv:'easy', kind:'study', cat:'나라·도시', q:'캥거루와 코알라가 많이 사는 나라는?', opts:['호주','독일','중국','러시아'], a:0, hint:'남쪽 대륙의 나라!', exp:'호주의 시드니에는 오페라하우스가 있어요!' },
+    { lv:'easy', kind:'study', cat:'국어·어휘', q:'"크다"의 반대말은 무엇일까요?', opts:['작다','길다','높다','넓다'], a:0, hint:'조그만 개미처럼!', exp:'반대말 짝꿍: 크다 ↔ 작다!' },
+    { lv:'easy', kind:'study', cat:'국어·어휘', q:'"빠르다"의 반대말은 무엇일까요?', opts:['느리다','멀다','무겁다','차갑다'], a:0, hint:'거북이처럼 천천히!', exp:'토끼는 빠르고, 거북이는 느려요!' },
+    { lv:'easy', kind:'study', cat:'상식·과학', q:'낮에 우리를 따뜻하게 비춰 주는 별은?', opts:['태양','달','화성','금성'], a:0, hint:'하늘에 동그랗게 뜨는 해!', exp:'태양은 스스로 빛을 내는 별이에요!' },
+    { lv:'easy', kind:'study', cat:'상식·안전', q:'신호등에서 길을 건너도 되는 색은?', opts:['초록불','빨간불','노란불','보라불'], a:0, hint:'초록색 사람이 걷는 그림!', exp:'초록불에도 좌우를 꼭 살피고 건너요!' },
+    { lv:'elem', kind:'study', cat:'국어·속담', q:'"가는 말이 고와야 _____"에 들어갈 말은?', opts:['오는 말이 곱다','밥이 맛있다','잠이 잘 온다','비가 온다'], a:0, hint:'내가 예쁜 말을 하면?', exp:'친구에게 예쁜 말을 하면 나도 예쁜 말을 들어요!' },
+    { lv:'easy', kind:'study', cat:'상식·달력', q:'1년은 모두 몇 개월일까요?', opts:['12개월','10개월','7개월','24개월'], a:0, hint:'1월부터 12월까지!', exp:'1년은 열두 달이에요!' }
+  ];
+
   function buildFiveQuiz(lv) {
-    const useLv = lv === 'all' ? ['easy','elem'][genRandInt(0, 1)] : (lv === 'high' ? 'elem' : lv);
-    const studyItems = [];
-    for (let i = 0; i < 3; i++) studyItems.push(genDynamicStudy(useLv));
     const funPool = [...QUIZ_BANK.filter(q => q.kind === 'fun'), ...EXTRA_FUN];
-    const funItems = [];
-    for (let i = 0; i < 2; i++) {
-      const f = pickFresh(funPool);
-      if (f) funItems.push(f);
+    if (lv === 'fun') {
+      const onlyFun = [];
+      for (let i = 0; i < 5; i++) {
+        const f = pickFresh(funPool);
+        if (f) onlyFun.push(f);
+      }
+      return shuffle(onlyFun).slice(0, 5);
     }
-    const list = shuffle([...studyItems, ...funItems]).slice(0, 5);
+    const useLv = lv === 'all' ? ['easy','elem'][genRandInt(0, 1)] : (lv === 'high' ? 'elem' : lv);
+    // Education-first! Math + World/Countries/Landmarks/Korean/Common Sense; rare 12% chance of 1 fun bonus
+    const list = [
+      genDynamicStudy(useLv),
+      genDynamicStudy(useLv),
+      pickFresh(WORLD_STUDY_BANK),
+      pickFresh(WORLD_STUDY_BANK)
+    ].filter(Boolean);
+    if (Math.random() < 0.12) {
+      const f = pickFresh(funPool);
+      if (f) list.push(f);
+    } else {
+      const w = pickFresh(WORLD_STUDY_BANK) || genDynamicStudy(useLv);
+      if (w) list.push(w);
+    }
+    const shuffled = shuffle(list).slice(0, 5);
     if (lv === 'easy' && currentPoke) {
-      list[0] = {
+      shuffled[0] = {
         lv: 'easy', kind: 'trace', cat: '유치원 · 글씨 따라쓰기',
         q: `오른쪽 네모칸에 "${currentPoke.name}"을(를) 한 글자씩 따라 써 봐요!`,
         word: currentPoke.name.replace(/\s+/g, ''),
-        opts: [], a: 0, hint: '연한 회색 글씨 위를 손가락으로 따라 그리면 다음 글자가 나와요!', exp: '참 잘했어요! 최고예요!'
+        opts: [], a: 0, hint: '①번 동그라미에서 화살표 따라 그어 보세요!', exp: '참 잘했어요! 최고예요!'
       };
     }
-    return list;
+    return shuffled;
   }
 
   function getDexEntry(id) { return getJSON(`pkc_dex_${id}`, null); }
