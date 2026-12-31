@@ -2837,6 +2837,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       zone.className = 'throw-zone';
       zone.innerHTML = `
         <div class="ball-picker" id="ballPicker"></div>
+        <div id="throwPctBadge" style="margin:6px auto 4px;padding:6px 18px;border-radius:999px;border:3px solid #1E293B;background:#DCFCE7;color:#15803D;font-family:'Jua',sans-serif;font-size:clamp(20px,3.2vw,26px);line-height:1.2;box-shadow:0 3px 0 rgba(0,0,0,0.18);display:inline-block;"></div>
         <button class="throw-ball-btn ${chosenBall.cls}" id="throwBallBtn" type="button" aria-label="몬스터볼 던지기"></button>
         <div class="throw-label" id="throwLabel">${chosenBall.emoji} ${chosenBall.name} 던지기!</div>
         <div class="throw-sub" id="throwSub">${chosenBall.desc} · 터치해서 ${poke.name}을(를) 잡아요</div>
@@ -2844,9 +2845,29 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       optsEl.appendChild(zone);
 
       const picker = zone.querySelector('#ballPicker');
+      const pctBadge = zone.querySelector('#throwPctBadge');
       const throwBtn = zone.querySelector('#throwBallBtn');
       const throwLbl = zone.querySelector('#throwLabel');
       const throwSub = zone.querySelector('#throwSub');
+
+      function updatePctBadge(bt) {
+        if (!pctBadge) return;
+        const p = getCatchPct(bt.id, currentCP);
+        pctBadge.textContent = `🎯 포획 확률 ${p}%`;
+        if (p >= 70) {
+          pctBadge.style.background = '#DCFCE7';
+          pctBadge.style.color = '#15803D';
+          pctBadge.style.borderColor = '#16A34A';
+        } else if (p >= 40) {
+          pctBadge.style.background = '#FEF3C7';
+          pctBadge.style.color = '#B45309';
+          pctBadge.style.borderColor = '#D97706';
+        } else {
+          pctBadge.style.background = '#FEE2E2';
+          pctBadge.style.color = '#B91C1C';
+          pctBadge.style.borderColor = '#DC2626';
+        }
+      }
 
       const BALL_SVGS = {
         normal: `<svg viewBox="0 0 100 100" style="width:100%;height:100%;display:block;pointer-events:none;">
@@ -2953,10 +2974,11 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
             chosenBall = bt;
             const selPct = getCatchPct(bt.id, currentCP);
             applyBallVisual(throwBtn, bt);
+            updatePctBadge(bt);
             throwBtn.animate([{ transform: 'scale(0.84)' }, { transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 220 });
             beep([[523.25, 0.04, 0], [659.25, 0.05, 0.04]]);
             throwLbl.textContent = `${bt.emoji} ${bt.name} 던지기! (포획 ${selPct}%)`;
-            throwSub.textContent = `🎯 남은 기회 ${throwsLeft}/5번 · ⚡CP ${currentCP} · ${bt.desc}`;
+            throwSub.textContent = `🎯 남은 기회 ${throwsLeft}/5번 · ⚡CP ${currentCP} · 확률 ${selPct}% · ${bt.desc}`;
             renderBallPicker();
           });
           picker.appendChild(b);
@@ -2992,10 +3014,12 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         });
       }
       applyBallVisual(throwBtn, chosenBall);
+      updatePctBadge(chosenBall);
       renderBallPicker();
       renderMissedSummary(optsEl);
-      throwLbl.textContent = `${chosenBall.emoji} ${chosenBall.name} 던지기! (포획 ${getCatchPct(chosenBall.id, currentCP)}%)`;
-      throwSub.textContent = `🎯 남은 기회 ${throwsLeft}/5번 · ⚡CP ${currentCP} · ${chosenBall.desc}`;
+      const initPct = getCatchPct(chosenBall.id, currentCP);
+      throwLbl.textContent = `${chosenBall.emoji} ${chosenBall.name} 던지기! (포획 ${initPct}%)`;
+      throwSub.textContent = `🎯 남은 기회 ${throwsLeft}/5번 · ⚡CP ${currentCP} · 확률 ${initPct}% · ${chosenBall.desc}`;
 
       throwBtn.addEventListener('click', () => {
         if (throwBtn.classList.contains('flying') || throwsLeft <= 0) return;
@@ -3053,10 +3077,13 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
             throwBtn.classList.remove('flying');
             if (usedBall.id === 'safari' && getSafariBalls() <= 0) chosenBall = BALL_TYPES[0];
             applyBallVisual(throwBtn, chosenBall);
+            updatePctBadge(chosenBall);
             renderBallPicker();
+            const curPct = getCatchPct(chosenBall.id, currentCP);
+            throwLbl.textContent = `${chosenBall.emoji} ${chosenBall.name} 던지기! (포획 ${curPct}%)`;
             document.getElementById('statusBanner').textContent = `💨 앗! 빠져나갔어요! (남은 기회 ${throwsLeft}/5번)`;
             document.getElementById('quizFeedback').textContent = `더 좋은 볼을 골라 다시 던져 보세요! (${usedBall.name} 확률 ${pct}%)`;
-            throwSub.textContent = `🎯 남은 기회 ${throwsLeft}/5번 · ⚡CP ${currentCP} · ${chosenBall.desc}`;
+            throwSub.textContent = `🎯 남은 기회 ${throwsLeft}/5번 · ⚡CP ${currentCP} · 확률 ${curPct}% · ${chosenBall.desc}`;
             return;
           }
 
