@@ -5861,13 +5861,14 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     if (getStr('pkc_gugu_date', '') !== tKey) return 0;
     try { return JSON.parse(localStorage.getItem('pkc_gugu_done') || '[]').length; } catch (e) { return 0; }
   }
-  function getRainbowGoal() { return (typeof level !== 'undefined' ? level : 'all') === 'easy' ? 3 : 10; }
+  function getRainbowGoal() { const lv = typeof level !== 'undefined' ? level : 'all'; return (lv === 'easy' || lv === 'elem') ? 3 : 10; }
   function updateRainbowBtn() {
     const rb = document.getElementById('rainbowIslandBtn');
     if (!rb) return;
+    const lv = typeof level !== 'undefined' ? level : 'all';
     const goal = getRainbowGoal();
     const ri = Math.min(goal, getNum('pkc_rainbow_island_n', 0));
-    const needGugu = goal > 3;
+    const needGugu = lv !== 'easy';
     const gi = getTodayGuguCount();
     const unlocked = needGugu ? (ri >= goal && gi >= 8) : (ri >= goal);
     if (unlocked) {
@@ -5888,7 +5889,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       if (targetReg === 'rainbow') {
         const goal = getRainbowGoal();
         const ri = getNum('pkc_rainbow_island_n', 0);
-        const needGugu = goal > 3;
+        const needGugu = (typeof level !== 'undefined' ? level : 'all') !== 'easy';
         const gi = getTodayGuguCount();
         if (ri < goal || (needGugu && gi < 8)) {
           const parts = [];
