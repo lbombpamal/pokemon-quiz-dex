@@ -2205,7 +2205,27 @@
     renderDots();
     updateHud();
 
-    setTimeout(() => {
+    // Big, clear Answer + Explanation card overlay so kids can actually read proverbs & math steps!
+    const oldCard = document.getElementById('ansExplainCard');
+    if (oldCard) oldCard.remove();
+    const card = document.createElement('div');
+    card.id = 'ansExplainCard';
+    card.style.cssText = `margin-top:10px;padding:14px 16px;border-radius:18px;border:3.5px solid ${correct ? '#16A34A' : '#DC2626'};background:${correct ? '#DCFCE7' : '#FEE2E2'};box-shadow:0 6px 18px rgba(15,23,42,0.12);text-align:center;`;
+    const ansWord = item.opts && item.opts[item.a] !== undefined ? item.opts[item.a] : '';
+    card.innerHTML = `
+      <div style="font-family:'Jua',sans-serif;font-size:26px;color:${correct ? '#15803D' : '#B91C1C'};line-height:1.15;">${correct ? '⭕ 정답이에요! (+15XP)' : '❌ 아쉬워요!'}</div>
+      <div style="font-family:'Jua',sans-serif;font-size:21px;color:#0F172A;margin-top:6px;">정답: ${ansWord}</div>
+      ${item.exp ? `<div style="margin-top:8px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.88);font-size:17px;font-weight:700;color:#1E293B;line-height:1.45;word-break:keep-all;">💡 ${item.exp}</div>` : ''}
+      <button type="button" id="ansNextNowBtn" style="margin-top:10px;min-height:42px;padding:0 22px;border:2.5px solid #1E293B;border-radius:12px;background:${correct ? '#16A34A' : '#EF4444'};color:#FFF;font-family:'Jua',sans-serif;font-size:16px;cursor:pointer;">${qIndex < 9 ? '다음 문제 ➡️' : '결과 보기 🎯'}</button>
+    `;
+    const quizOptsEl = document.getElementById('quizOpts');
+    if (quizOptsEl && quizOptsEl.parentNode) quizOptsEl.parentNode.insertBefore(card, quizOptsEl.nextSibling);
+
+    let advanced = false;
+    const goNext = () => {
+      if (advanced) return;
+      advanced = true;
+      if (card.parentNode) card.remove();
       if (qIndex < 9) {
         qIndex += 1;
         busy = false;
@@ -2213,7 +2233,10 @@
       } else {
         finishCatchRound();
       }
-    }, 850);
+    };
+    const nextNowBtn = card.querySelector('#ansNextNowBtn');
+    if (nextNowBtn) nextNowBtn.addEventListener('click', goNext);
+    setTimeout(goNext, item.exp ? 2800 : 1700);
   }
 
   function finishCatchRound() {
