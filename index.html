@@ -754,13 +754,20 @@
   .btn-close { background: var(--bg); color: var(--ink); border: 2px solid var(--line); min-height: 42px; border-radius: 12px; font-weight: 800; cursor: pointer; }
 </style>
   <style>
+    *, *::before, *::after { box-sizing: border-box !important; }
     html, body { margin: 0 !important; padding: 0 !important; width: 100% !important; min-height: 100vh !important; overflow-x: hidden !important; }
-    .app { max-width: 100% !important; width: 100% !important; margin: 0 !important; padding: 4px 6px 8px !important; }
-    .topbar { margin-bottom: 4px !important; padding: 6px 10px !important; border-radius: 14px !important; }
-    .panel { padding: 6px !important; border-radius: 14px !important; }
+    .app { max-width: 100% !important; width: 100% !important; margin: 0 !important; padding: 4px 6px 8px !important; overflow-x: hidden !important; }
+    .topbar { margin-bottom: 4px !important; padding: 6px 10px !important; border-radius: 14px !important; width: 100% !important; }
+    .panel { padding: 6px !important; border-radius: 14px !important; width: 100% !important; overflow-x: hidden !important; }
     .forest-wrap { width: 100% !important; min-height: calc(100vh - 82px) !important; height: calc(100vh - 82px) !important; border-radius: 14px !important; }
-    .battle-layout { width: 100% !important; min-height: calc(100vh - 82px) !important; }
+    .battle-layout { width: 100% !important; max-width: 100% !important; display: grid !important; grid-template-columns: minmax(0, 42%) minmax(0, 58%) !important; gap: 10px !important; align-items: stretch !important; min-height: calc(100vh - 82px) !important; overflow-x: hidden !important; }
+    .battle-layout > * { min-width: 0 !important; max-width: 100% !important; }
+    .stage { width: 100% !important; max-width: 100% !important; min-height: 280px !important; }
+    .quiz-box { width: 100% !important; max-width: 100% !important; overflow-wrap: break-word !important; }
     .region-bar { margin-bottom: 4px !important; }
+    @media (max-width: 680px) {
+      .battle-layout { grid-template-columns: minmax(0, 1fr) !important; }
+    }
   </style>
 </head>
 <body>
