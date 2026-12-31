@@ -1179,7 +1179,7 @@
       </div>
       <div style="display:flex;gap:6px;align-items:center;margin-left:auto;">
         <button class="action-btn ghost" id="backForestBtn" type="button" style="display:none;min-height:36px;padding:0 12px;font-size:13px;white-space:nowrap;">🌲 숲속으로</button>
-        <button class="action-btn ghost" id="nextBtn" type="button" style="display:none;min-height:36px;padding:0 12px;font-size:13px;white-space:nowrap;">🔄 다른 포켓몬</button>
+        <button class="action-btn ghost" id="nextBtn" type="button" style="display:none !important;" aria-hidden="true"></button>
       </div>
     </div>
     <div class="forest-wrap" id="forestView">
@@ -1273,9 +1273,21 @@
       <div id="shopAccGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:8px;"></div>
     </div>
 
-    <div class="quiz-box">
+    <div class="quiz-box" style="margin-bottom:12px;">
       <h3 style="font-family:'Jua',sans-serif;font-size:19px;margin:0 0 8px;">💎 진화의 돌 전용 진화실</h3>
       <div id="evoLabList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;"></div>
+    </div>
+
+    <div class="quiz-box" style="margin-bottom:12px;">
+      <h3 style="font-family:'Jua',sans-serif;font-size:19px;margin:0 0 8px;">🔥 포켓몬고 합체 연구소 (전설 합체 6종)</h3>
+      <div style="font-size:12px;color:var(--muted);font-weight:700;margin-bottom:8px;">두 마리를 모두 잡고 진화의 돌 1개를 사용하면 합체 포켓몬이 탄생해요! (원본은 도감에 안전하게 남아요)</div>
+      <div id="fusionLabList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;"></div>
+    </div>
+
+    <div class="quiz-box">
+      <h3 style="font-family:'Jua',sans-serif;font-size:19px;margin:0 0 8px;">⬆️ 중복 포켓몬 레벨업</h3>
+      <div style="font-size:12px;color:var(--muted);font-weight:700;margin-bottom:8px;">같은 포켓몬을 2마리 이상 잡으면 중복 1마리를 보내서 레벨과 CP(+120)를 올릴 수 있어요!</div>
+      <div id="dupLevelList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;"></div>
     </div>
   </section>
 
@@ -1571,6 +1583,24 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
   if (typeof fetch === 'function' && !location.pathname.startsWith('/m/')) {
     fetch('api/load', { method: 'GET' }).then(r => { if (r.ok) spriteBackendOk = true; }).catch(() => {});
   }
+  const FUSION_RECIPES = [
+    { id: 10023, name: '블랙 큐레무', gen: 5, type1: '드래곤', type2: '얼음', a: 646, b: 644, baseCP: 5200 },
+    { id: 10022, name: '화이트 큐레무', gen: 5, type1: '드래곤', type2: '얼음', a: 646, b: 643, baseCP: 5200 },
+    { id: 10155, name: '황혼의 갈기 네크로즈마', gen: 7, type1: '에스퍼', type2: '강철', a: 800, b: 791, baseCP: 5400 },
+    { id: 10156, name: '새벽의 날개 네크로즈마', gen: 7, type1: '에스퍼', type2: '고스트', a: 800, b: 792, baseCP: 5400 },
+    { id: 10193, name: '백마 버드렉스', gen: 8, type1: '에스퍼', type2: '얼음', a: 898, b: 896, baseCP: 5300 },
+    { id: 10194, name: '흑마 버드렉스', gen: 8, type1: '에스퍼', type2: '고스트', a: 898, b: 897, baseCP: 5300 }
+  ];
+  FUSION_RECIPES.forEach(f => {
+    DEX.push({
+      id: f.id, name: f.name, gen: f.gen,
+      type1: f.type1, type2: f.type2, evoFrom: 0,
+      legend: true, mega: false, fused: true,
+      localImg: false,
+      img: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${f.id}.png`
+    });
+  });
+
   const DEX_MAP = {};
   const EVO_TO = {};
   DEX.forEach(p => {
@@ -3720,7 +3750,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         thumb.appendChild(img);
         enqueueSprite(img, p.img, bg, p.type1, myToken);
       }
-      slot.innerHTML = `${hasShiny ? '<span class="dex-shiny-tag">✨이로치</span>' : ''}${p.legend ? '<span class="dex-crown">👑</span>' : ''}${caught ? `<span class="dex-badge">×${e.count}</span>` : ''}`;
+      slot.innerHTML = `${hasShiny ? '<span class="dex-shiny-tag">✨이로치</span>' : ''}${p.fused ? '<span class="dex-shiny-tag" style="background:linear-gradient(135deg,#F97316,#EC4899);color:#FFF;left:auto;right:4px;top:auto;bottom:4px;">합체</span>' : ''}${p.legend && !p.fused ? '<span class="dex-crown">👑</span>' : ''}${caught ? `<span class="dex-badge">Lv.${e.lv || 1} ×${e.count}</span>` : ''}`;
       slot.appendChild(thumb);
       const num = document.createElement('div'); num.className = 'dex-num'; num.textContent = `No.${String(p.id).padStart(4,'0')}`;
       const nm = document.createElement('div'); nm.className = 'dex-name'; nm.textContent = (hasShiny ? '✨ ' : '') + p.name;
@@ -3756,13 +3786,35 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       (p.mega ? `<span class="legend-tag" style="background:#7C3AED;">🧬 메가진화</span> ` : '') +
       (p.legend ? `<span class="legend-tag">전설·환상</span>` : '');
     document.getElementById('modalMeta').textContent = caught
-      ? `보유 중 ×${e.count}` + (e.bestCP ? ` · 최고 ⚡CP ${e.bestCP}` : '')
+      ? `Lv.${e.lv || 1} · 보유 중 ×${e.count}` + (e.bestCP ? ` · 최고 ⚡CP ${e.bestCP}` : '')
       : '아직 잡지 못한 포켓몬이에요';
 
     const act = document.getElementById('modalActions');
     act.innerHTML = '';
 
     if (caught) {
+      if ((e.count || 0) >= 2) {
+        const lvBtn = document.createElement('button');
+        lvBtn.className = 'btn-evo';
+        lvBtn.style.background = 'linear-gradient(135deg,#0EA5E9,#2563EB)';
+        const curLv = e.lv || 1;
+        lvBtn.textContent = `⬆️ 중복 1마리로 레벨업! (Lv.${curLv} → Lv.${curLv + 1} · CP +120)`;
+        lvBtn.addEventListener('click', () => {
+          const cur = getDexEntry(p.id);
+          if (!cur || cur.count < 2) return;
+          cur.count -= 1;
+          cur.lv = (cur.lv || 1) + 1;
+          cur.bestCP = (cur.bestCP || 500) + 120;
+          setDexEntry(p.id, cur);
+          addXP(25);
+          beep([[523.25,0.07,0],[659.25,0.08,0.06],[783.99,0.12,0.13],[1046.5,0.18,0.2]]);
+          try { if (navigator.vibrate) navigator.vibrate([50, 40, 80]); } catch (err) {}
+          updateHud();
+          renderDex();
+          openModal(p);
+        });
+        act.appendChild(lvBtn);
+      }
       const pBtn = document.createElement('button');
       pBtn.className = 'btn-partner';
       pBtn.textContent = getPartnerId() === p.id ? '현재 내 파트너예요!' : '파트너로 데려가기';
@@ -4216,6 +4268,91 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
           playEvolutionPopup(fromPoke, target);
         });
       });
+    }
+
+    // Fusion Lab (Pokemon GO style)
+    const fusionList = document.getElementById('fusionLabList');
+    if (fusionList) {
+      fusionList.innerHTML = FUSION_RECIPES.map(f => {
+        const pA = DEX_MAP[f.a], pB = DEX_MAP[f.b], pF = DEX_MAP[f.id];
+        const hasA = !!(getDexEntry(f.a)?.count > 0);
+        const hasB = !!(getDexEntry(f.b)?.count > 0);
+        const hasF = !!(getDexEntry(f.id)?.count > 0);
+        const canFuse = hasA && hasB && !hasF;
+        return `
+        <div style="background:linear-gradient(180deg,#FFF7ED,#FEF2F2);border:2.5px solid ${hasF ? '#16A34A' : '#EA580C'};border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px;align-items:center;">
+          <div style="display:flex;align-items:center;gap:4px;">
+            <div style="text-align:center;"><img src="${pA?.img || ''}" style="width:48px;height:48px;object-fit:contain;${hasA ? '' : 'filter:grayscale(1) opacity(0.35);'}"><div style="font-size:10px;font-weight:800;color:${hasA ? '#15803D' : '#94A3B8'};">${hasA ? '✅' : '❌'} ${pA?.name || ''}</div></div>
+            <div style="font-size:15px;font-weight:900;color:#EA580C;">+</div>
+            <div style="text-align:center;"><img src="${pB?.img || ''}" style="width:48px;height:48px;object-fit:contain;${hasB ? '' : 'filter:grayscale(1) opacity(0.35);'}"><div style="font-size:10px;font-weight:800;color:${hasB ? '#15803D' : '#94A3B8'};">${hasB ? '✅' : '❌'} ${pB?.name || ''}</div></div>
+            <div style="font-size:14px;font-weight:900;color:#EA580C;">=</div>
+            <div style="text-align:center;"><img src="${pF?.img || ''}" style="width:54px;height:54px;object-fit:contain;${hasF ? '' : 'filter:drop-shadow(0 0 6px rgba(234,88,12,0.5));'}"><div style="font-size:10px;font-weight:900;color:#C2410C;">${f.name}</div></div>
+          </div>
+          ${hasF
+            ? `<div style="width:100%;text-align:center;font-family:'Jua',sans-serif;font-size:13px;color:#15803D;background:#DCFCE7;border-radius:10px;padding:6px;">🎉 합체 완료! 도감 등록됨</div>`
+            : `<button type="button" data-fuse-id="${f.id}" ${canFuse ? '' : 'disabled'} style="width:100%;min-height:38px;border:2px solid #1E293B;border-radius:10px;background:${canFuse ? 'linear-gradient(135deg,#F97316,#EC4899)' : '#CBD5E1'};color:${canFuse ? '#FFF' : '#475569'};font-family:'Jua',sans-serif;font-size:13px;cursor:${canFuse ? 'pointer' : 'not-allowed'};">${canFuse ? '🔥 합체하기! (돌 1개)' : '재료 포켓몬을 모아 주세요'}</button>`
+          }
+        </div>`;
+      }).join('');
+      fusionList.querySelectorAll('[data-fuse-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const fid = Number(btn.dataset.fuseId);
+          const rec = FUSION_RECIPES.find(x => x.id === fid);
+          if (!rec) return;
+          if (getStones() < 1) { msgEl.textContent = '진화의 돌이 없어요! 위 상점에서 사거나 레벨업으로 받으세요!'; beep([[210,0.08,0,'sawtooth']]); return; }
+          setStones(getStones() - 1);
+          const fe = getDexEntry(fid) || { count: 0, shiny: false, lv: 1, bestCP: rec.baseCP };
+          fe.count += 1;
+          fe.lv = fe.lv || 1;
+          fe.bestCP = Math.max(fe.bestCP || 0, rec.baseCP);
+          setDexEntry(fid, fe);
+          setPartnerId(fid);
+          addXP(100);
+          msgEl.textContent = `🔥 합체 대성공! ${rec.name}이(가) 도감에 등록됐어요! (+100XP)`;
+          updateHud(); renderShop(); renderDex();
+          const pA = DEX_MAP[rec.a] || DEX_MAP[fid];
+          const pF = DEX_MAP[fid];
+          if (pA && pF) playEvolutionPopup(pA, pF);
+        });
+      });
+    }
+
+    // Duplicate Pokemon Level-Up grid
+    const dupList = document.getElementById('dupLevelList');
+    if (dupList) {
+      const dups = DEX.filter(p => (getDexEntry(p.id)?.count || 0) >= 2);
+      if (!dups.length) {
+        dupList.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:16px;color:#64748B;font-weight:700;">아직 중복으로 잡은 포켓몬이 없어요!<br>같은 포켓몬을 2마리 이상 잡으면 여기서 바로 레벨업할 수 있어요!</div>`;
+      } else {
+        dupList.innerHTML = dups.map(p => {
+          const e = getDexEntry(p.id);
+          const curLv = e.lv || 1;
+          return `
+          <div style="background:#EFF6FF;border:2.5px solid #2563EB;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:6px;align-items:center;">
+            <img src="${p.img}" style="width:62px;height:62px;object-fit:contain;">
+            <div style="font-family:'Jua',sans-serif;font-size:15px;">${p.name}</div>
+            <div style="font-size:11px;font-weight:800;color:#1D4ED8;">Lv.${curLv} · 보유 ×${e.count} · ⚡CP ${e.bestCP || 500}</div>
+            <button type="button" data-dup-lv="${p.id}" style="width:100%;min-height:36px;border:2px solid #1E293B;border-radius:10px;background:linear-gradient(135deg,#0EA5E9,#2563EB);color:#FFF;font-family:'Jua',sans-serif;font-size:12px;cursor:pointer;">⬆️ Lv.${curLv + 1}로 올리기 (-1마리)</button>
+          </div>`;
+        }).join('');
+        dupList.querySelectorAll('[data-dup-lv]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const pid = Number(btn.dataset.dupLv);
+            const cur = getDexEntry(pid);
+            const pk = DEX_MAP[pid];
+            if (!cur || cur.count < 2 || !pk) return;
+            cur.count -= 1;
+            cur.lv = (cur.lv || 1) + 1;
+            cur.bestCP = (cur.bestCP || 500) + 120;
+            setDexEntry(pid, cur);
+            addXP(25);
+            beep([[523.25,0.07,0],[659.25,0.08,0.06],[783.99,0.12,0.13],[1046.5,0.18,0.2]]);
+            try { if (navigator.vibrate) navigator.vibrate([50, 40, 80]); } catch (err) {}
+            msgEl.textContent = `⬆️ ${pk.name} Lv.${cur.lv} 레벨업 완료! (CP +120 · +25XP)`;
+            updateHud(); renderShop(); renderDex();
+          });
+        });
+      }
     }
   }
 
@@ -5141,7 +5278,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     battleWrap.classList.add('is-open');
     battleWrap.style.display = '';
     backForestBtn.style.display = 'block';
-    nextBtnEl.style.display = 'block';
+    nextBtnEl.style.display = 'none';
     pickEncounter(poke);
   }
   backForestBtn.addEventListener('click', showForest);
