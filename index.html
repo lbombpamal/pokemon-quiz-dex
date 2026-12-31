@@ -2178,6 +2178,10 @@
     optsEl.innerHTML = '';
     optsEl.style.gridTemplateColumns = '';
 
+    // Hide trainer battle card ONLY during tracing questions so the big writing box never clips!
+    const tbStrip = document.getElementById('trainerBattleStrip');
+    if (tbStrip) tbStrip.style.display = (item.kind === 'trace') ? 'none' : 'flex';
+
     // Kindergarten ONE-CHARACTER-AT-A-TIME tracing pad (left shows Pokemon, right traces 1 letter at a time!)
     if (item.kind === 'trace') {
       const chars = Array.from(item.word || '피카츄');
@@ -2287,7 +2291,7 @@
       wrap.innerHTML = `
         <div id="traceChips" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;"></div>
         <div id="traceHintBadge" style="font-family:Jua,sans-serif;font-size:15px;color:#0F766E;background:#CCFBF1;padding:4px 12px;border-radius:999px;border:2px solid #14B8A6;">①번 화살표 방향으로 그어 보세요!</div>
-        <canvas id="traceCanvas" width="260" height="220" style="width:100%;max-width:480px;height:320px;background:#FFFBEB;border:3.5px dashed #F59E0B;border-radius:20px;touch-action:none;cursor:crosshair;transition:border-color 0.15s, transform 0.15s;"></canvas>
+        <canvas id="traceCanvas" width="260" height="220" style="width:100%;max-width:460px;height:min(44dvh,320px);background:#FFFBEB;border:3.5px dashed #F59E0B;border-radius:20px;touch-action:none;cursor:crosshair;transition:border-color 0.15s, transform 0.15s;"></canvas>
         <div style="display:flex;gap:8px;width:100%;max-width:440px;">
           <button type="button" id="traceClearBtn" class="opt-btn" style="flex:1;min-height:46px;font-size:15px;">🧹 다시 쓰기</button>
           <button type="button" id="traceNextBtn" class="opt-btn" style="flex:2;min-height:46px;font-size:16px;background:#94A3B8;color:#FFF;border-color:#64748B;">순서대로 써 봐요!</button>
