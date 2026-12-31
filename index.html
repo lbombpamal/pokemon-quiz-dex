@@ -2333,8 +2333,28 @@
           picker.appendChild(b);
         });
       }
+      function renderMissedSummary(container) {
+        const missed = quizList.map((it, i) => ({ it, ok: qResults[i] === 'ok' })).filter(x => !x.ok);
+        const old = document.getElementById('missedReviewBox');
+        if (old) old.remove();
+        if (!missed.length || !container) return;
+        const box = document.createElement('div');
+        box.id = 'missedReviewBox';
+        box.style.cssText = 'width:100%;margin-top:12px;padding:12px 14px;border-radius:16px;border:2.5px solid #F59E0B;background:#FFFBEB;text-align:left;max-height:220px;overflow-y:auto;';
+        box.innerHTML = `<div style="font-family:'Jua',sans-serif;font-size:17px;color:#B45309;margin-bottom:8px;">📝 틀린 문제 다시 보기 (${missed.length}개)</div>` +
+          missed.map(({ it }) => {
+            const ans = it.opts && it.opts[it.a] !== undefined ? it.opts[it.a] : (it.word || '');
+            return `<div style="padding:8px 10px;margin-bottom:6px;border-radius:12px;background:#FFFFFF;border:1.5px solid #FDE68A;">
+              <div style="font-size:14px;font-weight:800;color:#0F172A;line-height:1.35;">Q. ${it.q}</div>
+              <div style="font-size:14px;font-weight:800;color:#15803D;margin-top:3px;">✅ 정답: ${ans}</div>
+              ${it.exp ? `<div style="font-size:13px;color:#475569;margin-top:2px;line-height:1.35;">💡 ${it.exp}</div>` : ''}
+            </div>`;
+          }).join('');
+        container.appendChild(box);
+      }
       applyBallVisual(throwBtn, chosenBall);
       renderBallPicker();
+      renderMissedSummary(optsEl);
       throwLbl.textContent = `${chosenBall.emoji} ${chosenBall.name} 던지기! (포획 ${getCatchPct(chosenBall.id, currentCP)}%)`;
       throwSub.textContent = `⚡CP ${currentCP} · ${chosenBall.desc} · 터치해서 도전!`;
 
@@ -2433,8 +2453,29 @@
     } else {
       setNum('pkc_streak', 0);
       document.getElementById('stagePoke').classList.add('hidden');
-      document.getElementById('statusBanner').textContent = `놓쳤어요! (${score}/5 = ${score*20}%) ${currentPoke.name}이(가) 도망갔어요...`;
-      document.getElementById('quizFeedback').textContent = `60%(3문제) 이상 맞추면 볼을 던질 수 있어요. 다음엔 꼭 잡아요!`;
+      document.getElementById('statusBanner').textContent = `놓쳤어요! (${score}/10 = ${score*10}%) ${currentPoke.name}이(가) 도망갔어요...`;
+      document.getElementById('quizFeedback').textContent = `60%(6문제) 이상 맞추면 볼을 던질 수 있어요. 틀린 문제를 복습해 봐요!`;
+      const failOpts = document.getElementById('quizOpts');
+      if (failOpts) {
+        failOpts.innerHTML = '';
+        failOpts.style.gridTemplateColumns = '1fr';
+        const missed = quizList.map((it, i) => ({ it, ok: qResults[i] === 'ok' })).filter(x => !x.ok);
+        if (missed.length) {
+          const box = document.createElement('div');
+          box.id = 'missedReviewBox';
+          box.style.cssText = 'width:100%;padding:12px 14px;border-radius:16px;border:2.5px solid #F59E0B;background:#FFFBEB;text-align:left;max-height:280px;overflow-y:auto;';
+          box.innerHTML = `<div style="font-family:'Jua',sans-serif;font-size:18px;color:#B45309;margin-bottom:8px;">📝 틀린 문제 다시 보기 (${missed.length}개)</div>` +
+            missed.map(({ it }) => {
+              const ans = it.opts && it.opts[it.a] !== undefined ? it.opts[it.a] : (it.word || '');
+              return `<div style="padding:8px 10px;margin-bottom:6px;border-radius:12px;background:#FFFFFF;border:1.5px solid #FDE68A;">
+                <div style="font-size:15px;font-weight:800;color:#0F172A;line-height:1.35;">Q. ${it.q}</div>
+                <div style="font-size:15px;font-weight:800;color:#15803D;margin-top:3px;">✅ 정답: ${ans}</div>
+                ${it.exp ? `<div style="font-size:13px;color:#475569;margin-top:2px;line-height:1.35;">💡 ${it.exp}</div>` : ''}
+              </div>`;
+            }).join('');
+          failOpts.appendChild(box);
+        }
+      }
       updateHud();
       busy = false;
     }
