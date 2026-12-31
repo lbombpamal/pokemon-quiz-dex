@@ -781,6 +781,13 @@
     .battle-layout > * { min-width: 0 !important; max-width: 100% !important; }
     #screen { width: 100% !important; max-width: 100% !important; min-height: 360px !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; overflow: hidden !important; }
     #stagePoke { flex: 1 !important; display: flex !important; align-items: center !important; justify-content: center !important; width: 100% !important; min-height: 260px !important; padding: 6px !important; }
+    .hud-top { justify-content: center !important; width: 100% !important; padding: 6px 10px 0 !important; }
+    .nameplate { background: rgba(255,255,255,0.95) !important; border: 3.5px solid #1E293B !important; border-radius: 20px !important; padding: 10px 22px !important; box-shadow: 0 5px 0 rgba(15,23,42,0.18) !important; text-align: center !important; max-width: 96% !important; }
+    .nameplate-row { justify-content: center !important; gap: 12px !important; }
+    #pokeName { font-family: 'Jua', sans-serif !important; font-size: clamp(32px, 4.6vw, 48px) !important; line-height: 1.05 !important; color: #0F172A !important; }
+    #pokeType { font-family: 'Jua', sans-serif !important; font-size: clamp(18px, 2.3vw, 24px) !important; padding: 5px 14px !important; border-radius: 999px !important; color: #FFFFFF !important; }
+    #legendTag { font-size: clamp(14px, 1.8vw, 18px) !important; padding: 4px 10px !important; }
+    #pokeSub { display: none !important; }
     @keyframes pokeAliveRight {
       0%, 100% { transform: scaleX(-1) translateY(0px) rotate(-1.5deg) scale(1.0); }
       50% { transform: scaleX(-1) translateY(-16px) rotate(2.5deg) scale(1.06); }
@@ -1722,7 +1729,7 @@
     currentCP = rollPokemonCP(currentPoke);
     document.getElementById('pokeName').textContent = (isShiny ? '✨ ' : '') + currentPoke.name;
     const tEl = document.getElementById('pokeType');
-    tEl.textContent = `${currentPoke.type1} · ⚡CP ${currentCP}`;
+    tEl.textContent = `${currentPoke.type1}${currentPoke.type2 ? '·' + currentPoke.type2 : ''} · ⚡CP ${currentCP}`;
     tEl.style.background = TYPE_COLOR[currentPoke.type1] || '#64748B';
     document.getElementById('legendTag').style.display = (currentPoke.legend || currentPoke.mega) ? 'inline-block' : 'none';
     document.getElementById('legendTag').textContent = currentPoke.mega ? '🧬 메가진화' : '전설·환상';
