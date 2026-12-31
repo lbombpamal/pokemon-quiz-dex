@@ -3014,8 +3014,83 @@
     ]
   };
 
+  const REGION_ORDER = ['forest', 'beach', 'volcano', 'thunder', 'ruin'];
+  const REGION_LABEL = { forest:'초록 숲', beach:'푸른 해변', volcano:'화산 동굴', thunder:'번개 언덕', ruin:'신비의 유적' };
+  const REGION_PATH_COLOR = {
+    forest: 'rgba(217,183,128,0.82)',
+    beach: 'rgba(254,243,199,0.78)',
+    volcano: 'rgba(120,113,108,0.75)',
+    thunder: 'rgba(253,224,71,0.52)',
+    ruin: 'rgba(196,181,253,0.48)'
+  };
+  const REGION_DECO = {
+    forest: [
+      {x:10,y:34,e:'🌼',s:20},{x:22,y:28,e:'🦋',s:22},{x:38,y:40,e:'🍄',s:20},{x:55,y:30,e:'🌸',s:20},
+      {x:72,y:38,e:'🦋',s:20},{x:84,y:30,e:'🌻',s:22},{x:14,y:82,e:'🌿',s:22},{x:28,y:85,e:'🌷',s:20},
+      {x:46,y:84,e:'🍀',s:20},{x:64,y:86,e:'🌼',s:20},{x:78,y:82,e:'🍄',s:18},{x:90,y:46,e:'🪧',s:24},
+      {x:50,y:58,e:'🍃',s:18},{x:32,y:66,e:'🌿',s:18}
+    ],
+    beach: [
+      {x:12,y:28,e:'🌊',s:26},{x:30,y:26,e:'⛵',s:26},{x:52,y:28,e:'🌊',s:26},{x:74,y:26,e:'🐬',s:24},
+      {x:88,y:30,e:'🌊',s:26},{x:18,y:46,e:'🏖️',s:26},{x:68,y:44,e:'⛱️',s:28},{x:24,y:82,e:'🐚',s:20},
+      {x:42,y:85,e:'⭐',s:20},{x:58,y:82,e:'🦀',s:20},{x:76,y:84,e:'🐚',s:20},{x:36,y:60,e:'✨',s:18},
+      {x:84,y:46,e:'🌴',s:28},{x:14,y:66,e:'⭐',s:18}
+    ],
+    volcano: [
+      {x:16,y:30,e:'🔥',s:24},{x:36,y:28,e:'🌋',s:28},{x:58,y:30,e:'💨',s:22},{x:78,y:28,e:'🔥',s:24},
+      {x:26,y:44,e:'💎',s:18},{x:64,y:44,e:'✨',s:18},{x:18,y:82,e:'🔥',s:22},{x:40,y:84,e:'🪨',s:22},
+      {x:60,y:82,e:'💎',s:20},{x:80,y:84,e:'🔥',s:22},{x:46,y:62,e:'✨',s:16},{x:72,y:58,e:'💨',s:18},
+      {x:88,y:46,e:'🌋',s:24},{x:12,y:58,e:'🔥',s:18}
+    ],
+    thunder: [
+      {x:16,y:28,e:'⚡',s:24},{x:34,y:26,e:'☁️',s:28},{x:56,y:28,e:'⚡',s:24},{x:76,y:26,e:'☁️',s:28},
+      {x:24,y:46,e:'✨',s:20},{x:68,y:44,e:'⚡',s:22},{x:16,y:82,e:'🔋',s:20},{x:36,y:84,e:'🌟',s:20},
+      {x:58,y:82,e:'⚡',s:20},{x:78,y:84,e:'🌼',s:18},{x:48,y:62,e:'✨',s:18},{x:86,y:48,e:'⚡',s:22},
+      {x:30,y:64,e:'💫',s:18},{x:66,y:68,e:'🌟',s:18}
+    ],
+    ruin: [
+      {x:14,y:28,e:'🌙',s:26},{x:34,y:26,e:'✨',s:20},{x:54,y:28,e:'⭐',s:22},{x:74,y:26,e:'✨',s:20},
+      {x:88,y:30,e:'🌌',s:26},{x:22,y:44,e:'🔮',s:22},{x:66,y:44,e:'✨',s:20},{x:18,y:82,e:'💎',s:20},
+      {x:40,y:84,e:'🌟',s:20},{x:60,y:82,e:'🔮',s:20},{x:80,y:84,e:'✨',s:20},{x:48,y:62,e:'💫',s:18},
+      {x:30,y:60,e:'⭐',s:16},{x:74,y:66,e:'✨',s:18}
+    ]
+  };
+  let lastPortalAt = 0;
+
   function renderObstacles() {
-    forestView.querySelectorAll('.forest-obs').forEach(el => el.remove());
+    forestView.querySelectorAll('.forest-obs, .forest-deco, .forest-path-el, .forest-portal').forEach(el => el.remove());
+
+    // 1) Winding scenic path leading across the whole map from left to right!
+    const pathEl = document.createElement('div');
+    pathEl.className = 'forest-path-el';
+    const pc = REGION_PATH_COLOR[currentRegion] || REGION_PATH_COLOR.forest;
+    pathEl.style.cssText = `position:absolute;left:0;right:0;top:56%;height:14%;background:${pc};border-top:3px dashed rgba(255,255,255,0.65);border-bottom:3px dashed rgba(255,255,255,0.65);box-shadow:inset 0 2px 10px rgba(0,0,0,0.08);pointer-events:none;z-index:1;`;
+    forestView.appendChild(pathEl);
+
+    // 2) Lush ambient region decorations (no collision!)
+    (REGION_DECO[currentRegion] || REGION_DECO.forest).forEach(d => {
+      const el = document.createElement('div');
+      el.className = 'forest-deco';
+      el.style.cssText = `position:absolute;left:${d.x}%;top:${d.y}%;font-size:${d.s}px;transform:translate(-50%,-50%);pointer-events:none;z-index:2;opacity:0.9;filter:drop-shadow(0 2px 2px rgba(0,0,0,0.12));`;
+      el.textContent = d.e;
+      forestView.appendChild(el);
+    });
+
+    // 3) Glowing left & right portal signposts leading to previous / next map!
+    const ri = REGION_ORDER.indexOf(currentRegion);
+    const nextReg = REGION_ORDER[(ri + 1) % REGION_ORDER.length];
+    const prevReg = REGION_ORDER[(ri - 1 + REGION_ORDER.length) % REGION_ORDER.length];
+    const mkPortal = (side, label, rKey) => {
+      const p = document.createElement('div');
+      p.className = 'forest-portal';
+      p.style.cssText = `position:absolute;${side}:6px;top:63%;transform:translateY(-50%);padding:6px 10px;border-radius:14px;background:rgba(15,23,42,0.82);color:#FEF08A;border:2.5px solid #FDE047;font-family:'Jua',sans-serif;font-size:12px;z-index:6;pointer-events:none;box-shadow:0 0 12px rgba(253,224,71,0.55);white-space:nowrap;`;
+      p.textContent = label;
+      return p;
+    };
+    forestView.appendChild(mkPortal('right', `${REGION_LABEL[nextReg]} ➡️`, nextReg));
+    forestView.appendChild(mkPortal('left', `⬅️ ${REGION_LABEL[prevReg]}`, prevReg));
+
+    // 4) Interactive obstacles
     (REGION_OBS[currentRegion] || REGION_OBS.forest).forEach(o => {
       const el = document.createElement('div');
       el.className = 'forest-obs';
@@ -3031,13 +3106,39 @@
     return obs.some(o => Math.hypot(px - o.x, py - o.y) < pad);
   }
 
+  function walkToRegion(newReg, spawnX) {
+    lastPortalAt = Date.now();
+    currentRegion = newReg;
+    try { localStorage.setItem('pkc_region', newReg); } catch (e) {}
+    document.querySelectorAll('[data-region]').forEach(b => b.classList.toggle('active', b.dataset.region === newReg));
+    if (typeof applyRegionTheme === 'function') applyRegionTheme();
+    renderObstacles();
+    if (typeof spawnForestBalls === 'function') spawnForestBalls();
+    tx = spawnX; ty = 63;
+    updateTrainerEl();
+    beep([[523.25,0.06,0],[659.25,0.07,0.06],[783.99,0.1,0.12]]);
+    const sb = document.getElementById('statusBanner');
+    if (sb) sb.textContent = `🗺️ ${REGION_LABEL[newReg]}에 도착했어요!`;
+  }
+
   function moveTrainerTo(nx, ny) {
-    const cx = Math.max(6, Math.min(94, nx));
+    const cx = Math.max(5, Math.min(95, nx));
     const cy = Math.max(20, Math.min(90, ny));
     if (!hitsObstacle(cx, cy, 8)) { tx = cx; ty = cy; }
     else if (!hitsObstacle(cx, ty, 8)) { tx = cx; }
     else if (!hitsObstacle(tx, cy, 8)) { ty = cy; }
     updateTrainerEl();
+    // Walk through left/right glowing portals on the path!
+    if (Date.now() - lastPortalAt > 900 && Math.abs(ty - 63) < 18) {
+      const ri = REGION_ORDER.indexOf(currentRegion);
+      if (tx >= 92) {
+        dragging = false;
+        walkToRegion(REGION_ORDER[(ri + 1) % REGION_ORDER.length], 13);
+      } else if (tx <= 7) {
+        dragging = false;
+        walkToRegion(REGION_ORDER[(ri - 1 + REGION_ORDER.length) % REGION_ORDER.length], 86);
+      }
+    }
   }
 
   // Direct touch/pointer drag on forest field (press & drag character anywhere!)
