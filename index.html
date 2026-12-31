@@ -1900,6 +1900,8 @@
   }
   function resetBattleTrainer() {
     wrongHits = 0;
+    const tbs = document.getElementById('trainerBattleStrip');
+    if (tbs) tbs.style.display = '';
     updateBattleTrainerUI(false);
   }
   function playHitBurstOnPokemon() {
@@ -2512,6 +2514,9 @@
     updateHud();
 
     if (score >= 6 && !isKO) {
+      // Hide trainer battle strip during ball-throw phase so all 4 SVG Pokeballs fit cleanly with zero scroll!
+      const tbs = document.getElementById('trainerBattleStrip');
+      if (tbs) tbs.style.display = 'none';
       // Quiz passed! Let the child pick from 4 iconic Poké Balls and physically tap & throw!
       const poke = currentPoke;
       const shiny = isShiny;
