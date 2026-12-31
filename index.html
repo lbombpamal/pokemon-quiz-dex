@@ -2983,6 +2983,10 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       function jamoStrokes(j, bx, by, bw, bh) {
         const pt = (fx, fy) => [bx + fx * bw, by + fy * bh];
         const ln = (x1, y1, x2, y2, dir) => ({ kind:'line', s:pt(x1,y1), e:pt(x2,y2), dir });
+        const poly = (coords, dir) => {
+          const pts = coords.map(([x, y]) => pt(x, y));
+          return { kind:'poly', pts, s:pts[0], e:pts[pts.length - 1], dir };
+        };
         const cir = (cxF=0.5, cyF=0.5, rF=0.36) => ({ kind:'circle', s:pt(cxF,cyF-rF), e:pt(cxF,cyF+rF), cx:bx+bw*cxF, cy:by+bh*cyF, r:Math.min(bw,bh)*rF, dir:'↺' });
         const dbl = (base) => [
           ...jamoStrokes(base, bx, by, bw * 0.46, bh),
@@ -2992,24 +2996,25 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
           ...jamoStrokes(a, bx, by, bw * 0.46, bh),
           ...jamoStrokes(b, bx + bw * 0.54, by, bw * 0.46, bh)
         ];
+        // Official National Institute of Korean Language (국립국어원) Hangul stroke order!
         switch (j) {
-          case 'ㄱ': return [ln(0.15,0.22,0.85,0.22,'→'), ln(0.85,0.22,0.85,0.85,'↓')];
+          case 'ㄱ': return [poly([[0.15,0.22],[0.85,0.22],[0.85,0.85]], '→↓')];
           case 'ㄲ': return dbl('ㄱ');
-          case 'ㄴ': return [ln(0.2,0.18,0.2,0.82,'↓'), ln(0.2,0.82,0.86,0.82,'→')];
-          case 'ㄷ': return [ln(0.18,0.2,0.84,0.2,'→'), ln(0.18,0.2,0.18,0.82,'↓'), ln(0.18,0.82,0.84,0.82,'→')];
+          case 'ㄴ': return [poly([[0.2,0.18],[0.2,0.82],[0.86,0.82]], '↓→')];
+          case 'ㄷ': return [ln(0.18,0.2,0.84,0.2,'→'), poly([[0.18,0.2],[0.18,0.82],[0.84,0.82]], '↓→')];
           case 'ㄸ': return dbl('ㄷ');
-          case 'ㄹ': return [ln(0.18,0.18,0.82,0.18,'→'), ln(0.82,0.18,0.82,0.5,'↓'), ln(0.18,0.5,0.82,0.5,'→'), ln(0.18,0.5,0.18,0.82,'↓'), ln(0.18,0.82,0.82,0.82,'→')];
-          case 'ㅁ': return [ln(0.2,0.2,0.2,0.82,'↓'), ln(0.2,0.2,0.82,0.2,'→'), ln(0.82,0.2,0.82,0.82,'↓'), ln(0.2,0.82,0.82,0.82,'→')];
+          case 'ㄹ': return [poly([[0.18,0.18],[0.82,0.18],[0.82,0.5]], '→↓'), ln(0.18,0.5,0.82,0.5,'→'), poly([[0.18,0.5],[0.18,0.82],[0.82,0.82]], '↓→')];
+          case 'ㅁ': return [ln(0.2,0.2,0.2,0.82,'↓'), poly([[0.2,0.2],[0.82,0.2],[0.82,0.82]], '→↓'), ln(0.2,0.82,0.82,0.82,'→')];
           case 'ㅂ': return [ln(0.2,0.16,0.2,0.84,'↓'), ln(0.8,0.16,0.8,0.84,'↓'), ln(0.2,0.5,0.8,0.5,'→'), ln(0.2,0.84,0.8,0.84,'→')];
           case 'ㅃ': return dbl('ㅂ');
           case 'ㅅ': return [ln(0.5,0.18,0.18,0.84,'↙'), ln(0.5,0.42,0.82,0.84,'↘')];
           case 'ㅆ': return dbl('ㅅ');
           case 'ㅇ': return [cir()];
-          case 'ㅈ': return [ln(0.18,0.2,0.82,0.2,'→'), ln(0.52,0.2,0.18,0.84,'↙'), ln(0.52,0.48,0.82,0.84,'↘')];
+          case 'ㅈ': return [poly([[0.18,0.2],[0.82,0.2],[0.18,0.84]], '→↙'), ln(0.52,0.48,0.82,0.84,'↘')];
           case 'ㅉ': return dbl('ㅈ');
-          case 'ㅊ': return [ln(0.32,0.12,0.68,0.12,'→'), ln(0.18,0.3,0.82,0.3,'→'), ln(0.5,0.3,0.18,0.86,'↙'), ln(0.5,0.52,0.82,0.86,'↘')];
-          case 'ㅋ': return [ln(0.16,0.2,0.84,0.2,'→'), ln(0.84,0.2,0.84,0.84,'↓'), ln(0.18,0.5,0.84,0.5,'→')];
-          case 'ㅌ': return [ln(0.18,0.18,0.82,0.18,'→'), ln(0.18,0.5,0.82,0.5,'→'), ln(0.18,0.18,0.18,0.82,'↓'), ln(0.18,0.82,0.84,0.82,'→')];
+          case 'ㅊ': return [ln(0.32,0.12,0.68,0.12,'→'), poly([[0.18,0.3],[0.82,0.3],[0.18,0.86]], '→↙'), ln(0.5,0.52,0.82,0.86,'↘')];
+          case 'ㅋ': return [poly([[0.16,0.2],[0.84,0.2],[0.84,0.84]], '→↓'), ln(0.18,0.5,0.84,0.5,'→')];
+          case 'ㅌ': return [ln(0.18,0.18,0.82,0.18,'→'), ln(0.18,0.5,0.82,0.5,'→'), poly([[0.18,0.18],[0.18,0.82],[0.84,0.82]], '↓→')];
           case 'ㅍ': return [ln(0.16,0.2,0.84,0.2,'→'), ln(0.34,0.2,0.34,0.82,'↓'), ln(0.66,0.2,0.66,0.82,'↓'), ln(0.16,0.82,0.84,0.82,'→')];
           case 'ㅎ': return [ln(0.34,0.12,0.66,0.12,'→'), ln(0.16,0.3,0.84,0.3,'→'), cir(0.5,0.65,0.26)];
           // Compound batchim consonants
@@ -3131,6 +3136,25 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         if (st.kind === 'circle') {
           const endA = -Math.PI / 2 - Math.PI * 2 * prog;
           ctx.arc(st.cx, st.cy, st.r, -Math.PI / 2, endA, true);
+        } else if (st.kind === 'poly' && st.pts && st.pts.length >= 2) {
+          let total = 0;
+          const segs = [];
+          for (let i = 0; i < st.pts.length - 1; i++) {
+            const len = Math.hypot(st.pts[i+1][0] - st.pts[i][0], st.pts[i+1][1] - st.pts[i][1]);
+            segs.push(len); total += len;
+          }
+          let rem = total * Math.max(0, Math.min(1, prog));
+          ctx.moveTo(st.pts[0][0], st.pts[0][1]);
+          for (let i = 0; i < segs.length && rem > 0; i++) {
+            if (rem >= segs[i]) {
+              ctx.lineTo(st.pts[i+1][0], st.pts[i+1][1]);
+              rem -= segs[i];
+            } else {
+              const t = rem / (segs[i] || 1);
+              ctx.lineTo(st.pts[i][0] + (st.pts[i+1][0] - st.pts[i][0]) * t, st.pts[i][1] + (st.pts[i+1][1] - st.pts[i][1]) * t);
+              rem = 0;
+            }
+          }
         } else {
           const ex = st.s[0] + (st.e[0] - st.s[0]) * prog;
           const ey = st.s[1] + (st.e[1] - st.s[1]) * prog;
@@ -3198,7 +3222,10 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
             ctx.lineWidth = 16;
             drawStrokeShape(curSt, Math.min(1, strokeProgress));
           }
-          if (curSt.kind !== 'circle') {
+          if (curSt.kind === 'poly' && curSt.pts && curSt.pts.length >= 2) {
+            const p1 = curSt.pts[curSt.pts.length - 2], p2 = curSt.pts[curSt.pts.length - 1];
+            drawArrowHead(p2[0], p2[1], Math.atan2(p2[1] - p1[1], p2[0] - p1[0]));
+          } else if (curSt.kind !== 'circle') {
             const ang = Math.atan2(curSt.e[1] - curSt.s[1], curSt.e[0] - curSt.s[0]);
             drawArrowHead(curSt.e[0], curSt.e[1], ang);
           } else {
@@ -3330,6 +3357,29 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
             strokeProgress = Math.min(1, circleAngleAcc / (Math.PI * 1.65));
             redrawCanvas();
             if (strokeProgress >= 0.86) completeActiveStroke();
+          }
+        } else if (st.kind === 'poly' && st.pts && st.pts.length >= 2) {
+          let total = 0, acc = 0, bestDist = 999, bestProg = -1;
+          for (let i = 0; i < st.pts.length - 1; i++) {
+            total += Math.hypot(st.pts[i+1][0] - st.pts[i][0], st.pts[i+1][1] - st.pts[i][1]);
+          }
+          for (let i = 0; i < st.pts.length - 1; i++) {
+            const a = st.pts[i], b = st.pts[i+1];
+            const tx = b[0] - a[0], ty = b[1] - a[1];
+            const len = Math.hypot(tx, ty) || 1;
+            const proj = Math.max(0, Math.min(1, ((p[0] - a[0]) * tx + (p[1] - a[1]) * ty) / (len * len)));
+            const px = a[0] + proj * tx, py = a[1] + proj * ty;
+            const d = Math.hypot(p[0] - px, p[1] - py);
+            const gProg = (acc + proj * len) / (total || 1);
+            if (d < bestDist && gProg <= strokeProgress + 0.48 && gProg >= strokeProgress - 0.12) {
+              bestDist = d; bestProg = gProg;
+            }
+            acc += len;
+          }
+          if (bestDist <= 38 && bestProg > strokeProgress) {
+            strokeProgress = Math.min(1, bestProg);
+            redrawCanvas();
+            if (strokeProgress >= 0.84) completeActiveStroke();
           }
         } else {
           const tx = st.e[0] - st.s[0], ty = st.e[1] - st.s[1];
