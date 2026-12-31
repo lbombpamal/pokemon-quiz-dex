@@ -4172,16 +4172,19 @@
       const ddx = b.x - tx;
       const ddy = b.y - ty;
       const dist = Math.hypot(ddx, ddy);
-      if (dist < 28 && dist > 0.1) {
-        b.vx += (ddx / dist) * 0.13;
-        b.vy += (ddy / dist) * 0.13;
+      const fleeDist = b.tier === 'rainbow' ? 38 : (b.tier === 'gold' ? 34 : 28);
+      const fleeAcc = b.tier === 'rainbow' ? 0.23 : (b.tier === 'gold' ? 0.19 : 0.13);
+      const maxSpd = b.tier === 'rainbow' ? 1.24 : (b.tier === 'gold' ? 1.14 : 0.88);
+      if (dist < fleeDist && dist > 0.1) {
+        b.vx += (ddx / dist) * fleeAcc;
+        b.vy += (ddy / dist) * fleeAcc;
       } else if (Math.random() < 0.03) {
         b.vx += (Math.random() - 0.5) * 0.42;
         b.vy += (Math.random() - 0.5) * 0.42;
       }
-      // Clamp speed (fun dodge, never impossible!)
+      // Clamp speed (Gold/Rainbow flee faster, still below trainer 1.4!)
       const sp = Math.hypot(b.vx, b.vy);
-      if (sp > 0.88) { b.vx = (b.vx / sp) * 0.88; b.vy = (b.vy / sp) * 0.88; }
+      if (sp > maxSpd) { b.vx = (b.vx / sp) * maxSpd; b.vy = (b.vy / sp) * maxSpd; }
 
       const nx = b.x + b.vx;
       const ny = b.y + b.vy;
