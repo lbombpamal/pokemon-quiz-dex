@@ -231,10 +231,10 @@
     100% { transform: translate(calc(-50% + var(--sx)), calc(-50% + var(--sy))) scale(1.35) rotate(180deg); opacity: 0; }
   }
   .shiny-encounter-banner {
-    position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
-    z-index: 12; white-space: nowrap;
-    padding: 6px 18px; border-radius: 999px;
-    border: 3px solid #FFFFFF;
+    position: absolute; top: 6px; left: 8px; transform: none;
+    z-index: 12; white-space: nowrap; pointer-events: none;
+    padding: 3px 10px; border-radius: 999px;
+    border: 2px solid #FFFFFF; font-size: 12px;
     background: linear-gradient(135deg, #F59E0B 0%, #FDE047 50%, #F59E0B 100%);
     color: #1E293B; font-family: 'Jua', sans-serif;
     font-size: clamp(18px, 3vw, 24px); letter-spacing: 0.4px;
@@ -2721,7 +2721,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       const sb = document.createElement('div');
       sb.id = 'shinyEncounterBanner';
       sb.className = 'shiny-encounter-banner';
-      sb.textContent = '✨ 이로치! 색이 다른 포켓몬 ✨';
+      sb.textContent = '✨ 이로치!';
       screen.appendChild(sb);
       const icons = ['✨', '⭐', '🌟', '💫', '✨', '⭐', '🌟', '💫', '✨', '⭐'];
       icons.forEach((ic, idx) => {
