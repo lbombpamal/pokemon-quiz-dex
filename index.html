@@ -6164,7 +6164,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
 
     arState = {
       myTeam, myIdx: 0, enemyTeam, enemyIdx: 0,
-      spLeft: arTier === 'raid' ? 5 : 3, defLeft: arTier === 'raid' ? 3 : 2, healLeft: arTier === 'raid' ? 2 : 1,
+      spLeft: 3, defLeft: 2, healLeft: 1,
       turn: 1, guarding: false, active: true, isRaid: arTier === 'raid'
     };
     arBusy = false;
@@ -6221,9 +6221,17 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         if (arState.myIdx + 1 < arState.myTeam.length) {
           arState.myIdx += 1;
           const nxt = arState.myTeam[arState.myIdx];
-          log.textContent = `💨 ${curMe.p.name} 쓰러짐! ${arState.myIdx + 1}번 주자 ${nxt.p.name} 출동!!`;
+          if (arState.isRaid) {
+            arState.spLeft = 3; arState.defLeft = 2; arState.healLeft = 1;
+          }
+          log.textContent = `💨 ${curMe.p.name} 쓰러짐! ${arState.myIdx + 1}번 주자 ${nxt.p.name} 출동!!${arState.isRaid ? ' (필살기3·방어2·회복1 충전!)' : ''}`;
           setTimeout(() => {
             arSyncFightersUI();
+            if (arState.isRaid) {
+              document.getElementById('arSpBtn').textContent = `🔥 ${nxt.skill2} (${arState.spLeft})`;
+              document.getElementById('arDefBtn').textContent = `🛡️ 방어 (${arState.defLeft})`;
+              document.getElementById('arHealBtn').textContent = `💖 회복 (${arState.healLeft})`;
+            }
             arState.turn += 1;
             arSetTurnUI(true);
             arBusy = false;
