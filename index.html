@@ -2372,7 +2372,7 @@
             throwBtn.animate([{ transform: 'scale(0.84)' }, { transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 220 });
             beep([[523.25, 0.04, 0], [659.25, 0.05, 0.04]]);
             throwLbl.textContent = `${bt.emoji} ${bt.name} 던지기! (포획 ${selPct}%)`;
-            throwSub.textContent = `⚡CP ${currentCP} · ${bt.desc} · 터치해서 도전!`;
+            throwSub.textContent = `⚡CP ${currentCP} · 🔴 남은 볼 ${getBalls()}개 · ${bt.desc} · 터치해서 도전!`;
             renderBallPicker();
           });
           picker.appendChild(b);
@@ -2401,7 +2401,7 @@
       renderBallPicker();
       renderMissedSummary(optsEl);
       throwLbl.textContent = `${chosenBall.emoji} ${chosenBall.name} 던지기! (포획 ${getCatchPct(chosenBall.id, currentCP)}%)`;
-      throwSub.textContent = `⚡CP ${currentCP} · ${chosenBall.desc} · 터치해서 도전!`;
+      throwSub.textContent = `⚡CP ${currentCP} · 🔴 남은 볼 ${getBalls()}개 · ${chosenBall.desc} · 터치해서 도전!`;
 
       throwBtn.addEventListener('click', () => {
         if (throwBtn.classList.contains('flying')) return;
