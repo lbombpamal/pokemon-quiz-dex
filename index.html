@@ -3950,6 +3950,27 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     }
   }
 
+  // ===== RPG STATS & SIGNATURE SKILLS SYSTEM =====
+  const TYPE_SKILLS = {
+    '불꽃': ['불꽃세례', '불대문자'], '물': ['물대포', '하이드로펌프'], '풀': ['덩굴채찍', '솔라빔'],
+    '전기': ['전기쇼크', '10만볼트'], '얼음': ['얼음뭉치', '눈보라'], '격투': ['태권당수', '인파이트'],
+    '독': ['독침', '오물폭탄'], '땅': ['진흙뿌리기', '지진'], '비행': ['바람일으키기', '브레이브버드'],
+    '에스퍼': ['염동력', '사이코키네시스'], '벌레': ['벌레먹음', '시저크로스'], '바위': ['돌떨구기', '스톤에지'],
+    '고스트': ['섀도펀치', '섀도볼'], '드래곤': ['용의숨결', '용성군'], '악': ['물기', '악의파동'],
+    '강철': ['아이언헤드', '러스터캐논'], '페어리': ['요정의바람', '문포스'], '노말': ['몸통박치기', '파괴광선']
+  };
+  function getPokemonStats(p, lv, cp) {
+    const L = Math.max(1, lv || 1);
+    const C = Math.max(200, cp || (p.fused ? 5200 : (p.mega ? 4200 : (p.legend ? 4000 : (p.evoFrom ? 1600 : 750)))));
+    const seed = ((p.id || 1) * 37) % 19;
+    const tierBonus = p.fused ? 45 : (p.mega ? 35 : (p.legend ? 28 : (p.evoFrom ? 10 : 0)));
+    const hp = Math.round(165 + C * 0.13 + L * 28 + tierBonus * 2 + seed * 3);
+    const atk = Math.round(32 + C * 0.032 + L * 6.5 + tierBonus * 0.7 + ((seed * 3) % 14));
+    const def = Math.round(26 + C * 0.026 + L * 5.2 + tierBonus * 0.65 + ((seed * 5) % 14));
+    const pair = TYPE_SKILLS[p.type1] || ['몸통박치기', '파괴광선'];
+    return { hp, atk, def, skill1: pair[0], skill2: pair[1] };
+  }
+
   // Modal: Detail / Evolve / Partner
   function openModal(p) {
     const e = getDexEntry(p.id);
@@ -3960,11 +3981,27 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     document.getElementById('modalTags').innerHTML =
       `<span class="type-tag" style="background:${TYPE_COLOR[p.type1] || '#64748B'}">${p.type1}</span> ` +
       (p.type2 ? `<span class="type-tag" style="background:${TYPE_COLOR[p.type2] || '#64748B'}">${p.type2}</span> ` : '') +
+      (p.fused ? `<span class="legend-tag" style="background:#EA580C;">🔥 합체</span> ` : '') +
       (p.mega ? `<span class="legend-tag" style="background:#7C3AED;">🧬 메가진화</span> ` : '') +
-      (p.legend ? `<span class="legend-tag">전설·환상</span>` : '');
-    document.getElementById('modalMeta').textContent = caught
-      ? `Lv.${e.lv || 1} · 보유 중 ×${e.count}` + (e.bestCP ? ` · 최고 ⚡CP ${e.bestCP}` : '')
-      : '아직 잡지 못한 포켓몬이에요';
+      (p.legend && !p.fused ? `<span class="legend-tag">전설·환상</span>` : '');
+    const st = getPokemonStats(p, e?.lv || 1, e?.bestCP || 0);
+    const statBar = (lbl, val, maxV, col) =>
+      `<div style="display:grid;grid-template-columns:54px 1fr 44px;gap:6px;align-items:center;font-size:12px;font-weight:800;">
+        <span>${lbl}</span>
+        <div style="height:9px;background:#E2E8F0;border-radius:999px;overflow:hidden;"><div style="height:100%;width:${Math.min(100, Math.round(val / maxV * 100))}%;background:${col};"></div></div>
+        <span style="text-align:right;">${val}</span>
+      </div>`;
+    document.getElementById('modalMeta').innerHTML =
+      `<div style="margin-bottom:8px;">${caught ? `Lv.${e.lv || 1} · 보유 중 ×${e.count}` + (e.bestCP ? ` · 최고 ⚡CP ${e.bestCP}` : '') : '아직 잡지 못한 포켓몬이에요 (기본 능력치)'}</div>` +
+      `<div style="background:#F8FAFC;border:2px solid #CBD5E1;border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;gap:5px;text-align:left;">
+        ${statBar('❤️ HP', st.hp, 1200, '#22C55E')}
+        ${statBar('⚔️ 공격', st.atk, 320, '#EF4444')}
+        ${statBar('🛡️ 방어', st.def, 280, '#3B82F6')}
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;font-size:11.5px;">
+          <span style="background:#E0F2FE;color:#0369A1;border:1.5px solid #38BDF8;border-radius:8px;padding:2px 8px;font-weight:800;">⚡ ${st.skill1}</span>
+          <span style="background:#FEE2E2;color:#B91C1C;border:1.5px solid #F87171;border-radius:8px;padding:2px 8px;font-weight:800;">🔥 ${st.skill2}</span>
+        </div>
+      </div>`;
 
     const act = document.getElementById('modalActions');
     act.innerHTML = '';
@@ -5815,9 +5852,8 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
   let arState = null;
   let arBusy = false;
   function arBuildFighter(p, lv, cp, shiny) {
-    const maxHp = Math.round(180 + cp * 0.14 + lv * 28);
-    const atk = Math.round(28 + cp * 0.032 + lv * 6);
-    return { p, lv, cp, shiny: !!shiny, hp: maxHp, maxHp, atk };
+    const st = getPokemonStats(p, lv, cp);
+    return { p, lv, cp, shiny: !!shiny, hp: st.hp, maxHp: st.hp, atk: st.atk, def: st.def, skill1: st.skill1, skill2: st.skill2 };
   }
   function arUpdateDots() {
     if (!arState) return;
@@ -5838,6 +5874,10 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       document.getElementById('arMyLv').textContent = `Lv.${me.lv}`;
       arSetBar(document.getElementById('arMyHpBar'), document.getElementById('arMyHpTxt'), me.hp, me.maxHp);
       arState.myP = me.p; arState.myLv = me.lv; arState.myHp = me.hp; arState.myMaxHp = me.maxHp; arState.myAtk = me.atk;
+      const atkB = document.getElementById('arAtkBtn');
+      const spB = document.getElementById('arSpBtn');
+      if (atkB) atkB.textContent = `⚡ ${me.skill1}`;
+      if (spB) spB.textContent = `🔥 ${me.skill2} (${arState.spLeft})`;
     }
     if (en) {
       const eWait = document.getElementById('arEnemyWait');
@@ -6045,13 +6085,16 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     const eImg = document.getElementById('arEnemyImg');
     const sh = document.getElementById('arMyShield');
     const isEnemySp = Math.random() < 0.30;
-    log.textContent = `🔴 ${arState.enemyP.name}의 ${isEnemySp ? `${arState.enemyP.type1} 필살기!` : '공격!'}`;
+    const curMePre = arState.myTeam[arState.myIdx];
+    const curEnPre = arState.enemyTeam[arState.enemyIdx];
+    log.textContent = `🔴 ${curEnPre.p.name}의 ${isEnemySp ? `${curEnPre.skill2}!` : `${curEnPre.skill1}!`}`;
     eImg.style.transform = 'translateX(-26px) scale(1.1)';
     setTimeout(() => { eImg.style.transform = ''; }, 240);
-    arPlayFX('enemy', arState.enemyP.type1, isEnemySp, () => {
+    arPlayFX('enemy', curEnPre.p.type1, isEnemySp, () => {
       if (!arState || !arState.active) return;
       const curMe = arState.myTeam[arState.myIdx];
-      let rawDmg = Math.round(arState.enemyAtk * (isEnemySp ? 1.32 : 1) * (0.88 + Math.random() * 0.24));
+      const defFactor = 100 / (100 + (curMe.def || 40) * 0.45);
+      let rawDmg = Math.round(curEnPre.atk * defFactor * (isEnemySp ? 1.38 : 1) * (0.88 + Math.random() * 0.24));
       if (arState.guarding) {
         rawDmg = Math.max(4, Math.round(rawDmg * 0.45));
         arState.guarding = false;
@@ -6138,17 +6181,18 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     }
 
     const isSp = move === 'sp';
-    const mult = isSp ? 1.55 * arTypeMult(curMe.p.type1, curEn.p.type1, curEn.p.type2) : 1.0;
+    const mult = isSp ? 1.58 * arTypeMult(curMe.p.type1, curEn.p.type1, curEn.p.type2) : 1.0;
     if (isSp) {
       arState.spLeft -= 1;
-      document.getElementById('arSpBtn').textContent = `🔥 필살기 (${arState.spLeft})`;
+      document.getElementById('arSpBtn').textContent = `🔥 ${curMe.skill2} (${arState.spLeft})`;
     }
-    log.textContent = `${curMe.p.name}의 ${isSp ? `${curMe.p.type1} 필살기!` : '공격!'}`;
+    log.textContent = `${curMe.p.name}의 ${isSp ? `${curMe.skill2}!` : `${curMe.skill1}!`}`;
     myImg.style.transform = 'scaleX(-1) translateX(-28px) scale(1.1)';
     setTimeout(() => { myImg.style.transform = 'scaleX(-1)'; }, 240);
 
     arPlayFX('me', curMe.p.type1, isSp, () => {
-      const dmg = Math.max(12, Math.round(curMe.atk * mult * (0.88 + Math.random() * 0.25)));
+      const defFactor = 100 / (100 + (curEn.def || 40) * 0.45);
+      const dmg = Math.max(10, Math.round(curMe.atk * defFactor * mult * (0.88 + Math.random() * 0.25)));
       curEn.hp = Math.max(0, curEn.hp - dmg);
       arState.enemyHp = curEn.hp;
       eImg.style.filter = 'brightness(3) drop-shadow(0 0 20px #FDE047)';
