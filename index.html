@@ -1810,14 +1810,6 @@
       pickFresh(worldPool) || genDynamicStudy(useLv)
     ].filter(Boolean);
     const shuffled = balanceAnswerSlots(shuffle(list).slice(0, 10));
-    if (lv === 'easy' && currentPoke) {
-      shuffled[0] = {
-        lv: 'easy', kind: 'trace', cat: '유치원 · 글씨 따라쓰기',
-        q: `"${currentPoke.name}" 따라 써요!`,
-        word: currentPoke.name.replace(/\s+/g, ''),
-        opts: [], a: 0, hint: '①번 동그라미에서 화살표 따라 그어 보세요!', exp: '참 잘했어요! 최고예요!'
-      };
-    }
     return shuffled;
   }
 
