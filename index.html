@@ -769,13 +769,20 @@
 </style>
   <style>
     *, *::before, *::after { box-sizing: border-box !important; }
-    html, body { margin: 0 !important; padding: 0 !important; width: 100% !important; min-height: 100vh !important; overflow-x: hidden !important; }
-    .app { max-width: 100% !important; width: 100% !important; margin: 0 !important; padding: 4px 6px 8px !important; overflow-x: hidden !important; }
-    .topbar { margin-bottom: 4px !important; padding: 6px 10px !important; border-radius: 14px !important; width: 100% !important; }
+    html, body { margin: 0 !important; padding: 0 !important; width: 100% !important; height: 100dvh !important; max-height: 100dvh !important; overflow: hidden !important; overscroll-behavior: none !important; }
+    .app { max-width: 100% !important; width: 100% !important; height: 100dvh !important; max-height: 100dvh !important; display: flex !important; flex-direction: column !important; margin: 0 !important; padding: 3px 6px 4px !important; overflow: hidden !important; }
+    .topbar { flex-shrink: 0 !important; margin-bottom: 3px !important; padding: 4px 10px !important; border-radius: 12px !important; width: 100% !important; }
+    #view-catch { flex: 1 !important; min-height: 0 !important; overflow: hidden !important; }
+    #view-catch.panel { display: flex !important; flex-direction: column !important; padding: 4px !important; border-radius: 12px !important; height: 100% !important; }
+    #view-catch.panel[style*="display:none"], #view-catch.panel:not(.active) { display: none !important; }
+    #view-dex, #view-daily, #view-shop, #view-settings { flex: 1 !important; min-height: 0 !important; overflow-y: auto !important; -webkit-overflow-scrolling: touch !important; }
+    .region-bar, .catch-top-row { flex-shrink: 0 !important; }
     .panel { padding: 6px !important; border-radius: 14px !important; width: 100% !important; overflow-x: hidden !important; }
-    .forest-wrap { width: 100% !important; min-height: calc(100vh - 82px) !important; height: calc(100vh - 82px) !important; border-radius: 14px !important; }
-    .battle-layout { width: 100% !important; max-width: 100% !important; display: none; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; gap: 10px !important; align-items: stretch !important; min-height: calc(100vh - 112px) !important; overflow-x: hidden !important; }
+    .forest-wrap { width: 100% !important; flex: 1 !important; min-height: 0 !important; height: auto !important; border-radius: 12px !important; overscroll-behavior: none !important; touch-action: none !important; }
+    .battle-layout { width: 100% !important; max-width: 100% !important; flex: 1 !important; min-height: 0 !important; display: none; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; gap: 8px !important; align-items: stretch !important; overflow: hidden !important; }
     .battle-layout.is-open { display: grid !important; }
+    .battle-layout #screen { min-height: 0 !important; height: 100% !important; }
+    .battle-layout .quiz-box { min-height: 0 !important; height: 100% !important; overflow-y: auto !important; display: flex !important; flex-direction: column !important; justify-content: center !important; padding: 10px 12px !important; }
     .quiz-q { font-family: 'Jua', sans-serif !important; font-size: clamp(24px, 3vw, 31px) !important; line-height: 1.38 !important; color: #0F172A !important; word-break: keep-all !important; text-align: center !important; padding: 14px 12px !important; background: #FFFBEB !important; border: 3px solid #F59E0B !important; border-radius: 18px !important; margin: 8px 0 12px !important; }
     #quizOpts .opt-btn { font-family: 'Jua', sans-serif !important; font-size: clamp(19px, 2.2vw, 23px) !important; min-height: 64px !important; border-width: 3px !important; border-radius: 16px !important; color: #0F172A !important; box-shadow: 0 3px 0 rgba(15,23,42,0.16) !important; }
     .battle-layout > * { min-width: 0 !important; max-width: 100% !important; }
