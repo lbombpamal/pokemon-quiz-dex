@@ -2817,7 +2817,7 @@
             if (throwBtn.classList.contains('flying')) return;
             if (getBallCount(bt.id) <= 0) {
               throwSub.textContent = bt.id === 'safari'
-                ? '🛍️ 사파리볼은 상점에서 코인(280)으로 살 수 있어요!'
+                ? '🛍️ 사파리볼은 상점(990코인)이나 전설 포획 보상으로 얻어요!'
                 : `⚠️ ${bt.name}이(가) 다 떨어졌어요! 다른 볼을 골라 보세요.`;
               return;
             }
@@ -2979,6 +2979,10 @@
             else if (rr < 0.55) { bid = 'super'; blbl = '🔵 수퍼볼'; }
             addBallCount(bid, 1);
             droppedNames.push(blbl);
+          }
+          if (poke.legend && Math.random() < 0.30) {
+            addBallCount('safari', 1);
+            droppedNames.push('🟢 사파리볼(전설 보상!)');
           }
           const ballDropMsg = ` · 볼 획득: ${droppedNames.join(', ')}`;
           document.getElementById('statusBanner').textContent = `✨ 짠! ${trainerName}님이 CP ${currentCP} ${poke.name}을(를) 잡았다! (💰+${gotCoin}${stoneMsg}${ballDropMsg})`;
@@ -3456,7 +3460,7 @@
   const SHOP_ITEMS = [
     { id:'ball3', icon:'🔴', name:'몬스터볼 3개', price:60, buy: () => setBalls(getBalls() + 3) },
     { id:'ball10', icon:'🔴', name:'몬스터볼 10개', price:180, buy: () => setBalls(getBalls() + 10) },
-    { id:'safari1', icon:'🟢', name:'사파리볼 1개 (100% 포획!)', price:280, buy: () => setSafariBalls(getSafariBalls() + 1) },
+    { id:'safari1', icon:'🟢', name:'사파리볼 1개 (100% 포획!)', price:990, buy: () => setSafariBalls(getSafariBalls() + 1) },
     { id:'candy1', icon:'🍬', name:'이상한사탕 1개', price:90, buy: () => setCandy(getCandy() + 1) },
     { id:'candy3', icon:'🍬', name:'이상한사탕 3개', price:240, buy: () => setCandy(getCandy() + 3) },
     { id:'stone1', icon:'💎', name:'진화의 돌 1개', price:200, buy: () => setStones(getStones() + 1) },
