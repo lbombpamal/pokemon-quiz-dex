@@ -2196,6 +2196,22 @@
       }
     }
 
+    if (item.kind === 'trace') {
+      optsEl.style.flex = '1 1 0%';
+      optsEl.style.minHeight = '0';
+      optsEl.style.display = 'flex';
+      optsEl.style.flexDirection = 'column';
+      optsEl.style.overflow = 'hidden';
+      optsEl.style.marginTop = '4px';
+    } else {
+      optsEl.style.flex = '';
+      optsEl.style.minHeight = '';
+      optsEl.style.display = '';
+      optsEl.style.flexDirection = '';
+      optsEl.style.overflow = '';
+      optsEl.style.marginTop = '';
+    }
+
     // Kindergarten ONE-CHARACTER-AT-A-TIME tracing pad (left shows Pokemon, right traces 1 letter at a time!)
     if (item.kind === 'trace') {
       const chars = Array.from(item.word || '피카츄');
@@ -2301,11 +2317,11 @@
 
       optsEl.style.gridTemplateColumns = '1fr';
       const wrap = document.createElement('div');
-      wrap.style.cssText = 'display:flex;flex-direction:column;gap:4px;align-items:center;width:100%;';
+      wrap.style.cssText = 'display:flex;flex-direction:column;gap:4px;align-items:center;width:100%;flex:1 1 0%;min-height:0;overflow:hidden;padding-bottom:4px;';
       wrap.innerHTML = `
-        <div id="traceChips" style="display:flex;gap:5px;flex-wrap:wrap;justify-content:center;"></div>
-        <div id="traceHintBadge" style="font-family:Jua,sans-serif;font-size:13px;color:#0F766E;background:#CCFBF1;padding:2px 10px;border-radius:999px;border:2px solid #14B8A6;">①번 화살표 방향으로 그어 보세요!</div>
-        <canvas id="traceCanvas" width="260" height="220" style="width:100%;max-width:600px;height:min(62dvh,450px);background:#FFFBEB;border:4px dashed #F59E0B;border-radius:20px;touch-action:none;cursor:crosshair;transition:border-color 0.15s, transform 0.15s;"></canvas>`;
+        <div id="traceChips" style="display:flex;gap:5px;flex-wrap:wrap;justify-content:center;flex-shrink:0;"></div>
+        <div id="traceHintBadge" style="font-family:Jua,sans-serif;font-size:13px;color:#0F766E;background:#CCFBF1;padding:2px 10px;border-radius:999px;border:2px solid #14B8A6;flex-shrink:0;">①번 화살표 방향으로 그어 보세요!</div>
+        <canvas id="traceCanvas" width="260" height="220" style="width:100%;max-width:640px;flex:1 1 0%;min-height:140px;height:0;object-fit:contain;background:#FFFBEB;border:4px dashed #F59E0B;border-radius:20px;touch-action:none;cursor:crosshair;transition:border-color 0.15s, transform 0.15s;"></canvas>`;
       optsEl.appendChild(wrap);
       const chipsEl = wrap.querySelector('#traceChips');
       const hintBadge = wrap.querySelector('#traceHintBadge');
