@@ -675,9 +675,12 @@
       radial-gradient(circle at 82% 72%, rgba(21,128,61,0.38) 0%, transparent 45%),
       linear-gradient(180deg, #86EFAC 0%, #4ADE80 38%, #22C55E 100%);
     box-shadow: inset 0 12px 30px rgba(0,0,0,0.08);
-    touch-action: none;
-    user-select: none;
+    touch-action: none !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    -webkit-touch-callout: none !important;
   }
+  .forest-wrap img { pointer-events: none; -webkit-user-drag: none; user-select: none; }
   @media (min-width: 700px) {
     .forest-wrap { height: clamp(500px, 78vh, 720px); }
     .app { max-width: 100%; }
@@ -5036,23 +5039,56 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
   let dragTarget = null;
   const escapedBalls = {};
   const BALL_KO_NAME = { gold:'골드볼', rainbow:'레인보우볼', master:'마스터볼', ultra:'하이퍼볼', super:'수퍼볼', normal:'몬스터볼' };
+  let activePointerId = null;
+  function stopForestDrag() {
+    if (dragging || activePointerId !== null) {
+      dragging = false;
+      activePointerId = null;
+      dragTarget = null;
+      if (!Object.values(heldDirs).some(Boolean)) forestTrainer.classList.remove('walking');
+    }
+  }
   forestView.addEventListener('pointerdown', (e) => {
     if (e.target.closest('.dpad')) return;
+    e.preventDefault();
     dragging = true;
+    activePointerId = e.pointerId;
+    try { forestView.setPointerCapture(e.pointerId); } catch {}
     forestTrainer.classList.add('walking');
     dragTarget = pointerToPct(e);
   });
-  window.addEventListener('pointermove', (e) => {
+  forestView.addEventListener('pointermove', (e) => {
     if (!dragging || forestView.style.display === 'none') return;
+    if (activePointerId !== null && e.pointerId !== activePointerId) return;
+    e.preventDefault();
     dragTarget = pointerToPct(e);
   });
-  window.addEventListener('pointerup', () => {
-    if (dragging) {
-      dragging = false;
-      dragTarget = null;
-      forestTrainer.classList.remove('walking');
-    }
+  forestView.addEventListener('pointerup', (e) => {
+    if (activePointerId === null || e.pointerId === activePointerId) stopForestDrag();
   });
+  forestView.addEventListener('pointercancel', (e) => {
+    if (activePointerId === null || e.pointerId === activePointerId) stopForestDrag();
+  });
+  window.addEventListener('pointerup', stopForestDrag);
+  window.addEventListener('pointercancel', stopForestDrag);
+  forestView.addEventListener('touchstart', (e) => {
+    if (e.target.closest('.dpad')) return;
+    if (e.touches && e.touches[0]) {
+      e.preventDefault();
+      dragging = true;
+      forestTrainer.classList.add('walking');
+      dragTarget = pointerToPct(e.touches[0]);
+    }
+  }, { passive: false });
+  forestView.addEventListener('touchmove', (e) => {
+    if (!dragging || forestView.style.display === 'none') return;
+    if (e.touches && e.touches[0]) {
+      e.preventDefault();
+      dragTarget = pointerToPct(e.touches[0]);
+    }
+  }, { passive: false });
+  forestView.addEventListener('touchend', stopForestDrag);
+  forestView.addEventListener('touchcancel', stopForestDrag);
 
   // On-screen D-pad controls
   document.querySelectorAll('#dpad .dpad-btn').forEach(btn => {
