@@ -3657,7 +3657,20 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
           prev.count += 1;
           prev.bestCP = Math.max(prev.bestCP || 0, currentCP);
           if (shiny) prev.shiny = true;
+          const gotPerfect = !prev.perfect && Math.random() < 0.05;
+          if (gotPerfect) {
+            prev.perfect = true;
+            prev.hpB = (prev.hpB || 0) + 260;
+            prev.atkB = (prev.atkB || 0) + 70;
+            prev.defB = (prev.defB || 0) + 60;
+          }
           setDexEntry(poke.id, prev);
+          if (gotPerfect) {
+            setTimeout(() => {
+              const cn = document.getElementById('celebName');
+              if (cn && !cn.textContent.includes('풀능력치')) cn.textContent = `⭐ 풀능력치 100%! ${cn.textContent}`;
+            }, 60);
+          }
 
           const st = getNum('pkc_streak', 0) + 1;
           setNum('pkc_streak', st);
@@ -3959,8 +3972,8 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         thumb.appendChild(img);
         enqueueSprite(img, p.img, bg, p.type1, myToken);
       }
-      const cardSt = caught ? getStatStars(getPokemonStats(p, e.lv || 1, e.bestCP || 0, e)) : null;
-      slot.innerHTML = `${hasShiny ? '<span class="dex-shiny-tag">✨이로치</span>' : ''}${cardSt ? `<span style="position:absolute;left:4px;bottom:4px;font-size:10px;letter-spacing:-1px;color:${cardSt.col};background:rgba(255,255,255,0.9);border-radius:6px;padding:0 3px;font-weight:900;z-index:2;">${cardSt.txt}</span>` : ''}${p.gmax ? '<span class="dex-shiny-tag" style="background:linear-gradient(135deg,#DB2777,#7E22CE);color:#FFF;left:auto;right:4px;top:auto;bottom:4px;">거다이</span>' : ''}${p.fused ? '<span class="dex-shiny-tag" style="background:linear-gradient(135deg,#F97316,#EC4899);color:#FFF;left:auto;right:4px;top:auto;bottom:4px;">합체</span>' : ''}${p.legend && !p.fused && !p.gmax ? '<span class="dex-crown">👑</span>' : ''}${caught ? `<span class="dex-badge">Lv.${e.lv || 1} ×${e.count}</span>` : ''}`;
+      const cardSt = caught ? getStatStars(getPokemonStats(p, e.lv || 1, e.bestCP || 0, e), e) : null;
+      slot.innerHTML = `${hasShiny ? '<span class="dex-shiny-tag">✨이로치</span>' : ''}${cardSt ? `<span style="position:absolute;left:4px;bottom:4px;font-size:${cardSt.perfect ? '14px' : '10px'};letter-spacing:-1px;color:${cardSt.col};background:${cardSt.perfect ? 'linear-gradient(135deg,#FEF08A,#FDE047)' : 'rgba(255,255,255,0.9)'};${cardSt.perfect ? 'border:1.5px solid #D97706;box-shadow:0 0 8px rgba(250,204,21,0.9);' : ''}border-radius:6px;padding:0 3px;font-weight:900;z-index:2;">${cardSt.txt}</span>` : ''}${p.gmax ? '<span class="dex-shiny-tag" style="background:linear-gradient(135deg,#DB2777,#7E22CE);color:#FFF;left:auto;right:4px;top:auto;bottom:4px;">거다이</span>' : ''}${p.fused ? '<span class="dex-shiny-tag" style="background:linear-gradient(135deg,#F97316,#EC4899);color:#FFF;left:auto;right:4px;top:auto;bottom:4px;">합체</span>' : ''}${p.legend && !p.fused && !p.gmax ? '<span class="dex-crown">👑</span>' : ''}${caught ? `<span class="dex-badge">Lv.${e.lv || 1} ×${e.count}</span>` : ''}`;
       slot.appendChild(thumb);
       const num = document.createElement('div'); num.className = 'dex-num'; num.textContent = `No.${String(p.id).padStart(4,'0')}`;
       const nm = document.createElement('div'); nm.className = 'dex-name'; nm.textContent = (hasShiny ? '✨ ' : '') + p.name;
@@ -4006,13 +4019,16 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     const pair = TYPE_SKILLS[p.type1] || ['몸통박치기', '파괴광선'];
     return { hp, atk, def, hpB, atkB, defB, skill1: pair[0], skill2: pair[1] };
   }
-  function getStatStars(st) {
+  function getStatStars(st, entry) {
+    if (entry && entry.perfect) {
+      return { stars: 4, txt: '⭐', label: '풀능력치 100%!', col: '#B45309', perfect: true };
+    }
     const score = (st.hp / 1200) * 0.4 + (st.atk / 320) * 0.3 + (st.def / 280) * 0.3;
     const stars = score >= 0.66 ? 3 : (score >= 0.40 ? 2 : (score >= 0.24 ? 1 : 0));
     const label = stars === 3 ? '최강 등급!' : (stars === 2 ? '우수 등급' : (stars === 1 ? '보통 등급' : '성장 필요'));
     const txt = '★'.repeat(stars) + '☆'.repeat(3 - stars);
     const col = stars === 3 ? '#D97706' : (stars === 2 ? '#2563EB' : (stars === 1 ? '#16A34A' : '#64748B'));
-    return { stars, txt, label, col };
+    return { stars, txt, label, col, perfect: false };
   }
   function rollLevelUp(cur) {
     const cpGain = 55 + Math.floor(Math.random() * 41);
@@ -4043,7 +4059,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       (p.mega ? `<span class="legend-tag" style="background:#7C3AED;">🧬 메가진화</span> ` : '') +
       (p.legend && !p.fused && !p.gmax ? `<span class="legend-tag">전설·환상</span>` : '');
     const st = getPokemonStats(p, e?.lv || 1, e?.bestCP || 0, e);
-    const starInfo = getStatStars(st);
+    const starInfo = getStatStars(st, e);
     const statBar = (lbl, val, maxV, col) =>
       `<div style="display:grid;grid-template-columns:54px 1fr 44px;gap:6px;align-items:center;font-size:12px;font-weight:800;">
         <span>${lbl}</span>
@@ -4052,7 +4068,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       </div>`;
     document.getElementById('modalMeta').innerHTML =
       `<div style="margin-bottom:6px;">${caught ? `Lv.${e.lv || 1} · 보유 중 ×${e.count}` + (e.bestCP ? ` · 최고 ⚡CP ${e.bestCP}` : '') : '아직 잡지 못한 포켓몬이에요 (기본 능력치)'}</div>` +
-      `<div style="display:inline-flex;align-items:center;gap:6px;background:#FFFBEB;border:2px solid ${starInfo.col};border-radius:999px;padding:3px 12px;margin-bottom:8px;font-family:'Jua',sans-serif;font-size:16px;color:${starInfo.col};">
+      `<div style="display:inline-flex;align-items:center;gap:6px;background:${starInfo.perfect ? 'linear-gradient(135deg,#FEF08A,#FDBA74)' : '#FFFBEB'};border:2px solid ${starInfo.col};border-radius:999px;padding:3px 12px;margin-bottom:8px;font-family:'Jua',sans-serif;font-size:16px;color:${starInfo.col};${starInfo.perfect ? 'box-shadow:0 0 12px rgba(245,158,11,0.75);' : ''}">
         <span style="font-size:19px;letter-spacing:1px;">${starInfo.txt}</span>
         <span style="font-size:13px;">${starInfo.label}</span>
       </div>` +
