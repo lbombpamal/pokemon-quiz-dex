@@ -754,9 +754,13 @@
   .btn-close { background: var(--bg); color: var(--ink); border: 2px solid var(--line); min-height: 42px; border-radius: 12px; font-weight: 800; cursor: pointer; }
 </style>
   <style>
-    .app { max-width: 100% !important; padding: 6px 8px 16px !important; }
-    .forest-wrap { min-height: calc(100vh - 96px) !important; height: calc(100vh - 96px) !important; }
-    .battle-layout { min-height: calc(100vh - 96px) !important; }
+    html, body { margin: 0 !important; padding: 0 !important; width: 100% !important; min-height: 100vh !important; overflow-x: hidden !important; }
+    .app { max-width: 100% !important; width: 100% !important; margin: 0 !important; padding: 4px 6px 8px !important; }
+    .topbar { margin-bottom: 4px !important; padding: 6px 10px !important; border-radius: 14px !important; }
+    .panel { padding: 6px !important; border-radius: 14px !important; }
+    .forest-wrap { width: 100% !important; min-height: calc(100vh - 82px) !important; height: calc(100vh - 82px) !important; border-radius: 14px !important; }
+    .battle-layout { width: 100% !important; min-height: calc(100vh - 82px) !important; }
+    .region-bar { margin-bottom: 4px !important; }
   </style>
 </head>
 <body>
