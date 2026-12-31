@@ -946,8 +946,8 @@
     background: radial-gradient(circle, rgba(255,255,255,0.85), var(--fx-col,#FDE047) 45%, rgba(0,0,0,0.65) 100%);
     opacity: 0.78; transition: opacity 0.42s ease-out;
   }
-  /* Pure Fullscreen Hangul Tracing Mode for Kindergarten last question */
-  body.trace-fs { overflow: hidden !important; background: #FFFBEB !important; }
+  /* Pure Fullscreen Hangul Tracing Mode — Pink Korean Workbook Style! */
+  body.trace-fs { overflow: hidden !important; background: #F1A7AB !important; }
   body.trace-fs .dex-header,
   body.trace-fs #regionBar,
   body.trace-fs .region-bar,
@@ -966,7 +966,7 @@
   body.trace-fs #forestView { display: none !important; }
   body.trace-fs #view-play {
     position: fixed !important; inset: 0 !important; z-index: 9990 !important;
-    background: #FFFBEB !important; margin: 0 !important;
+    background: #F1A7AB !important; margin: 0 !important;
     padding: 12px 10px calc(12px + env(safe-area-inset-bottom)) !important;
     width: 100vw !important; height: 100dvh !important;
     display: flex !important; flex-direction: column !important;
@@ -1000,12 +1000,13 @@
     gap: 10px !important;
   }
   body.trace-fs #traceCanvas {
-    width: min(92vw, 72dvh, 620px) !important;
+    width: min(94vw, 76dvh, 660px) !important;
     height: auto !important;
     aspect-ratio: 260 / 220 !important;
     flex: none !important;
     min-height: 0 !important;
-    box-shadow: 0 8px 24px rgba(245,158,11,0.18) !important;
+    border-color: rgba(255,255,255,0.85) !important;
+    box-shadow: 0 10px 28px rgba(159,18,57,0.18) !important;
   }
   body.trace-fs #traceChips span { font-size: 26px !important; padding: 6px 14px !important; }
   body.trace-fs #traceHintBadge { font-size: 18px !important; padding: 6px 18px !important; }
@@ -3143,28 +3144,69 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
 
       function redrawCanvas() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = '#FFFBEB';
+        // Soft warm pink Korean Hangul workbook background!
+        ctx.fillStyle = '#F1A7AB';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
-        // Subtle Korean notebook crosshair grid
-        ctx.strokeStyle = 'rgba(245,158,11,0.28)';
+        // Subtle light-pink notebook crosshair guide
+        ctx.strokeStyle = 'rgba(255,255,255,0.42)';
         ctx.lineWidth = 2; ctx.setLineDash([6, 6]);
         ctx.beginPath();
         ctx.moveTo(canvas.width / 2, 10); ctx.lineTo(canvas.width / 2, canvas.height - 10);
         ctx.moveTo(10, canvas.height / 2); ctx.lineTo(canvas.width - 10, canvas.height / 2);
         ctx.stroke(); ctx.setLineDash([]);
 
-        // 1) Draw exact Korean workbook guide letter directly from curStrokes (0mm mismatch!)
+        // Detect consonant (left/top dark charcoal with white border) vs vowel (pure white)
+        const isVowelStroke = (st) => {
+          if (st.kind === 'circle') return false;
+          const midX = (st.s[0] + st.e[0]) / 2;
+          const midY = (st.s[1] + st.e[1]) / 2;
+          return midX > 148 || midY > 132;
+        };
+
+        // 1) Draw bold workbook guide letter (reference pink-box style: dark black consonant + white border, pure white vowel!)
         ctx.lineCap = 'round'; ctx.lineJoin = 'round';
         curStrokes.forEach((st, idx) => {
-          ctx.strokeStyle = idx < strokeIdx ? '#16A34A' : '#CBD5E1';
-          ctx.lineWidth = 24;
-          drawStrokeShape(st, 1);
-          if (idx >= strokeIdx) {
-            // Crisp white inner dotted tracing rail
-            ctx.strokeStyle = idx === strokeIdx ? '#FFFFFF' : 'rgba(255,255,255,0.65)';
-            ctx.lineWidth = 3; ctx.setLineDash([5, 6]);
+          const done = idx < strokeIdx;
+          const vowel = isVowelStroke(st);
+          if (done) {
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 34;
+            drawStrokeShape(st, 1);
+            ctx.strokeStyle = '#16A34A';
+            ctx.lineWidth = 26;
+            drawStrokeShape(st, 1);
+          } else if (vowel) {
+            // Pure bold white vowel stroke (just like 'ㅏ' in the pink reference box!)
+            ctx.strokeStyle = 'rgba(255,255,255,0.96)';
+            ctx.lineWidth = 30;
+            drawStrokeShape(st, 1);
+            ctx.strokeStyle = '#64748B';
+            ctx.lineWidth = 2.6; ctx.setLineDash([4, 5]);
             drawStrokeShape(st, 1);
             ctx.setLineDash([]);
+          } else {
+            // Crisp white outer border + bold dark black consonant stroke (just like 'ㄸ'!)
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 36;
+            drawStrokeShape(st, 1);
+            ctx.strokeStyle = '#1E1E1E';
+            ctx.lineWidth = 28;
+            drawStrokeShape(st, 1);
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 2.6; ctx.setLineDash([4, 5]);
+            drawStrokeShape(st, 1);
+            ctx.setLineDash([]);
+          }
+          // Small circled stroke number on un-traced strokes
+          if (idx > strokeIdx) {
+            const nsx = st.kind === 'circle' ? st.cx : st.s[0];
+            const nsy = st.kind === 'circle' ? st.cy - st.r : st.s[1];
+            ctx.beginPath(); ctx.arc(nsx, nsy, 9, 0, Math.PI * 2);
+            ctx.fillStyle = vowel ? '#64748B' : '#FFFFFF'; ctx.fill();
+            ctx.fillStyle = vowel ? '#FFFFFF' : '#1E1E1E';
+            ctx.font = 'bold 10px sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(String(idx + 1), nsx, nsy + 0.5);
           }
         });
 
@@ -3172,8 +3214,11 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         const curSt = curStrokes[strokeIdx];
         if (curSt) {
           if (strokeProgress > 0.02) {
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 34;
+            drawStrokeShape(curSt, Math.min(1, strokeProgress));
             ctx.strokeStyle = '#16A34A';
-            ctx.lineWidth = 24;
+            ctx.lineWidth = 26;
             drawStrokeShape(curSt, Math.min(1, strokeProgress));
           }
           // Arrowhead showing direction
@@ -3186,10 +3231,10 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
           // Numbered starting circle right at exact stroke start
           const sx = curSt.kind === 'circle' ? curSt.cx : curSt.s[0];
           const sy = curSt.kind === 'circle' ? curSt.cy - curSt.r : curSt.s[1];
-          ctx.beginPath(); ctx.arc(sx, sy, 15, 0, Math.PI * 2);
+          ctx.beginPath(); ctx.arc(sx, sy, 14, 0, Math.PI * 2);
           ctx.fillStyle = '#0D9488'; ctx.fill();
           ctx.lineWidth = 2.5; ctx.strokeStyle = '#FFFFFF'; ctx.stroke();
-          ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 15px sans-serif';
+          ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 14px sans-serif';
           ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           ctx.fillText(String(strokeIdx + 1), sx, sy + 0.5);
         }
