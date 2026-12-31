@@ -3793,11 +3793,11 @@
     const sc = parseFloat(fcScale.value || '1.05');
     const ox = parseFloat(fcX.value || '0');
     const oy = parseFloat(fcY.value || '0');
-    const cx = 120, cy = 104, rx = 56, ry = 48;
+    const cx = 120, cy = 98, rx = 74, ry = 64;
 
     const side = Math.min(fcFaceImg.width, fcFaceImg.height);
-    const drawW = (fcFaceImg.width / side) * 124 * sc;
-    const drawH = (fcFaceImg.height / side) * 124 * sc;
+    const drawW = (fcFaceImg.width / side) * 164 * sc;
+    const drawH = (fcFaceImg.height / side) * 164 * sc;
     fctx.drawImage(fcFaceImg, cx - drawW / 2 + ox, cy - drawH / 2 + oy, drawW, drawH);
 
     // Simple corner-color background fade (optional lightweight cutout!)
@@ -3903,6 +3903,43 @@
       beep([[523.25,0.08,0],[659.25,0.08,0.07],[783.99,0.12,0.14]]);
     });
 
+    // Smart auto-center: detect central skin-tone blob so face lands big & centered automatically!
+    function autoFitFace(img) {
+      try {
+        const S = 80;
+        const t = document.createElement('canvas');
+        t.width = S; t.height = S;
+        const tx = t.getContext('2d');
+        tx.drawImage(img, 0, 0, S, S);
+        const px = tx.getImageData(0, 0, S, S).data;
+        let sumX = 0, sumY = 0, cnt = 0, minX = S, maxX = 0, minY = S, maxY = 0;
+        for (let y = 6; y < S - 8; y++) {
+          for (let x = 8; x < S - 8; x++) {
+            const i = (y * S + x) * 4;
+            const r = px[i], g = px[i+1], b = px[i+2];
+            if (r > 95 && g > 45 && b > 25 && r > g && r > b && (r - Math.min(g,b)) > 18 && Math.abs(r - g) > 12) {
+              sumX += x; sumY += y; cnt++;
+              if (x < minX) minX = x; if (x > maxX) maxX = x;
+              if (y < minY) minY = y; if (y > maxY) maxY = y;
+            }
+          }
+        }
+        if (cnt > 60) {
+          const fx = (sumX / cnt) / S - 0.5;
+          const fy = (sumY / cnt) / S - 0.5;
+          const span = Math.max(0.25, Math.min(0.85, (maxX - minX) / S));
+          const fitScale = Math.max(0.95, Math.min(2.1, 0.62 / span));
+          fcScale.value = fitScale.toFixed(2);
+          fcX.value = Math.max(-50, Math.min(50, Math.round(-fx * 150 * fitScale)));
+          fcY.value = Math.max(-50, Math.min(50, Math.round(-fy * 150 * fitScale)));
+          return;
+        }
+      } catch (e) {}
+      fcScale.value = '1.22';
+      fcX.value = '0';
+      fcY.value = '6';
+    }
+
     csFaceInput.addEventListener('change', (ev) => {
       const file = ev.target.files && ev.target.files[0];
       if (!file) return;
@@ -3914,10 +3951,8 @@
           bImg.onload = () => {
             fcFaceImg = fImg;
             fcBodyImg = bImg;
-            fcScale.value = '1.05';
-            fcX.value = '0';
-            fcY.value = '0';
-            fcFeather.value = '0.62';
+            fcFeather.value = '0.68';
+            autoFitFace(fImg);
             fcModal.style.display = 'flex';
             renderFaceComposite(true);
           };
