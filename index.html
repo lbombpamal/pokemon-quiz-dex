@@ -778,6 +778,48 @@
       animation: pokeAliveRight 1.9s ease-in-out infinite !important;
       filter: drop-shadow(0 18px 20px rgba(0,0,0,0.34)) !important;
     }
+    /* Crisp, compact, bright white Settings & Shop cards (no washed-out gray or giant blank gaps!) */
+    #view-settings, #view-shop, #view-dex, #view-daily {
+      background: #F8FAFC !important;
+      color: #0F172A !important;
+      height: auto !important;
+      min-height: 0 !important;
+      padding: 12px !important;
+    }
+    #view-settings .quiz-box, #view-settings > div, #view-shop .quiz-box {
+      background: #FFFFFF !important;
+      color: #0F172A !important;
+      height: auto !important;
+      min-height: 0 !important;
+      justify-content: flex-start !important;
+      gap: 8px !important;
+      margin-bottom: 10px !important;
+      padding: 14px 16px !important;
+      opacity: 1 !important;
+    }
+    #view-settings .partner-card, #view-settings .trainer-box, #view-settings .parent-box, #view-settings .xp-bar {
+      background: #FFFFFF !important;
+      color: #0F172A !important;
+      height: auto !important;
+      min-height: 0 !important;
+      opacity: 1 !important;
+    }
+    #view-settings button.seg-btn {
+      background: #F1F5F9 !important;
+      color: #0F172A !important;
+      border: 2px solid #94A3B8 !important;
+      font-weight: 800 !important;
+    }
+    #view-settings button.seg-btn.active {
+      background: #0F172A !important;
+      color: #FFFFFF !important;
+      border-color: #0F172A !important;
+    }
+    #view-settings button.seg-btn.blue.active {
+      background: #2563EB !important;
+      color: #FFFFFF !important;
+      border-color: #1D4ED8 !important;
+    }
     .quiz-opts button, #quizOpts button { font-size: 20px !important; font-weight: 800 !important; min-height: 54px !important; background: #F8FAFC !important; color: #0F172A !important; border: 2.5px solid #334155 !important; }
     .quiz-opts button.correct, #quizOpts button.correct { background: #BBF7D0 !important; border-color: #16A34A !important; color: #14532D !important; }
     .quiz-opts button.wrong, #quizOpts button.wrong { background: #FECACA !important; border-color: #DC2626 !important; color: #7F1D1D !important; }
