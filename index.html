@@ -2291,11 +2291,7 @@
       wrap.innerHTML = `
         <div id="traceChips" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;"></div>
         <div id="traceHintBadge" style="font-family:Jua,sans-serif;font-size:15px;color:#0F766E;background:#CCFBF1;padding:4px 12px;border-radius:999px;border:2px solid #14B8A6;">①번 화살표 방향으로 그어 보세요!</div>
-        <canvas id="traceCanvas" width="260" height="220" style="width:100%;max-width:520px;height:min(58dvh,420px);background:#FFFBEB;border:4px dashed #F59E0B;border-radius:22px;touch-action:none;cursor:crosshair;transition:border-color 0.15s, transform 0.15s;"></canvas>
-        <div style="display:flex;gap:8px;width:100%;max-width:440px;">
-          <button type="button" id="traceClearBtn" class="opt-btn" style="flex:1;min-height:46px;font-size:15px;">🧹 다시 쓰기</button>
-          <button type="button" id="traceNextBtn" class="opt-btn" style="flex:2;min-height:46px;font-size:16px;background:#94A3B8;color:#FFF;border-color:#64748B;">순서대로 써 봐요!</button>
-        </div>`;
+        <canvas id="traceCanvas" width="260" height="220" style="width:100%;max-width:540px;height:min(64dvh,460px);background:#FFFBEB;border:4px dashed #F59E0B;border-radius:22px;touch-action:none;cursor:crosshair;transition:border-color 0.15s, transform 0.15s;"></canvas>`;
       optsEl.appendChild(wrap);
       const chipsEl = wrap.querySelector('#traceChips');
       const hintBadge = wrap.querySelector('#traceHintBadge');
@@ -2317,18 +2313,22 @@
         }).join('');
         const finishedChar = strokeIdx >= curStrokes.length;
         if (finishedChar) {
-          nextBtn.style.background = '#22C55E';
-          nextBtn.style.borderColor = '#15803D';
-          nextBtn.textContent = (charIdx === chars.length - 1) ? '✅ 완성! 다음 문제!' : '다음 글자 ➡️';
+          if (nextBtn) {
+            nextBtn.style.background = '#22C55E';
+            nextBtn.style.borderColor = '#15803D';
+            nextBtn.textContent = (charIdx === chars.length - 1) ? '✅ 완성! 다음 문제!' : '다음 글자 ➡️';
+          }
           hintBadge.textContent = `🎉 "${chars[charIdx]}" 획순 완벽!`;
           hintBadge.style.background = '#DCFCE7';
           hintBadge.style.color = '#15803D';
           hintBadge.style.borderColor = '#22C55E';
         } else {
           const st = curStrokes[strokeIdx];
-          nextBtn.style.background = '#94A3B8';
-          nextBtn.style.borderColor = '#64748B';
-          nextBtn.textContent = `(${strokeIdx + 1}/${curStrokes.length}) 순서대로 써요!`;
+          if (nextBtn) {
+            nextBtn.style.background = '#94A3B8';
+            nextBtn.style.borderColor = '#64748B';
+            nextBtn.textContent = `(${strokeIdx + 1}/${curStrokes.length}) 순서대로 써요!`;
+          }
           hintBadge.textContent = `${strokeIdx + 1}번: ${st.dir === '↺' ? '동그랗게 한 바퀴 ↺' : st.dir + ' 방향으로 쭉!'}`;
           hintBadge.style.background = '#CCFBF1';
           hintBadge.style.color = '#0F766E';
@@ -2558,11 +2558,12 @@
         }
       });
 
-      wrap.querySelector('#traceClearBtn').addEventListener('click', () => {
+      const clearBtn = wrap.querySelector('#traceClearBtn');
+      if (clearBtn) clearBtn.addEventListener('click', () => {
         if (autoAdvanceTimer) { clearTimeout(autoAdvanceTimer); autoAdvanceTimer = null; }
         initChar();
       });
-      nextBtn.addEventListener('click', advanceTrace);
+      if (nextBtn) nextBtn.addEventListener('click', advanceTrace);
       return;
     }
     item.opts.forEach((lbl, idx) => {
