@@ -1434,10 +1434,11 @@
       <div style="display:flex;justify-content:space-between;align-items:flex-end;padding:6px 10px 0;min-height:155px;position:relative;z-index:2;">
         <div id="arMySpriteWrap" style="position:relative;width:138px;height:138px;display:flex;align-items:center;justify-content:center;">
           <div id="arMyShield" style="display:none;position:absolute;inset:2px;border-radius:50%;border:5px solid #38BDF8;background:rgba(56,189,248,0.22);box-shadow:0 0 18px #38BDF8;z-index:4;pointer-events:none;"></div>
-          <img id="arMyImg" src="" alt="" style="width:128px;height:128px;object-fit:contain;transform:scaleX(-1);filter:drop-shadow(0 10px 10px rgba(0,0,0,0.35));transition:transform 0.16s ease,filter 0.16s ease;">
+          <img id="arMyImg" alt="" style="display:none;width:128px;height:128px;object-fit:contain;transform:scaleX(-1);filter:drop-shadow(0 10px 10px rgba(0,0,0,0.35));transition:transform 0.16s ease,filter 0.16s ease;">
         </div>
         <div id="arEnemySpriteWrap" style="position:relative;width:138px;height:138px;display:flex;align-items:center;justify-content:center;">
-          <img id="arEnemyImg" src="" alt="" style="width:128px;height:128px;object-fit:contain;filter:drop-shadow(0 10px 10px rgba(0,0,0,0.35));transition:transform 0.16s ease,filter 0.16s ease;">
+          <div id="arEnemyWait" style="font-size:66px;filter:drop-shadow(0 6px 8px rgba(0,0,0,0.35));">❓</div>
+          <img id="arEnemyImg" alt="" style="display:none;width:128px;height:128px;object-fit:contain;filter:drop-shadow(0 10px 10px rgba(0,0,0,0.35));transition:transform 0.16s ease,filter 0.16s ease;">
         </div>
       </div>
 
@@ -5830,14 +5831,20 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     const me = arState.myTeam[arState.myIdx];
     const en = arState.enemyTeam[arState.enemyIdx];
     if (me) {
-      document.getElementById('arMyImg').src = me.shiny ? getShinySpriteUrl(me.p) : me.p.img;
+      const mImg = document.getElementById('arMyImg');
+      mImg.src = me.shiny ? getShinySpriteUrl(me.p) : me.p.img;
+      mImg.style.display = 'block';
       document.getElementById('arMyName').textContent = (me.shiny ? '✨' : '') + me.p.name;
       document.getElementById('arMyLv').textContent = `Lv.${me.lv}`;
       arSetBar(document.getElementById('arMyHpBar'), document.getElementById('arMyHpTxt'), me.hp, me.maxHp);
       arState.myP = me.p; arState.myLv = me.lv; arState.myHp = me.hp; arState.myMaxHp = me.maxHp; arState.myAtk = me.atk;
     }
     if (en) {
-      document.getElementById('arEnemyImg').src = en.p.img;
+      const eWait = document.getElementById('arEnemyWait');
+      if (eWait) eWait.style.display = 'none';
+      const eImg = document.getElementById('arEnemyImg');
+      eImg.src = en.p.img;
+      eImg.style.display = 'block';
       document.getElementById('arEnemyName').textContent = (en.p.legend || en.p.fused ? '👑' : '') + en.p.name;
       document.getElementById('arEnemyLv').textContent = `Lv.${en.lv}`;
       arSetBar(document.getElementById('arEnemyHpBar'), document.getElementById('arEnemyHpTxt'), en.hp, en.maxHp);
@@ -6225,6 +6232,21 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     if (!arState || !arState.active) {
       const battleLocked = false;
       document.querySelectorAll('#arTeamGrid button, #arenaTierRow .seg-btn').forEach(b => { b.disabled = battleLocked; });
+      const firstP = DEX_MAP[arMyTeamIds[0]];
+      const firstE = firstP ? (getDexEntry(firstP.id) || { lv: 1, bestCP: 500, shiny: false }) : null;
+      if (firstP && firstE) {
+        const mImg = document.getElementById('arMyImg');
+        mImg.src = firstE.shiny ? getShinySpriteUrl(firstP) : firstP.img;
+        mImg.style.display = 'block';
+        document.getElementById('arMyName').textContent = (firstE.shiny ? '✨' : '') + firstP.name;
+        document.getElementById('arMyLv').textContent = `Lv.${firstE.lv || 1}`;
+      }
+      const eWait = document.getElementById('arEnemyWait');
+      const eImg = document.getElementById('arEnemyImg');
+      if (eWait) eWait.style.display = 'block';
+      if (eImg) eImg.style.display = 'none';
+      document.getElementById('arEnemyName').textContent = '랜덤 상대팀';
+      document.getElementById('arEnemyLv').textContent = '???';
     }
   }
   document.querySelectorAll('#arenaTierRow .seg-btn').forEach(btn => {
