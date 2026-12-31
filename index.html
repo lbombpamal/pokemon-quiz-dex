@@ -871,8 +871,36 @@
     #legendTag { font-size: 12px !important; padding: 2px 8px !important; border: 1.5px solid rgba(255,255,255,0.6) !important; box-shadow: 0 2px 4px rgba(0,0,0,0.3) !important; }
     #pokeSub { display: none !important; }
     @keyframes pokeAliveRight {
-      0%, 100% { transform: scaleX(-1) translateY(0px) rotate(-1.5deg) scale(1.0); }
-      50% { transform: scaleX(-1) translateY(-16px) rotate(2.5deg) scale(1.06); }
+      0%, 100% { transform: scaleX(-1) translateY(0px) rotate(-2deg) scale(1.0, 1.0); }
+      25% { transform: scaleX(-1) translateY(-10px) rotate(1.5deg) scale(1.04, 0.97); }
+      50% { transform: scaleX(-1) translateY(-18px) rotate(3deg) scale(1.06, 1.02); }
+      75% { transform: scaleX(-1) translateY(-8px) rotate(-1deg) scale(1.03, 0.98); }
+    }
+    @keyframes pokeRoarAnim {
+      0%, 100% { transform: scaleX(-1) scale(1); filter: drop-shadow(0 18px 20px rgba(0,0,0,0.34)); }
+      20% { transform: scaleX(-1) translateY(6px) scale(0.95, 0.9); }
+      45% { transform: scaleX(-1) translateY(-18px) rotate(-6deg) scale(1.16, 1.12); filter: drop-shadow(0 0 22px rgba(251,191,36,0.9)) drop-shadow(0 18px 20px rgba(0,0,0,0.34)); }
+      70% { transform: scaleX(-1) translateY(-12px) rotate(4deg) scale(1.08); }
+    }
+    @keyframes pokeAttackLunge {
+      0% { transform: scaleX(-1) translateX(0) scale(1); }
+      22% { transform: scaleX(-1) translateX(28px) rotate(10deg) scale(0.92); filter: brightness(1.35) drop-shadow(0 0 18px rgba(239,68,68,0.95)); }
+      48% { transform: scaleX(-1) translateX(-110px) translateY(-10px) rotate(-12deg) scale(1.22); filter: brightness(1.6) drop-shadow(0 0 28px rgba(239,68,68,1)); }
+      76% { transform: scaleX(-1) translateX(-20px) rotate(3deg) scale(1.05); }
+      100% { transform: scaleX(-1) translateX(0) scale(1); }
+    }
+    #stagePoke.is-roaring img { animation: pokeRoarAnim 0.72s ease !important; }
+    #stagePoke.is-lunging img { animation: pokeAttackLunge 0.68s cubic-bezier(0.22, 1, 0.36, 1) !important; }
+    .poke-fx-bubble { position: absolute; right: 12%; top: 18%; padding: 4px 12px; border-radius: 999px; background: rgba(255,255,255,0.96); border: 2.5px solid #0F172A; font-family: 'Jua', sans-serif; font-size: 16px; color: #0F172A; pointer-events: none; z-index: 11; box-shadow: 0 3px 8px rgba(0,0,0,0.25); animation: fxFloatUp 0.95s ease forwards; }
+    .poke-shock-ring { position: absolute; left: 50%; top: 52%; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; border: 4px solid rgba(251,191,36,0.9); pointer-events: none; z-index: 9; animation: shockExpand 0.68s ease-out forwards; }
+    @keyframes fxFloatUp {
+      0% { transform: translateY(10px) scale(0.6); opacity: 0; }
+      25% { transform: translateY(-2px) scale(1.1); opacity: 1; }
+      100% { transform: translateY(-24px) scale(0.95); opacity: 0; }
+    }
+    @keyframes shockExpand {
+      0% { transform: scale(0.6); opacity: 1; }
+      100% { transform: scale(4.2); opacity: 0; }
     }
     #stagePoke img, .stage-poke img {
       width: 96% !important;
@@ -2525,16 +2553,22 @@
         ? `😵 4번 틀려서 쓰러졌어요! ${currentPoke.name}을(를) 놓쳤어요!`
         : `앗! 공격당했어요! 정답은 “${item.opts[item.a]}” (${item.exp || ''})`;
 
-      // Pokemon attack effect matched to its type!
+      // Pokemon DRAMATIC lunge attack + shockwave + projectile emoji!
       const atkMap = { '불꽃':'🔥', '물':'💧', '전기':'⚡', '풀':'🍃', '얼음':'❄️', '고스트':'👻', '에스퍼':'🌀', '드래곤':'🐉', '악':'💢', '페어리':'✨', '격투':'👊', '바위':'🪨', '땅':'🌋', '독':'☠️', '비행':'🌪️', '벌레':'🕸️', '강철':'⚙️' };
       const atkEmoji = atkMap[currentPoke.type1] || '💥';
       const scr = document.getElementById('screen');
       const sp = document.getElementById('stagePoke');
-      sp.classList.remove('attacking');
+      sp.classList.remove('attacking', 'is-lunging', 'is-roaring');
       scr.classList.remove('hit-shake');
       void sp.offsetWidth;
-      sp.classList.add('attacking');
+      sp.classList.add('attacking', 'is-lunging');
       scr.classList.add('hit-shake');
+      const ring = document.createElement('div');
+      ring.className = 'poke-shock-ring';
+      ring.style.borderColor = 'rgba(239,68,68,0.95)';
+      scr.appendChild(ring);
+      setTimeout(() => ring.remove(), 700);
+      setTimeout(() => sp.classList.remove('is-lunging'), 720);
       const fx = document.createElement('div');
       fx.className = 'attack-fx';
       fx.textContent = atkEmoji;
@@ -4469,6 +4503,37 @@
       }
     });
   }, 40);
+
+  // Lively periodic Pokemon idle roar / wing-flutter / wink sparkle!
+  setInterval(() => {
+    const bw = document.getElementById('battleWrap');
+    const sp = document.getElementById('stagePoke');
+    const scr = document.getElementById('screen');
+    if (!bw || !sp || !scr || bw.style.display === 'none' || !currentPoke || sp.classList.contains('hidden')) return;
+    if (sp.classList.contains('is-lunging') || sp.classList.contains('is-hurt') || sp.classList.contains('absorb')) return;
+    const isRoar = Math.random() < 0.55;
+    sp.classList.remove('is-roaring');
+    void sp.offsetWidth;
+    if (isRoar) {
+      sp.classList.add('is-roaring');
+      const cries = ['크아앙!','어흥!','피카!','샤아아!','꾸르르!','우오오!'];
+      const b = document.createElement('div');
+      b.className = 'poke-fx-bubble';
+      b.textContent = `🔊 ${cries[Math.floor(Math.random()*cries.length)]}`;
+      scr.appendChild(b);
+      const r = document.createElement('div');
+      r.className = 'poke-shock-ring';
+      scr.appendChild(r);
+      setTimeout(() => { b.remove(); r.remove(); sp.classList.remove('is-roaring'); }, 920);
+    } else {
+      const b = document.createElement('div');
+      b.className = 'poke-fx-bubble';
+      b.style.background = 'linear-gradient(135deg,#FEF9C3,#FDE047)';
+      b.textContent = ['✨ 반짝!','💫 윙크!','🦋 파닥!'][Math.floor(Math.random()*3)];
+      scr.appendChild(b);
+      setTimeout(() => b.remove(), 920);
+    }
+  }, 4200);
 
   document.getElementById('celebCloseBtn').addEventListener('click', () => {
     document.getElementById('catchOverlay').classList.remove('open');
