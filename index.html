@@ -3287,6 +3287,8 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       if (buttons[item.a]) buttons[item.a].classList.add('correct');
       qResults[qIndex] = 'bad';
       wrongHits += 1;
+      addXP(4);
+      updateHud();
       beep([[260, 0.1, 0, 'sawtooth'], [190, 0.16, 0.08, 'sawtooth'], [120, 0.22, 0.18, 'square']]);
       const tw = document.getElementById('tbCharWrap');
       if (tw) {
@@ -6301,7 +6303,9 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         if (ffBtnL) ffBtnL.style.display = 'none';
         const stBtnL = document.getElementById('arStartBtn');
         if (stBtnL) { stBtnL.style.display = ''; stBtnL.textContent = '⚔️ 새 배틀 시작!'; }
-        const lossMsg = `💦 ${arState.isRaid ? '6마리' : '3마리'} 모두 쓰러졌어요! 대기실로 돌아왔으니 레벨업·조합 바꿔 도전해요!`;
+        addXP(20);
+        updateHud();
+        const lossMsg = `💦 ${arState.isRaid ? '6마리' : '3마리'} 모두 쓰러졌어요! (도전 보상 +20 XP!) 대기실로 돌아왔으니 레벨업·조합 바꿔 도전해요!`;
         log.textContent = lossMsg;
         beep([[240,0.15,0,'sawtooth'],[170,0.22,0.14,'sawtooth']]);
         arBusy = false;
@@ -6328,6 +6332,8 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     if (move === 'heal' && arState.healLeft <= 0) { document.getElementById('arLog').textContent = '회복(1회)을 이미 썼어요!'; return; }
     arBusy = true;
     arSetTurnUI(false);
+    addXP(5);
+    updateHud();
     const log = document.getElementById('arLog');
     const myImg = document.getElementById('arMyImg');
     const eImg = document.getElementById('arEnemyImg');
