@@ -4606,6 +4606,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     busy = false;
     forestView.style.display = 'block';
     forestMoving = false;
+    forestGraceUntil = Date.now() + 1800;
     tx = 50; ty = 64;
     updateTrainerEl();
     renderObstacles();
@@ -4667,6 +4668,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
 
   let forestBalls = [];
   let forestMoving = false;
+  let forestGraceUntil = 0;
   let ballRespawnTimer = null;
 
   function rollOneTier() {
@@ -4687,8 +4689,8 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     el.setAttribute('aria-label', `${tier} 몬스터볼`);
     let x = 12 + Math.random() * 76;
     let y = 22 + Math.random() * 60;
-    for (let t = 0; t < 12; t++) {
-      if (!hitsObstacle(x, y, 8)) break;
+    for (let t = 0; t < 24; t++) {
+      if (!hitsObstacle(x, y, 8) && Math.hypot(x - tx, y - ty) >= 22) break;
       x = 12 + Math.random() * 76;
       y = 22 + Math.random() * 60;
     }
@@ -4729,7 +4731,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
   }
 
   function triggerBump(ballObj) {
-    if (forestMoving) return;
+    if (forestMoving || Date.now() < forestGraceUntil) return;
     forestMoving = true;
     dragging = false;
     heldDirs.up = heldDirs.down = heldDirs.left = heldDirs.right = false;
@@ -4812,8 +4814,8 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       b.el.style.top = `${b.y}%`;
       b.el.style.transform = `translate(-50%, -50%) rotate(${b.rot}deg)`;
 
-      // Catch collision!
-      if (Math.hypot(b.x - tx, b.y - ty) < 7.2) {
+      // Catch collision! (Skip during spawn grace period so players never auto-bounce back into a quiz!)
+      if (Date.now() >= forestGraceUntil && Math.hypot(b.x - tx, b.y - ty) < 7.2) {
         triggerBump(b);
       }
     }
