@@ -1565,6 +1565,7 @@
     <div class="selector-row" id="dexTypeFilter">
       <button class="seg-btn active" data-type="all" type="button">전체</button>
       <button class="seg-btn" data-type="shiny" id="dexShinyTabBtn" type="button" style="border-color:#CA8A04;background:#FEF9C3;color:#854D0E;">✨ 이로치 (0)</button>
+      <button class="seg-btn" data-type="fused" id="dexFusedTabBtn" type="button" style="border-color:#EA580C;background:#FFEDD5;color:#9A3412;">🔥 합체 (0/6)</button>
       <button class="seg-btn" data-type="mega" type="button">🧬 메가진화 (48)</button>
       <button class="seg-btn" data-type="caught" type="button">잡은 것만</button>
       <button class="seg-btn" data-type="legend" type="button">전설·환상</button>
@@ -3822,11 +3823,17 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       const shinyTotal = DEX.filter(x => { const ee = getDexEntry(x.id); return !!(ee && ee.shiny); }).length;
       shinyBtn.textContent = `✨ 이로치 (${shinyTotal})`;
     }
+    const fusedBtn = document.getElementById('dexFusedTabBtn');
+    if (fusedBtn) {
+      const fusedCaught = DEX.filter(x => x.fused && (getDexEntry(x.id)?.count || 0) > 0).length;
+      fusedBtn.textContent = `🔥 합체 (${fusedCaught}/6)`;
+    }
 
     const filtered = DEX.filter(p => {
       if (q && !p.name.toLowerCase().includes(q) && !String(p.id).includes(q)) return false;
       const e = getDexEntry(p.id);
       if (dexFilter === 'shiny') return !!(e && e.shiny);
+      if (dexFilter === 'fused') return !!p.fused;
       if (dexFilter === 'mega') return !!p.mega;
       if (dexFilter === 'caught') return !!(e && e.count > 0);
       if (dexFilter === 'legend') return p.legend;
