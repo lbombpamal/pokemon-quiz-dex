@@ -796,7 +796,7 @@
     #view-catch { flex: 1 !important; min-height: 0 !important; overflow: hidden !important; }
     #view-catch.panel { display: flex !important; flex-direction: column !important; padding: 4px !important; border-radius: 12px !important; height: 100% !important; }
     #view-catch.panel[style*="display:none"], #view-catch.panel:not(.active) { display: none !important; }
-    #view-dex, #view-wrong, #view-daily, #view-shop, #view-settings { flex: 1 !important; min-height: 0 !important; overflow-y: auto !important; -webkit-overflow-scrolling: touch !important; }
+    #view-dex, #view-wrong, #view-attend, #view-daily, #view-shop, #view-settings { flex: 1 !important; min-height: 0 !important; overflow-y: auto !important; -webkit-overflow-scrolling: touch !important; }
     .region-bar, .catch-top-row { flex-shrink: 0 !important; }
     .panel { padding: 6px !important; border-radius: 14px !important; width: 100% !important; overflow-x: hidden !important; }
     .forest-wrap { width: 100% !important; flex: 1 !important; min-height: 0 !important; height: auto !important; border-radius: 12px !important; overscroll-behavior: none !important; touch-action: none !important; }
@@ -1025,6 +1025,7 @@
     <button class="main-tab" data-tab="daily" type="button" style="text-align:left;width:100%;">🎯 볼 10문제</button>
     <button class="main-tab" data-tab="dex" type="button" style="text-align:left;width:100%;">📖 전체 도감</button>
     <button class="main-tab" data-tab="wrong" type="button" style="text-align:left;width:100%;">📝 오답노트</button>
+    <button class="main-tab" data-tab="attend" type="button" style="text-align:left;width:100%;">📅 출석체크</button>
     <button class="main-tab" data-tab="shop" type="button" style="text-align:left;width:100%;">🛍️ 상점·진화</button>
     <button class="main-tab" data-tab="settings" type="button" style="text-align:left;width:100%;">⚙️ 설정</button>
     <button id="forceUpdateBtn" type="button" style="text-align:left;width:100%;min-height:42px;padding:0 12px;border:2px solid #0D9488;border-radius:12px;background:#CCFBF1;color:#115E59;font-family:'Jua',sans-serif;font-size:15px;cursor:pointer;">🔄 최신 업데이트</button>
@@ -1336,6 +1337,22 @@
       <button type="button" id="clearWrongBtn" style="min-height:40px;padding:0 14px;border:2px solid #B45309;border-radius:12px;background:#FFFFFF;color:#B45309;font-family:'Jua',sans-serif;font-size:14px;cursor:pointer;flex-shrink:0;">🗑️ 비우기</button>
     </div>
     <div id="reviewList" style="display:flex;flex-direction:column;gap:8px;">아직 오늘 틀린 문제가 없어요!</div>
+  </section>
+
+  <!-- TAB: 30-DAY ATTENDANCE CHECK -->
+  <section class="panel tab-view" id="view-attend">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,#ECFDF5,#D1FAE5);border:2.5px solid #10B981;margin-bottom:10px;flex-wrap:wrap;">
+      <div>
+        <div style="font-family:'Jua',sans-serif;font-size:23px;color:#065F46;">📅 30일 출석체크 보드</div>
+        <div id="attendStatusSub" style="font-size:13px;font-weight:700;color:#047857;">매일 도장 찍고 5·10·15·20·25·30일 보상을 받아 가요!</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" id="attendCheckBtn" style="min-height:44px;padding:0 18px;border:3px solid #065F46;border-radius:14px;background:linear-gradient(135deg,#10B981,#059669);color:#FFFFFF;font-family:'Jua',sans-serif;font-size:16px;cursor:pointer;box-shadow:0 3px 0 #065F46;">📅 오늘 출석 체크!</button>
+        <button type="button" id="attendLegendBtn" style="display:none;min-height:44px;padding:0 16px;border:3px solid #7C2D12;border-radius:14px;background:linear-gradient(135deg,#FDE047,#F59E0B);color:#451A03;font-family:'Jua',sans-serif;font-size:15px;cursor:pointer;box-shadow:0 3px 0 #B45309;">🌈 전설 포켓몬 만나기!</button>
+      </div>
+    </div>
+    <div id="attendMsg" style="min-height:24px;font-family:'Jua',sans-serif;font-size:16px;color:#047857;text-align:center;margin-bottom:8px;"></div>
+    <div id="attendGrid" style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;"></div>
   </section>
 
   <!-- Detail / Evolve / Partner Modal -->
@@ -4643,6 +4660,90 @@
     });
   }, 40);
 
+  // ===== 30-DAY ATTENDANCE CHECK =====
+  const ATTEND_REWARDS = {
+    5:  { label: '🔴 몬스터볼 +3', give: () => addBallCount('normal', 3) },
+    10: { label: '🔵 수퍼볼 +3', give: () => addBallCount('super', 3) },
+    15: { label: '🟡 하이퍼볼 +3', give: () => addBallCount('ultra', 3) },
+    20: { label: '🟣 마스터볼 +2', give: () => addBallCount('master', 2) },
+    25: { label: '🔴+5 · 💎돌+1', give: () => { addBallCount('normal', 5); setStones(getStones() + 1); } },
+    30: { label: '💎돌+2·🟢사파리+1·🌈전설!', give: () => { setStones(getStones() + 2); addBallCount('safari', 1); setNum('pkc_legend_ticket', getNum('pkc_legend_ticket', 0) + 1); } }
+  };
+  function renderAttend() {
+    const grid = document.getElementById('attendGrid');
+    const sub = document.getElementById('attendStatusSub');
+    const btn = document.getElementById('attendCheckBtn');
+    const lbtn = document.getElementById('attendLegendBtn');
+    if (!grid || !sub || !btn) return;
+    const days = getNum('pkc_attend_days', 0);
+    const doneToday = localStorage.getItem('pkc_attend_last') === todayKey();
+    const tickets = getNum('pkc_legend_ticket', 0);
+    sub.textContent = `현재 누적 출석 ${days}일 / 30일 · 매일 코인 +30 지급!`;
+    btn.disabled = doneToday;
+    btn.textContent = doneToday ? '✅ 오늘 출석 완료!' : '📅 오늘 출석 체크!';
+    btn.style.opacity = doneToday ? '0.6' : '1';
+    if (lbtn) {
+      lbtn.style.display = tickets > 0 ? 'inline-block' : 'none';
+      lbtn.textContent = `🌈 전설 포켓몬 만나기! (${tickets}회)`;
+    }
+    let html = '';
+    for (let d = 1; d <= 30; d++) {
+      const got = d <= days;
+      const rw = ATTEND_REWARDS[d];
+      const bg = got ? '#DCFCE7' : (rw ? '#FEF3C7' : '#FFFFFF');
+      const bd = got ? '#16A34A' : (d === 30 ? '#D97706' : (rw ? '#F59E0B' : '#CBD5E1'));
+      html += `<div style="min-height:66px;border-radius:12px;border:2.5px solid ${bd};background:${bg};padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px;">
+        <div style="font-family:'Jua',sans-serif;font-size:15px;color:${got ? '#15803D' : '#0F172A'};">${got ? '✅ ' : ''}${d}일</div>
+        <div style="font-size:10px;font-weight:800;color:${rw ? '#92400E' : '#64748B'};line-height:1.15;word-break:keep-all;">${rw ? rw.label : '🪙+30'}</div>
+      </div>`;
+    }
+    grid.innerHTML = html;
+  }
+  const attendCheckBtn = document.getElementById('attendCheckBtn');
+  if (attendCheckBtn) attendCheckBtn.addEventListener('click', () => {
+    const msgEl = document.getElementById('attendMsg');
+    if (localStorage.getItem('pkc_attend_last') === todayKey()) return;
+    let days = getNum('pkc_attend_days', 0) + 1;
+    setCoins(getCoins() + 30);
+    let rewardMsg = `🎉 ${days}일차 출석 완료! 🪙 코인 +30`;
+    const rw = ATTEND_REWARDS[days];
+    if (rw) {
+      rw.give();
+      rewardMsg += ` + ${rw.label}`;
+    }
+    if (days >= 30) {
+      rewardMsg += ' (30일 완주! 다음 달 보드가 새로 시작돼요!)';
+      setNum('pkc_attend_days', 0);
+    } else {
+      setNum('pkc_attend_days', days);
+    }
+    try { localStorage.setItem('pkc_attend_last', todayKey()); } catch (e) {}
+    if (msgEl) msgEl.textContent = rewardMsg;
+    beep([[523.25,0.08,0],[659.25,0.08,0.07],[783.99,0.12,0.14]]);
+    updateHud();
+    renderAttend();
+  });
+  const attendLegendBtn = document.getElementById('attendLegendBtn');
+  if (attendLegendBtn) attendLegendBtn.addEventListener('click', () => {
+    const t = getNum('pkc_legend_ticket', 0);
+    if (t <= 0) return;
+    setNum('pkc_legend_ticket', t - 1);
+    const legs = DEX.filter(p => p.legend && (!spriteBackendOk ? !!p.localImg : true));
+    const pick = legs[Math.floor(Math.random() * legs.length)] || DEX.find(p => p.legend);
+    const tabCatch = document.querySelector('.main-tab[data-tab="catch"]');
+    if (tabCatch) tabCatch.click();
+    if (pick && typeof showBattle === 'function') {
+      document.getElementById('forestView').style.display = 'none';
+      document.getElementById('battleWrap').style.display = '';
+      showBattle(pick, 'rainbow');
+    }
+    renderAttend();
+  });
+  const attendTabBtn = document.querySelector('.main-tab[data-tab="attend"]');
+  if (attendTabBtn) attendTabBtn.addEventListener('click', renderAttend);
+  setTimeout(renderAttend, 120);
+
+  // Start on forest tab with rolling balls!
   // Lively periodic Pokemon idle roar / wing-flutter / wink sparkle!
   setInterval(() => {
     const bw = document.getElementById('battleWrap');
