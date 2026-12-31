@@ -2182,17 +2182,18 @@
     const tbStrip = document.getElementById('trainerBattleStrip');
     if (tbStrip) tbStrip.style.display = (item.kind === 'trace') ? 'none' : 'flex';
     const qTextEl = document.getElementById('quizQ');
+    const qbEl = qTextEl ? qTextEl.closest('.quiz-box') : null;
     if (qTextEl) {
       if (item.kind === 'trace') {
-        qTextEl.style.fontSize = '16px';
-        qTextEl.style.padding = '5px 12px';
-        qTextEl.style.margin = '2px 0';
-        qTextEl.style.lineHeight = '1.2';
+        qTextEl.style.display = 'none';
+        if (qbEl) qbEl.style.padding = '4px 8px 6px';
       } else {
+        qTextEl.style.display = '';
         qTextEl.style.fontSize = '';
         qTextEl.style.padding = '';
         qTextEl.style.margin = '';
         qTextEl.style.lineHeight = '';
+        if (qbEl) qbEl.style.padding = '';
       }
     }
 
