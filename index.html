@@ -793,6 +793,57 @@
     background: #FFFFFF; color: #1E293B; font-family: 'Jua', sans-serif; font-size: 20px;
     cursor: pointer; box-shadow: 0 6px 0 #1E293B; z-index: 2;
   }
+  @keyframes evoPulse {
+    0% { transform: scale(1); filter: brightness(1) drop-shadow(0 0 12px rgba(255,255,255,0.6)); }
+    25% { transform: scale(1.1); filter: brightness(2.6) drop-shadow(0 0 28px #FDE047); }
+    50% { transform: scale(0.95); filter: brightness(1.1) drop-shadow(0 0 16px #38BDF8); }
+    75% { transform: scale(1.18); filter: brightness(4.2) drop-shadow(0 0 42px #FFFFFF); }
+    100% { transform: scale(1.3); filter: brightness(8) drop-shadow(0 0 60px #FFFFFF); }
+  }
+  @keyframes evoBurst {
+    0% { transform: scale(0.2); opacity: 1; }
+    100% { transform: scale(3.4); opacity: 0; }
+  }
+  @keyframes evoReveal {
+    0% { transform: scale(0.3); opacity: 0; filter: brightness(4); }
+    60% { transform: scale(1.16); opacity: 1; filter: brightness(1.4); }
+    100% { transform: scale(1); opacity: 1; filter: brightness(1) drop-shadow(0 0 26px rgba(250,204,21,0.9)); }
+  }
+  @keyframes evoRaysSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .evo-anim-overlay {
+    position: fixed; inset: 0; z-index: 9998;
+    background: radial-gradient(circle at center, #312E81 0%, #0F172A 72%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 20px; text-align: center; color: #FFFFFF;
+    overflow: hidden;
+  }
+  .evo-rays {
+    position: absolute; width: 140vmax; height: 140vmax;
+    background: repeating-conic-gradient(rgba(253,224,71,0.16) 0deg 14deg, transparent 14deg 30deg);
+    animation: evoRaysSpin 12s linear infinite;
+    pointer-events: none;
+  }
+  .evo-stage-ring {
+    position: relative; width: 220px; height: 220px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.28) 0%, rgba(124,58,237,0.18) 55%, transparent 75%);
+    z-index: 2;
+  }
+  .evo-stage-ring img { width: 196px; height: 196px; object-fit: contain; display: block; }
+  .evo-flash-circle {
+    position: absolute; width: 140px; height: 140px; border-radius: 50%;
+    background: radial-gradient(circle, #FFFFFF 0%, #FEF08A 50%, transparent 75%);
+    pointer-events: none; z-index: 3;
+    animation: evoBurst 0.65s ease-out forwards;
+  }
+  .evo-white-wash {
+    position: absolute; inset: 0; background: #FFFFFF; z-index: 4;
+    pointer-events: none; opacity: 0; transition: opacity 0.25s ease;
+  }
   .modal-bg {
     display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6);
     z-index: 60; padding: 16px; align-items: center; justify-content: center;
@@ -3446,7 +3497,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       const nextEvos = EVO_TO[p.id] || [];
       nextEvos.forEach(targetId => {
         const target = DEX_MAP[targetId];
-        if (!target) return;
+        if (!target || getDexEntry(targetId)) return;
         const eBtn = document.createElement('button');
         eBtn.className = 'btn-evo';
         eBtn.textContent = `✨ ${target.name}(으)로 진화! (사탕 3개)`;
@@ -3461,10 +3512,10 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
           setDexEntry(target.id, te);
           setPartnerId(target.id);
           addXP(60);
-          beep([[523.25,0.1,0],[659.25,0.1,0.08],[783.99,0.1,0.16],[1046.5,0.28,0.25]]);
+          document.getElementById('modalBg').classList.remove('open');
           updateHud();
           renderDex();
-          openModal(target);
+          playEvolutionPopup(p, target);
         });
         act.appendChild(eBtn);
 
@@ -3483,10 +3534,10 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
           setDexEntry(target.id, te);
           setPartnerId(target.id);
           addXP(60);
-          beep([[523.25,0.1,0],[659.25,0.1,0.08],[783.99,0.1,0.16],[1046.5,0.28,0.25]]);
+          document.getElementById('modalBg').classList.remove('open');
           updateHud();
           renderDex();
-          openModal(target);
+          playEvolutionPopup(p, target);
         });
         act.appendChild(sBtn);
       });
@@ -3709,6 +3760,57 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
   }
   applyAccUI();
 
+  function playEvolutionPopup(fromPoke, toPoke) {
+    const old = document.getElementById('evoAnimOverlay');
+    if (old) old.remove();
+    const ov = document.createElement('div');
+    ov.id = 'evoAnimOverlay';
+    ov.className = 'evo-anim-overlay';
+    ov.innerHTML = `
+      <div class="evo-rays"></div>
+      <div class="evo-white-wash" id="evoWhiteWash"></div>
+      <div id="evoTitleText" style="position:relative;z-index:2;font-family:'Jua',sans-serif;font-size:clamp(24px,4vw,32px);color:#FEF08A;text-shadow:0 3px 10px rgba(0,0,0,0.5);margin-bottom:14px;">✨ 어라...? ${fromPoke.name}의 모습이...!</div>
+      <div class="evo-stage-ring" id="evoStageRing">
+        <img id="evoSpriteImg" src="${fromPoke.img}" alt="${fromPoke.name}" style="animation:evoPulse 1.45s ease-in-out forwards;">
+      </div>
+      <div id="evoSubText" style="position:relative;z-index:2;margin-top:16px;font-family:'Jua',sans-serif;font-size:clamp(18px,3vw,22px);color:#E0E7FF;">눈부신 빛이 감싸고 있어요...</div>
+      <button type="button" id="evoDoneBtn" style="position:relative;z-index:5;margin-top:20px;min-height:52px;padding:0 32px;border:3px solid #FFFFFF;border-radius:16px;background:linear-gradient(135deg,#F59E0B,#EF4444);color:#FFFFFF;font-family:'Jua',sans-serif;font-size:21px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,0.35);display:none;">멋져요! 🎉</button>
+    `;
+    document.body.appendChild(ov);
+    beep([[392,0.12,0,'triangle'],[440,0.12,0.18,'triangle'],[494,0.12,0.36,'triangle'],[523.25,0.14,0.54,'triangle'],[587.33,0.14,0.72,'triangle'],[659.25,0.18,0.92,'triangle']]);
+    try { if (navigator.vibrate) navigator.vibrate([70, 90, 80, 90, 120]); } catch (e) {}
+
+    const wash = ov.querySelector('#evoWhiteWash');
+    const ring = ov.querySelector('#evoStageRing');
+    const titleEl = ov.querySelector('#evoTitleText');
+    const subEl = ov.querySelector('#evoSubText');
+    const doneBtn = ov.querySelector('#evoDoneBtn');
+
+    setTimeout(() => {
+      if (wash) wash.style.opacity = '0.95';
+      const burst = document.createElement('div');
+      burst.className = 'evo-flash-circle';
+      ring.appendChild(burst);
+    }, 1350);
+
+    setTimeout(() => {
+      const sp = ov.querySelector('#evoSpriteImg');
+      if (sp) {
+        sp.src = toPoke.img;
+        sp.alt = toPoke.name;
+        sp.style.animation = 'evoReveal 0.65s ease-out forwards';
+      }
+      if (wash) wash.style.opacity = '0';
+      if (titleEl) titleEl.textContent = `🎊 축하해요! ${toPoke.name}(으)로 진화했어요!`;
+      if (subEl) subEl.innerHTML = `✨ ${fromPoke.name} ➡️ <span style="color:#FDE047;">${toPoke.name}</span> (+60XP · 파트너 설정됨!)`;
+      if (doneBtn) doneBtn.style.display = 'inline-block';
+      beep([[523.25,0.1,0],[659.25,0.1,0.09],[783.99,0.1,0.18],[1046.5,0.32,0.28]]);
+      try { if (navigator.vibrate) navigator.vibrate([80, 60, 120, 60, 180]); } catch (e) {}
+    }, 1680);
+
+    if (doneBtn) doneBtn.addEventListener('click', () => ov.remove());
+  }
+
   function renderShop() {
     const msgEl = document.getElementById('shopMsg');
     const itemGrid = document.getElementById('shopItemGrid');
@@ -3784,11 +3886,11 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       if (!e || e.count < 1) return;
       (EVO_TO[p.id] || []).forEach(tid => {
         const t = DEX_MAP[tid];
-        if (t) evolvables.push({ from: p, to: t });
+        if (t && !getDexEntry(tid)) evolvables.push({ from: p, to: t });
       });
     });
     if (!evolvables.length) {
-      evoList.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:18px;color:#64748B;font-weight:700;">아직 진화할 수 있는 포켓몬이 없어요!<br>숲속에서 포켓몬을 잡으면 여기에 짠! 하고 나타나요.</div>`;
+      evoList.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:18px;color:#64748B;font-weight:700;">지금 진화할 수 있는 포켓몬이 없어요!<br>이미 진화한 포켓몬은 숨겨져요. 새 포켓몬을 잡아 오면 여기에 나타나요!</div>`;
     } else {
       evoList.innerHTML = evolvables.map(({ from, to }) => `
         <div style="background:#FAF5FF;border:2.5px solid #7C3AED;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px;align-items:center;">
@@ -3798,36 +3900,40 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
             <div style="text-align:center;"><img src="${to.img}" style="width:62px;height:62px;object-fit:contain;"><div style="font-size:12px;font-weight:800;color:#7C3AED;">${to.name}</div></div>
           </div>
           <div style="display:flex;gap:6px;width:100%;">
-            <button type="button" data-evo-stone="${to.id}" style="flex:1;min-height:36px;border:2px solid #1E293B;border-radius:10px;background:linear-gradient(135deg,#7C3AED,#DB2777);color:#FFF;font-family:'Jua',sans-serif;font-size:12px;cursor:pointer;">💎 돌 1개</button>
-            <button type="button" data-evo-candy="${to.id}" style="flex:1;min-height:36px;border:2px solid #1E293B;border-radius:10px;background:#FDE047;color:#0F172A;font-family:'Jua',sans-serif;font-size:12px;cursor:pointer;">🍬 사탕 3개</button>
+            <button type="button" data-evo-stone="${to.id}" data-evo-from="${from.id}" style="flex:1;min-height:36px;border:2px solid #1E293B;border-radius:10px;background:linear-gradient(135deg,#7C3AED,#DB2777);color:#FFF;font-family:'Jua',sans-serif;font-size:12px;cursor:pointer;">💎 돌 1개</button>
+            <button type="button" data-evo-candy="${to.id}" data-evo-from="${from.id}" style="flex:1;min-height:36px;border:2px solid #1E293B;border-radius:10px;background:#FDE047;color:#0F172A;font-family:'Jua',sans-serif;font-size:12px;cursor:pointer;">🍬 사탕 3개</button>
           </div>
         </div>`).join('');
       evoList.querySelectorAll('[data-evo-stone]').forEach(btn => {
         btn.addEventListener('click', () => {
           const tid = Number(btn.dataset.evoStone);
+          const fid = Number(btn.dataset.evoFrom);
           const target = DEX_MAP[tid];
+          const fromPoke = DEX_MAP[fid] || target;
           if (!target) return;
           if (getStones() < 1) { msgEl.textContent = '진화의 돌이 없어요! 위 상점에서 사거나 레벨업으로 받으세요!'; beep([[210,0.08,0,'sawtooth']]); return; }
           setStones(getStones() - 1);
           const te = getDexEntry(tid) || { count: 0, shiny: false }; te.count += 1; setDexEntry(tid, te);
           setPartnerId(tid); addXP(60);
-          beep([[523.25,0.08,0],[659.25,0.08,0.08],[783.99,0.08,0.16],[1046.5,0.28,0.24]]);
           msgEl.textContent = `✨ 진화 대성공! ${target.name}이(가) 도감에 등록됐어요! (+60XP)`;
           updateHud(); renderShop();
+          playEvolutionPopup(fromPoke, target);
         });
       });
       evoList.querySelectorAll('[data-evo-candy]').forEach(btn => {
         btn.addEventListener('click', () => {
           const tid = Number(btn.dataset.evoCandy);
+          const fid = Number(btn.dataset.evoFrom);
           const target = DEX_MAP[tid];
+          const fromPoke = DEX_MAP[fid] || target;
           if (!target) return;
           if (getCandy() < 3) { msgEl.textContent = '이상한사탕이 부족해요! (필요 3개)'; beep([[210,0.08,0,'sawtooth']]); return; }
           setCandy(getCandy() - 3);
           const te = getDexEntry(tid) || { count: 0, shiny: false }; te.count += 1; setDexEntry(tid, te);
           setPartnerId(tid); addXP(60);
-          beep([[523.25,0.08,0],[659.25,0.08,0.08],[783.99,0.08,0.16],[1046.5,0.28,0.24]]);
           msgEl.textContent = `✨ 사탕 진화 대성공! ${target.name}이(가) 도감에 등록됐어요! (+60XP)`;
           updateHud(); renderShop();
+          playEvolutionPopup(fromPoke, target);
         });
       });
     }
