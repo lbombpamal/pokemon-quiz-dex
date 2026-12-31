@@ -2526,11 +2526,16 @@
     };
     const nextNowBtn = card.querySelector('#ansNextNowBtn');
     if (nextNowBtn) nextNowBtn.addEventListener('click', goNext);
-    // Delay popup 480ms so the kids actually see the attack lunge / hit / KO tumble first!
-    setTimeout(() => {
-      if (!advanced) document.body.appendChild(card);
-    }, 480);
-    setTimeout(goNext, (item.exp ? 5800 : 4700) + 480);
+    if (correct) {
+      // Correct answer: skip popup and keep snappy momentum right after hit FX!
+      setTimeout(goNext, 650);
+    } else {
+      // Wrong answer: show attack/bruise/KO tumble first (480ms), then open explanation popup!
+      setTimeout(() => {
+        if (!advanced) document.body.appendChild(card);
+      }, 480);
+      setTimeout(goNext, (item.exp ? 5800 : 4700) + 480);
+    }
   }
 
   function finishCatchRound() {
