@@ -3959,16 +3959,32 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     '고스트': ['섀도펀치', '섀도볼'], '드래곤': ['용의숨결', '용성군'], '악': ['물기', '악의파동'],
     '강철': ['아이언헤드', '러스터캐논'], '페어리': ['요정의바람', '문포스'], '노말': ['몸통박치기', '파괴광선']
   };
-  function getPokemonStats(p, lv, cp) {
+  function getPokemonStats(p, lv, cp, entry) {
     const L = Math.max(1, lv || 1);
     const C = Math.max(200, cp || (p.fused ? 5200 : (p.mega ? 4200 : (p.legend ? 4000 : (p.evoFrom ? 1600 : 750)))));
     const seed = ((p.id || 1) * 37) % 19;
     const tierBonus = p.fused ? 45 : (p.mega ? 35 : (p.legend ? 28 : (p.evoFrom ? 10 : 0)));
-    const hp = Math.round(165 + C * 0.13 + L * 28 + tierBonus * 2 + seed * 3);
-    const atk = Math.round(32 + C * 0.032 + L * 6.5 + tierBonus * 0.7 + ((seed * 3) % 14));
-    const def = Math.round(26 + C * 0.026 + L * 5.2 + tierBonus * 0.65 + ((seed * 5) % 14));
+    const hpB = (entry && entry.hpB) || 0;
+    const atkB = (entry && entry.atkB) || 0;
+    const defB = (entry && entry.defB) || 0;
+    const hp = Math.round(165 + C * 0.13 + L * 22 + tierBonus * 2 + seed * 3 + hpB);
+    const atk = Math.round(32 + C * 0.032 + L * 4.5 + tierBonus * 0.7 + ((seed * 3) % 14) + atkB);
+    const def = Math.round(26 + C * 0.026 + L * 3.8 + tierBonus * 0.65 + ((seed * 5) % 14) + defB);
     const pair = TYPE_SKILLS[p.type1] || ['몸통박치기', '파괴광선'];
-    return { hp, atk, def, skill1: pair[0], skill2: pair[1] };
+    return { hp, atk, def, hpB, atkB, defB, skill1: pair[0], skill2: pair[1] };
+  }
+  function rollLevelUp(cur) {
+    const cpGain = 55 + Math.floor(Math.random() * 41);
+    const hpGain = 12 + Math.floor(Math.random() * 19);
+    const atkGain = 4 + Math.floor(Math.random() * 7);
+    const defGain = 3 + Math.floor(Math.random() * 7);
+    cur.count -= 1;
+    cur.lv = (cur.lv || 1) + 1;
+    cur.bestCP = (cur.bestCP || 500) + cpGain;
+    cur.hpB = (cur.hpB || 0) + hpGain;
+    cur.atkB = (cur.atkB || 0) + atkGain;
+    cur.defB = (cur.defB || 0) + defGain;
+    return { cpGain, hpGain, atkGain, defGain };
   }
 
   // Modal: Detail / Evolve / Partner
@@ -3984,7 +4000,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       (p.fused ? `<span class="legend-tag" style="background:#EA580C;">🔥 합체</span> ` : '') +
       (p.mega ? `<span class="legend-tag" style="background:#7C3AED;">🧬 메가진화</span> ` : '') +
       (p.legend && !p.fused ? `<span class="legend-tag">전설·환상</span>` : '');
-    const st = getPokemonStats(p, e?.lv || 1, e?.bestCP || 0);
+    const st = getPokemonStats(p, e?.lv || 1, e?.bestCP || 0, e);
     const statBar = (lbl, val, maxV, col) =>
       `<div style="display:grid;grid-template-columns:54px 1fr 44px;gap:6px;align-items:center;font-size:12px;font-weight:800;">
         <span>${lbl}</span>
@@ -4012,13 +4028,11 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         lvBtn.className = 'btn-evo';
         lvBtn.style.background = 'linear-gradient(135deg,#0EA5E9,#2563EB)';
         const curLv = e.lv || 1;
-        lvBtn.textContent = `⬆️ 중복 1마리로 레벨업! (Lv.${curLv} → Lv.${curLv + 1} · CP +120)`;
+        lvBtn.textContent = `⬆️ 중복 1마리로 레벨업! (Lv.${curLv} → Lv.${curLv + 1} · CP/스탯 랜덤 상승)`;
         lvBtn.addEventListener('click', () => {
           const cur = getDexEntry(p.id);
           if (!cur || cur.count < 2) return;
-          cur.count -= 1;
-          cur.lv = (cur.lv || 1) + 1;
-          cur.bestCP = (cur.bestCP || 500) + 120;
+          const g = rollLevelUp(cur);
           setDexEntry(p.id, cur);
           addXP(25);
           beep([[523.25,0.07,0],[659.25,0.08,0.06],[783.99,0.12,0.13],[1046.5,0.18,0.2]]);
@@ -4026,6 +4040,8 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
           updateHud();
           renderDex();
           openModal(p);
+          const metaEl = document.getElementById('modalMeta');
+          if (metaEl) metaEl.insertAdjacentHTML('afterbegin', `<div style="background:#DCFCE7;color:#15803D;border:1.5px solid #22C55E;border-radius:10px;padding:4px 8px;margin-bottom:6px;font-weight:900;font-size:12px;">🎉 Lv.${cur.lv}! CP +${g.cpGain} · HP +${g.hpGain} · 공격 +${g.atkGain} · 방어 +${g.defGain}</div>`);
         });
         act.appendChild(lvBtn);
       }
@@ -4556,14 +4572,12 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
             const cur = getDexEntry(pid);
             const pk = DEX_MAP[pid];
             if (!cur || cur.count < 2 || !pk) return;
-            cur.count -= 1;
-            cur.lv = (cur.lv || 1) + 1;
-            cur.bestCP = (cur.bestCP || 500) + 120;
+            const g = rollLevelUp(cur);
             setDexEntry(pid, cur);
             addXP(25);
             beep([[523.25,0.07,0],[659.25,0.08,0.06],[783.99,0.12,0.13],[1046.5,0.18,0.2]]);
             try { if (navigator.vibrate) navigator.vibrate([50, 40, 80]); } catch (err) {}
-            msgEl.textContent = `⬆️ ${pk.name} Lv.${cur.lv} 레벨업 완료! (CP +120 · +25XP)`;
+            msgEl.textContent = `⬆️ ${pk.name} Lv.${cur.lv}! CP+${g.cpGain} · HP+${g.hpGain} · 공격+${g.atkGain} · 방어+${g.defGain}`;
             updateHud(); renderShop(); renderDex();
           });
         });
@@ -5851,8 +5865,8 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
   let arMyTeamIds = [];
   let arState = null;
   let arBusy = false;
-  function arBuildFighter(p, lv, cp, shiny) {
-    const st = getPokemonStats(p, lv, cp);
+  function arBuildFighter(p, lv, cp, shiny, entry) {
+    const st = getPokemonStats(p, lv, cp, entry);
     return { p, lv, cp, shiny: !!shiny, hp: st.hp, maxHp: st.hp, atk: st.atk, def: st.def, skill1: st.skill1, skill2: st.skill2 };
   }
   function arUpdateDots() {
@@ -6034,7 +6048,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     const myTeam = arMyTeamIds.map(id => {
       const p = DEX_MAP[id];
       const e = getDexEntry(id) || { lv: 1, bestCP: 500, shiny: false };
-      return arBuildFighter(p, e.lv || 1, Math.max(300, e.bestCP || 500), e.shiny);
+      return arBuildFighter(p, e.lv || 1, Math.max(300, e.bestCP || 500), e.shiny, e);
     });
     const avgCP = myTeam.reduce((s, f) => s + f.cp, 0) / myTeam.length;
     const avgLv = myTeam.reduce((s, f) => s + f.lv, 0) / myTeam.length;
