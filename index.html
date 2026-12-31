@@ -1313,6 +1313,7 @@
     <button class="main-tab" data-tab="dex" type="button" style="text-align:left;width:100%;">📖 전체 도감</button>
     <button class="main-tab" data-tab="wrong" type="button" style="text-align:left;width:100%;">📝 오답노트</button>
     <button class="main-tab" data-tab="attend" type="button" style="text-align:left;width:100%;">📅 출석체크</button>
+    <button class="main-tab" data-tab="gugu" type="button" style="text-align:left;width:100%;">✖️ 구구단 도장</button>
     <button class="main-tab" data-tab="arena" type="button" style="text-align:left;width:100%;">⚔️ 배틀 경기장</button>
     <button class="main-tab" data-tab="shop" type="button" style="text-align:left;width:100%;">🛍️ 상점·진화</button>
     <button class="main-tab" data-tab="settings" type="button" style="text-align:left;width:100%;">⚙️ 설정</button>
@@ -1729,6 +1730,28 @@
     <div id="reviewList" style="display:flex;flex-direction:column;gap:8px;">아직 오늘 틀린 문제가 없어요!</div>
   </section>
 
+  <!-- TAB: GUGUDAN (TIMES TABLES) DOJO -->
+  <section class="panel tab-view" id="view-gugu">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,#FEF3C7,#FDE68A);border:2.5px solid #F59E0B;margin-bottom:10px;flex-wrap:wrap;">
+      <div>
+        <div style="font-family:'Jua',sans-serif;font-size:21px;color:#78350F;">✖️ 포켓몬 구구단 도장</div>
+        <div style="font-size:12.5px;font-weight:800;color:#92400E;">한 단(9문제) 정복할 때마다 <b>🪙+120 · 🔴볼+3 · 🧪레벨업 물약+1!</b></div>
+      </div>
+      <div id="guguBadge" style="font-family:'Jua',sans-serif;font-size:16px;color:#78350F;background:#FFFBEB;padding:6px 12px;border-radius:999px;border:2px solid #F59E0B;">정복 0 / 8단</div>
+    </div>
+    <div id="guguDanGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;"></div>
+    <div id="guguPlayBox" style="background:#FFF;border:3px solid #1E293B;border-radius:18px;padding:16px;text-align:center;">
+      <div id="guguStatus" style="font-size:14px;font-weight:800;color:#475569;margin-bottom:8px;">위에서 도전할 단(2~9단)을 골라 주세요!</div>
+      <div id="guguQ" style="font-family:'Jua',sans-serif;font-size:44px;color:#0F172A;margin:10px 0 12px;min-height:56px;">2 × 1 = ?</div>
+      <div id="guguOpts" style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-width:420px;margin:0 auto 12px;"></div>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+        <button id="guguHintBtn" type="button" style="min-height:40px;padding:0 16px;border-radius:999px;border:2px solid #F59E0B;background:#FEF3C7;color:#92400E;font-family:'Jua',sans-serif;font-size:15px;cursor:pointer;">💡 리듬 묶음 힌트</button>
+        <button id="guguModeBtn" type="button" style="min-height:40px;padding:0 16px;border-radius:999px;border:2px solid #64748B;background:#F1F5F9;color:#1E293B;font-family:'Jua',sans-serif;font-size:15px;cursor:pointer;">순서: 1→9</button>
+      </div>
+      <div id="guguHintBox" style="display:none;margin-top:12px;padding:12px;border-radius:14px;background:#FFFBEB;border:2px dashed #F59E0B;font-family:'Jua',sans-serif;font-size:16px;color:#78350F;line-height:1.55;"></div>
+    </div>
+  </section>
+
   <!-- TAB: 30-DAY ATTENDANCE CHECK -->
   <section class="panel tab-view" id="view-attend">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,#ECFDF5,#D1FAE5);border:2.5px solid #10B981;margin-bottom:10px;flex-wrap:wrap;">
@@ -1960,6 +1983,8 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   }
   function getNum(k, fb) { const v = localStorage.getItem(k); return v === null ? fb : (Number.isFinite(Number(v)) ? Number(v) : fb); }
+  function getStr(k, fb) { try { const v = localStorage.getItem(k); return v === null ? fb : v; } catch (e) { return fb; } }
+  function setStr(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }
   function setNum(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }
   function getJSON(k, fb) { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch (e) { return fb; } }
   function setJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -3844,9 +3869,9 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
             setNum('pkc_normal_streak', ns);
             // 3) Daily 5 normal catches mission => Stone +1 & Coin +200!
             const tKey = new Date().toISOString().slice(0, 10);
-            let dn = getStr('pkc_daily_normal_date', '') === tKey ? getNum('pkc_daily_normal_n', 0) : 0;
+            let dn = (localStorage.getItem('pkc_daily_normal_date') || '') === tKey ? getNum('pkc_daily_normal_n', 0) : 0;
             dn += 1;
-            setStr('pkc_daily_normal_date', tKey);
+            try { localStorage.setItem('pkc_daily_normal_date', tKey); } catch (e) {}
             setNum('pkc_daily_normal_n', dn);
             if (dn === 5) {
               setStones(getStones() + 1);
@@ -6098,6 +6123,100 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
   const attendTabBtn = document.querySelector('.main-tab[data-tab="attend"]');
   if (attendTabBtn) attendTabBtn.addEventListener('click', renderAttend);
   setTimeout(renderAttend, 120);
+
+  // ===== GUGUDAN (TIMES TABLES) DOJO =====
+  let guguDan = 2, guguStep = 0, guguOrder = [1,2,3,4,5,6,7,8,9], guguShuffle = false, guguLock = false;
+  function getGuguDone() { try { return JSON.parse(localStorage.getItem('pkc_gugu_done') || '[]'); } catch (e) { return []; } }
+  function setGuguDone(arr) { try { localStorage.setItem('pkc_gugu_done', JSON.stringify(arr)); } catch (e) {} }
+  function renderGuguGrid() {
+    const done = getGuguDone();
+    const b = document.getElementById('guguBadge');
+    if (b) b.textContent = `정복 ${done.length} / 8단`;
+    const grid = document.getElementById('guguDanGrid');
+    if (!grid) return;
+    grid.innerHTML = [2,3,4,5,6,7,8,9].map(d => {
+      const ok = done.includes(d);
+      const act = d === guguDan;
+      return `<button type="button" data-dan="${d}" style="min-height:48px;border-radius:14px;border:2.5px solid ${act ? '#0F172A' : (ok ? '#16A34A' : '#CBD5E1')};background:${act ? '#FEF08A' : (ok ? '#DCFCE7' : '#FFF')};font-family:'Jua',sans-serif;font-size:18px;color:${ok ? '#166534' : '#0F172A'};cursor:pointer;">${d}단 ${ok ? '✅' : ''}</button>`;
+    }).join('');
+    grid.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => startGuguDan(Number(btn.dataset.dan)));
+    });
+  }
+  function startGuguDan(d) {
+    guguDan = d; guguStep = 0; guguLock = false;
+    guguOrder = guguShuffle ? shuffle([1,2,3,4,5,6,7,8,9]) : [1,2,3,4,5,6,7,8,9];
+    renderGuguGrid(); renderGuguQ();
+  }
+  function renderGuguQ() {
+    const st = document.getElementById('guguStatus');
+    const qEl = document.getElementById('guguQ');
+    const opEl = document.getElementById('guguOpts');
+    const hb = document.getElementById('guguHintBox');
+    if (!qEl || !opEl) return;
+    if (hb) { hb.style.display = 'none'; hb.innerHTML = ''; }
+    if (guguStep >= 9) {
+      const done = getGuguDone();
+      const first = !done.includes(guguDan);
+      if (first) { done.push(guguDan); setGuguDone(done); }
+      setCoins(getCoins() + 120);
+      addBallCount('normal', 3);
+      setNum('pkc_lv_potions', getNum('pkc_lv_potions', 0) + 1);
+      addXP(40);
+      updateHud(); renderGuguGrid();
+      if (st) st.textContent = `🎉 ${guguDan}단 정복 완료!`;
+      qEl.textContent = `🏆 🪙+120 · 🔴+3 · 🧪+1`;
+      opEl.innerHTML = `<button type="button" id="guguNextDan" style="grid-column:span 2;min-height:48px;border-radius:14px;border:2.5px solid #16A34A;background:#DCFCE7;color:#166534;font-family:'Jua',sans-serif;font-size:19px;cursor:pointer;">다음 ${guguDan < 9 ? (guguDan + 1) : 2}단 도전하기! ▶</button>`;
+      const nb = document.getElementById('guguNextDan');
+      if (nb) nb.addEventListener('click', () => startGuguDan(guguDan < 9 ? guguDan + 1 : 2));
+      beep([[523,0.1,0,'triangle'],[659,0.1,0.09,'triangle'],[784,0.14,0.18,'triangle'],[1047,0.22,0.28,'triangle']]);
+      return;
+    }
+    const b = guguOrder[guguStep];
+    const ans = guguDan * b;
+    if (st) st.textContent = `${guguDan}단 (${guguStep + 1} / 9) · ${guguShuffle ? '랜덤 도전!' : '순서대로 익히기!'}`;
+    qEl.textContent = `${guguDan} × ${b} = ?`;
+    const wrongs = new Set();
+    [ans + guguDan, ans - guguDan, ans + 2, ans - 2, ans + 1, ans - 1, ans + 3].forEach(c => {
+      if (c > 0 && c !== ans && wrongs.size < 3) wrongs.add(c);
+    });
+    const choices = shuffle([ans, ...Array.from(wrongs)].slice(0, 4));
+    opEl.innerHTML = choices.map(c => `<button type="button" data-v="${c}" style="min-height:54px;border-radius:14px;border:2.5px solid #1E293B;background:#F8FAFC;font-family:'Jua',sans-serif;font-size:26px;color:#0F172A;cursor:pointer;">${c}</button>`).join('');
+    opEl.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (guguLock) return;
+        const v = Number(btn.dataset.v);
+        if (v === ans) {
+          guguLock = true;
+          btn.style.background = '#22C55E'; btn.style.color = '#FFF';
+          beep([[523,0.07,0,'triangle'],[659,0.09,0.06,'triangle']]);
+          setTimeout(() => { guguStep += 1; guguLock = false; renderGuguQ(); }, 420);
+        } else {
+          btn.style.background = '#FEE2E2'; btn.style.borderColor = '#EF4444'; btn.style.color = '#B91C1C';
+          beep([[210,0.09,0,'sawtooth']]);
+        }
+      });
+    });
+  }
+  const guguHintBtn = document.getElementById('guguHintBtn');
+  if (guguHintBtn) guguHintBtn.addEventListener('click', () => {
+    const hb = document.getElementById('guguHintBox');
+    if (!hb || guguStep >= 9) return;
+    const b = guguOrder[guguStep];
+    const dots = Array.from({ length: b }, () => '●'.repeat(guguDan)).join('<br>');
+    const rhythm = Array.from({ length: b }, (_, i) => `${guguDan}×${i + 1}=${guguDan * (i + 1)}`).join(' · ');
+    hb.style.display = 'block';
+    hb.innerHTML = `<div style="margin-bottom:6px;">🎵 ${rhythm}</div><div style="font-size:15px;color:#EA580C;letter-spacing:2px;">${dots}</div>`;
+  });
+  const guguModeBtn = document.getElementById('guguModeBtn');
+  if (guguModeBtn) guguModeBtn.addEventListener('click', () => {
+    guguShuffle = !guguShuffle;
+    guguModeBtn.textContent = guguShuffle ? '순서: 랜덤 🔀' : '순서: 1→9';
+    startGuguDan(guguDan);
+  });
+  const guguTabBtn = document.querySelector('.main-tab[data-tab="gugu"]');
+  if (guguTabBtn) guguTabBtn.addEventListener('click', () => { renderGuguGrid(); renderGuguQ(); });
+  setTimeout(() => { renderGuguGrid(); renderGuguQ(); }, 150);
 
   // Lock page scroll ONLY on catch/forest tab; unlock completely on Settings/Dex/Shop/Attend/Wrong!
   function syncScrollLock() {
