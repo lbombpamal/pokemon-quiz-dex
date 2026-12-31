@@ -792,13 +792,14 @@
 </style>
   <style>
     *, *::before, *::after { box-sizing: border-box !important; }
-    html, body { margin: 0 !important; padding: 0 !important; width: 100% !important; height: 100dvh !important; max-height: 100dvh !important; overflow: hidden !important; overscroll-behavior: none !important; }
+    html, body { margin: 0 !important; padding: 0 !important; width: 100% !important; min-height: 100dvh !important; overflow-y: auto !important; overflow-x: hidden !important; -webkit-overflow-scrolling: touch !important; }
+    html.lock-scroll, body.lock-scroll { height: 100dvh !important; max-height: 100dvh !important; overflow: hidden !important; overscroll-behavior: none !important; }
     .app { max-width: 100% !important; width: 100% !important; height: 100dvh !important; max-height: 100dvh !important; display: flex !important; flex-direction: column !important; margin: 0 !important; padding: 3px 6px 4px !important; overflow: hidden !important; }
     .topbar { flex-shrink: 0 !important; margin-bottom: 3px !important; padding: 4px 10px !important; border-radius: 12px !important; width: 100% !important; }
     #view-catch { flex: 1 !important; min-height: 0 !important; overflow: hidden !important; }
-    #view-catch.panel { display: flex !important; flex-direction: column !important; padding: 4px !important; border-radius: 12px !important; height: 100% !important; }
+    #view-catch.panel { display: flex !important; flex-direction: column !important; padding: 4px !important; border-radius: 12px !important; height: calc(100dvh - 58px) !important; }
     #view-catch.panel[style*="display:none"], #view-catch.panel:not(.active) { display: none !important; }
-    #view-dex, #view-wrong, #view-attend, #view-daily, #view-shop, #view-settings { flex: 1 1 0% !important; min-height: 0 !important; height: calc(100dvh - 64px) !important; max-height: calc(100dvh - 64px) !important; overflow-y: auto !important; overflow-x: hidden !important; -webkit-overflow-scrolling: touch !important; touch-action: pan-y !important; overscroll-behavior-y: contain !important; padding-bottom: 48px !important; }
+    #view-dex, #view-wrong, #view-attend, #view-daily, #view-shop, #view-settings { flex: none !important; height: auto !important; max-height: none !important; overflow: visible !important; padding-bottom: 64px !important; touch-action: pan-y !important; }
     .region-bar, .catch-top-row { flex-shrink: 0 !important; }
     .panel { padding: 6px !important; border-radius: 14px !important; width: 100% !important; overflow-x: hidden !important; }
     .forest-wrap { width: 100% !important; flex: 1 !important; min-height: 0 !important; height: auto !important; border-radius: 12px !important; overscroll-behavior: none !important; touch-action: none !important; }
@@ -4821,6 +4822,19 @@
   const attendTabBtn = document.querySelector('.main-tab[data-tab="attend"]');
   if (attendTabBtn) attendTabBtn.addEventListener('click', renderAttend);
   setTimeout(renderAttend, 120);
+
+  // Lock page scroll ONLY on catch/forest tab; unlock completely on Settings/Dex/Shop/Attend/Wrong!
+  function syncScrollLock() {
+    const vc = document.getElementById('view-catch');
+    const lock = !!(vc && vc.classList.contains('active'));
+    document.documentElement.classList.toggle('lock-scroll', lock);
+    document.body.classList.toggle('lock-scroll', lock);
+    if (!lock) window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('.main-tab[data-tab]').forEach(btn => {
+    btn.addEventListener('click', () => setTimeout(syncScrollLock, 20));
+  });
+  setTimeout(syncScrollLock, 60);
 
   // Start on forest tab with rolling balls!
   // Lively periodic Pokemon idle roar / wing-flutter / wink sparkle!
