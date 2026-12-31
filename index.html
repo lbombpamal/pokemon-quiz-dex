@@ -944,7 +944,7 @@
     opacity: 0.78; transition: opacity 0.42s ease-out;
   }
   /* Pure Fullscreen Hangul Tracing Mode for Kindergarten last question */
-  body.trace-fs { overflow: hidden !important; }
+  body.trace-fs { overflow: hidden !important; background: #FFFBEB !important; }
   body.trace-fs .topbar,
   body.trace-fs .stage-panel,
   body.trace-fs #trainerBattleStrip,
@@ -952,16 +952,54 @@
   body.trace-fs #quizQ,
   body.trace-fs .quiz-meta,
   body.trace-fs .hint-row,
-  body.trace-fs #statusBanner { display: none !important; }
-  body.trace-fs #battleWrap,
-  body.trace-fs #view-play { position: fixed !important; inset: 0 !important; z-index: 9990 !important; background: #FFFBEB !important; margin: 0 !important; padding: 10px !important; width: 100vw !important; height: 100dvh !important; display: flex !important; flex-direction: column !important; }
+  body.trace-fs #statusBanner,
+  body.trace-fs #forestView { display: none !important; }
+  body.trace-fs #view-play {
+    position: fixed !important; inset: 0 !important; z-index: 9990 !important;
+    background: #FFFBEB !important; margin: 0 !important;
+    padding: 12px 10px calc(12px + env(safe-area-inset-bottom)) !important;
+    width: 100vw !important; height: 100dvh !important;
+    display: flex !important; flex-direction: column !important;
+    align-items: center !important; justify-content: center !important;
+  }
+  body.trace-fs #battleWrap {
+    width: 100% !important; height: 100% !important;
+    display: flex !important; flex-direction: column !important;
+    align-items: center !important; justify-content: center !important;
+    margin: 0 !important; padding: 0 !important; gap: 8px !important;
+  }
   body.trace-fs .quiz-panel,
-  body.trace-fs .quiz-box { flex: 1 1 0% !important; width: 100% !important; height: 100% !important; margin: 0 !important; padding: 8px !important; border: none !important; box-shadow: none !important; background: transparent !important; display: flex !important; flex-direction: column !important; overflow: hidden !important; }
-  body.trace-fs #quizOpts { flex: 1 1 0% !important; display: flex !important; flex-direction: column !important; min-height: 0 !important; margin: 0 !important; align-items: center !important; justify-content: center !important; }
-  body.trace-fs #traceCanvas { width: min(94vw, 680px) !important; flex: 1 1 0% !important; height: 0 !important; min-height: 220px !important; max-height: 78dvh !important; }
+  body.trace-fs .quiz-box {
+    width: 100% !important; height: 100% !important; flex: 1 1 0% !important;
+    margin: 0 !important; padding: 6px !important;
+    border: none !important; box-shadow: none !important; background: transparent !important;
+    display: flex !important; flex-direction: column !important;
+    align-items: center !important; justify-content: center !important;
+    overflow: hidden !important; gap: 10px !important;
+  }
+  body.trace-fs #quizOpts {
+    width: 100% !important; flex: none !important; margin: 0 !important;
+    display: flex !important; flex-direction: column !important;
+    align-items: center !important; justify-content: center !important;
+    overflow: visible !important;
+  }
+  body.trace-fs #quizOpts > div {
+    flex: none !important; width: 100% !important;
+    display: flex !important; flex-direction: column !important;
+    align-items: center !important; justify-content: center !important;
+    gap: 10px !important;
+  }
+  body.trace-fs #traceCanvas {
+    width: min(92vw, 72dvh, 620px) !important;
+    height: auto !important;
+    aspect-ratio: 260 / 220 !important;
+    flex: none !important;
+    min-height: 0 !important;
+    box-shadow: 0 8px 24px rgba(245,158,11,0.18) !important;
+  }
   body.trace-fs #traceChips span { font-size: 26px !important; padding: 6px 14px !important; }
-  body.trace-fs #traceHintBadge { font-size: 18px !important; padding: 6px 16px !important; }
-  body.trace-fs #quizFeedback { font-size: 18px !important; text-align: center !important; margin-top: 4px !important; flex-shrink: 0 !important; }
+  body.trace-fs #traceHintBadge { font-size: 18px !important; padding: 6px 18px !important; }
+  body.trace-fs #quizFeedback { font-size: 17px !important; font-weight: 800 !important; color: #92400E !important; text-align: center !important; margin: 0 !important; }
 
   body.arena-fs { overflow: hidden !important; }
   body.arena-fs #view-arena {
@@ -2892,6 +2930,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     // Kindergarten ONE-CHARACTER-AT-A-TIME tracing pad (TRUE FULLSCREEN!)
     if (item.kind === 'trace') {
       document.body.classList.add('trace-fs');
+      document.getElementById('quizFeedback').textContent = `✍️ 「${item.word}」 이름을 ①번부터 순서대로 따라 써 보세요!`;
       const chars = Array.from(item.word || '피카츄');
       let charIdx = 0;
 
@@ -5684,6 +5723,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
   });
 
   function showForest() {
+    document.body.classList.remove('trace-fs');
     battleWrap.classList.remove('is-open');
     battleWrap.style.display = 'none';
     backForestBtn.style.display = 'none';
