@@ -3086,8 +3086,9 @@
     csOverlay.classList.remove('hidden');
   });
 
-  // 4-track rotating cheerful music-box BGM (auto-shuffles so it never feels repetitive!)
+  // 4-track rotating cheerful music-box BGM (persists mute state across reloads & tab switches!)
   let bgmOn = true;
+  try { bgmOn = localStorage.getItem('pkc_bgm') !== 'off'; } catch (e) {}
   let bgmTimer = null;
   let bgmCtx = null;
   let bgmStep = 0;
@@ -3170,11 +3171,14 @@
   }, { passive: true });
   const bgmBtn = document.getElementById('bgmBtn');
   if (bgmBtn) {
+    bgmBtn.textContent = bgmOn ? '🎵' : '🔇';
     bgmBtn.addEventListener('click', () => {
       bgmOn = !bgmOn;
+      try { localStorage.setItem('pkc_bgm', bgmOn ? 'on' : 'off'); } catch (e) {}
       bgmBtn.textContent = bgmOn ? '🎵' : '🔇';
       if (bgmOn && bgmCtx && bgmCtx.state === 'suspended') bgmCtx.resume().catch(() => {});
       if (bgmOn) startBgm();
+      else if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
     });
   }
   syncTrainerUI();
