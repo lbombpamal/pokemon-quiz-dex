@@ -1813,7 +1813,7 @@
     if (lv === 'easy' && currentPoke) {
       shuffled[0] = {
         lv: 'easy', kind: 'trace', cat: '유치원 · 글씨 따라쓰기',
-        q: `오른쪽 네모칸에 "${currentPoke.name}"을(를) 한 글자씩 따라 써 봐요!`,
+        q: `"${currentPoke.name}" 따라 써요!`,
         word: currentPoke.name.replace(/\s+/g, ''),
         opts: [], a: 0, hint: '①번 동그라미에서 화살표 따라 그어 보세요!', exp: '참 잘했어요! 최고예요!'
       };
@@ -2178,9 +2178,23 @@
     optsEl.innerHTML = '';
     optsEl.style.gridTemplateColumns = '';
 
-    // Hide trainer battle card ONLY during tracing questions so the big writing box never clips!
+    // Hide trainer battle card & shrink prompt ONLY during tracing questions so the big writing box never clips!
     const tbStrip = document.getElementById('trainerBattleStrip');
     if (tbStrip) tbStrip.style.display = (item.kind === 'trace') ? 'none' : 'flex';
+    const qTextEl = document.getElementById('quizQ');
+    if (qTextEl) {
+      if (item.kind === 'trace') {
+        qTextEl.style.fontSize = '16px';
+        qTextEl.style.padding = '5px 12px';
+        qTextEl.style.margin = '2px 0';
+        qTextEl.style.lineHeight = '1.2';
+      } else {
+        qTextEl.style.fontSize = '';
+        qTextEl.style.padding = '';
+        qTextEl.style.margin = '';
+        qTextEl.style.lineHeight = '';
+      }
+    }
 
     // Kindergarten ONE-CHARACTER-AT-A-TIME tracing pad (left shows Pokemon, right traces 1 letter at a time!)
     if (item.kind === 'trace') {
@@ -2287,11 +2301,11 @@
 
       optsEl.style.gridTemplateColumns = '1fr';
       const wrap = document.createElement('div');
-      wrap.style.cssText = 'display:flex;flex-direction:column;gap:8px;align-items:center;';
+      wrap.style.cssText = 'display:flex;flex-direction:column;gap:4px;align-items:center;width:100%;';
       wrap.innerHTML = `
-        <div id="traceChips" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;"></div>
-        <div id="traceHintBadge" style="font-family:Jua,sans-serif;font-size:15px;color:#0F766E;background:#CCFBF1;padding:4px 12px;border-radius:999px;border:2px solid #14B8A6;">①번 화살표 방향으로 그어 보세요!</div>
-        <canvas id="traceCanvas" width="260" height="220" style="width:100%;max-width:540px;height:min(64dvh,460px);background:#FFFBEB;border:4px dashed #F59E0B;border-radius:22px;touch-action:none;cursor:crosshair;transition:border-color 0.15s, transform 0.15s;"></canvas>`;
+        <div id="traceChips" style="display:flex;gap:5px;flex-wrap:wrap;justify-content:center;"></div>
+        <div id="traceHintBadge" style="font-family:Jua,sans-serif;font-size:13px;color:#0F766E;background:#CCFBF1;padding:2px 10px;border-radius:999px;border:2px solid #14B8A6;">①번 화살표 방향으로 그어 보세요!</div>
+        <canvas id="traceCanvas" width="260" height="220" style="width:100%;max-width:600px;height:min(62dvh,450px);background:#FFFBEB;border:4px dashed #F59E0B;border-radius:20px;touch-action:none;cursor:crosshair;transition:border-color 0.15s, transform 0.15s;"></canvas>`;
       optsEl.appendChild(wrap);
       const chipsEl = wrap.querySelector('#traceChips');
       const hintBadge = wrap.querySelector('#traceHintBadge');
