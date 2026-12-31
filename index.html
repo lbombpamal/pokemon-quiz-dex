@@ -420,12 +420,25 @@
     box-shadow: 0 0 0 8px rgba(250,204,21,0.45), 0 0 28px rgba(250,204,21,0.9);
   }
   @keyframes ballWiggle {
-    0% { transform: rotate(0deg) translateX(0); }
-    25% { transform: rotate(-22deg) translateX(-10px); }
-    50% { transform: rotate(0deg) translateX(0); }
-    75% { transform: rotate(22deg) translateX(10px); }
-    100% { transform: rotate(0deg) translateX(0); }
+    0% { transform: rotate(0deg) translate(0, 0) scale(1); }
+    12% { transform: rotate(-38deg) translate(-24px, -10px) scale(1.12, 0.94); }
+    24% { transform: rotate(-28deg) translate(-16px, -2px) scale(1.04); }
+    38% { transform: rotate(4deg) translate(2px, 0) scale(0.96, 1.06); }
+    50% { transform: rotate(0deg) translate(0, 0) scale(1); }
+    62% { transform: rotate(38deg) translate(24px, -10px) scale(1.12, 0.94); }
+    74% { transform: rotate(28deg) translate(16px, -2px) scale(1.04); }
+    88% { transform: rotate(-4deg) translate(-2px, 0) scale(0.96, 1.06); }
+    100% { transform: rotate(0deg) translate(0, 0) scale(1); }
   }
+  @keyframes screenBallRattle {
+    0%, 100% { transform: translate(0, 0); }
+    15% { transform: translate(-7px, 2px); }
+    30% { transform: translate(7px, -2px); }
+    50% { transform: translate(0, 0); }
+    65% { transform: translate(8px, 2px); }
+    80% { transform: translate(-8px, -2px); }
+  }
+  #screen.ball-shaking { animation: screenBallRattle 0.62s ease-in-out 3; }
   .stage-poke.absorb {
     transition: transform 0.35s ease-in, opacity 0.35s ease-in, filter 0.35s;
     transform: scale(0.08);
@@ -3051,11 +3064,20 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
           applyBallVisual(document.getElementById('stageBall'), usedBall);
           document.getElementById('statusBanner').textContent = '흔들... 흔들...';
           beep([[220, 0.06, 0], [220, 0.06, 0.62], [220, 0.06, 1.24]]);
+          const scrEl = document.getElementById('screen');
+          if (scrEl) {
+            scrEl.classList.remove('ball-shaking');
+            void scrEl.offsetWidth;
+            scrEl.classList.add('ball-shaking');
+            setTimeout(() => scrEl.classList.remove('ball-shaking'), 1900);
+          }
+          try { if (navigator.vibrate) navigator.vibrate([85, 535, 100, 520, 125]); } catch (e) {}
         }, 680);
 
         setTimeout(() => {
           if (!caughtOk) {
             beep([[240, 0.14, 0, 'sawtooth'], [180, 0.2, 0.14, 'sawtooth']]);
+            try { if (navigator.vibrate) navigator.vibrate([140, 70, 140]); } catch (e) {}
             if (throwsLeft <= 0) {
               // Used all 5 throws! Pokemon flees!
               stagePoke.classList.add('hidden');
@@ -3089,6 +3111,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
 
           const sb = document.getElementById('stageBall');
           if (sb) sb.classList.add('caught');
+          try { if (navigator.vibrate) navigator.vibrate([60, 55, 110, 55, 180]); } catch (e) {}
 
           const prev = getDexEntry(poke.id) || { count: 0, shiny: false, bestCP: 0 };
           const isNew = prev.count === 0;
