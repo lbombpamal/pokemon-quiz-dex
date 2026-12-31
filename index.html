@@ -1736,6 +1736,26 @@
     { lv:'easy', kind:'study', cat:'상식·달력', q:'1년은 모두 몇 개월일까요?', opts:['12개월','10개월','7개월','24개월'], a:0, hint:'1월부터 12월까지!', exp:'1년은 열두 달이에요!' }
   ];
 
+  // Guarantee balanced 1·2·3·4 answer positions across every round (2~3 per button, zero #1 bias!)
+  function balanceAnswerSlots(questions) {
+    const extras = shuffle([0, 1, 2, 3]);
+    const slotBag = shuffle([0, 1, 2, 3, 0, 1, 2, 3, extras[0], extras[1]]);
+    let bagIdx = 0;
+    return questions.map(q => {
+      if (!q || !Array.isArray(q.opts) || q.opts.length < 2 || q.kind === 'trace') return q;
+      const correctText = q.opts[q.a];
+      const wrongs = shuffle(q.opts.filter((_, i) => i !== q.a));
+      const targetPos = slotBag[bagIdx % slotBag.length] % q.opts.length;
+      bagIdx += 1;
+      const newOpts = [];
+      let wIdx = 0;
+      for (let i = 0; i < q.opts.length; i++) {
+        newOpts.push(i === targetPos ? correctText : wrongs[wIdx++]);
+      }
+      return { ...q, opts: newOpts, a: targetPos };
+    });
+  }
+
   function buildFiveQuiz(lv) {
     const funPool = [...QUIZ_BANK.filter(q => q.kind === 'fun'), ...EXTRA_FUN];
     if (lv === 'fun') {
@@ -1744,7 +1764,7 @@
         const f = pickFresh(funPool);
         if (f) onlyFun.push(f);
       }
-      return shuffle(onlyFun).slice(0, 10);
+      return balanceAnswerSlots(shuffle(onlyFun).slice(0, 10));
     }
     const useLv = lv === 'all' ? ['easy','elem'][genRandInt(0, 1)] : (lv === 'high' ? 'elem' : lv);
     // EXACT ratio: 국어·속담 30% (3) · 수학 25% (2~3) · 한자8급 25% (2~3) · 그외 20% (2)
@@ -1768,7 +1788,7 @@
       pickFresh(worldPool) || genDynamicStudy(useLv),
       pickFresh(worldPool) || genDynamicStudy(useLv)
     ].filter(Boolean);
-    const shuffled = shuffle(list).slice(0, 10);
+    const shuffled = balanceAnswerSlots(shuffle(list).slice(0, 10));
     if (lv === 'easy' && currentPoke) {
       shuffled[0] = {
         lv: 'easy', kind: 'trace', cat: '유치원 · 글씨 따라쓰기',
