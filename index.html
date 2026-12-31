@@ -915,7 +915,36 @@
     85% { opacity: 1; }
     100% { left: 22%; top: 58%; transform: translate(-50%,-50%) scale(1.7); opacity: 0.2; }
   }
+  @keyframes arBeamFlash {
+    0% { transform: scaleY(0.1); opacity: 0; }
+    25% { transform: scaleY(1.4); opacity: 1; }
+    75% { transform: scaleY(1.0); opacity: 0.95; }
+    100% { transform: scaleY(0.05); opacity: 0; }
+  }
+  @keyframes arShakeHard {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    15% { transform: translate(-14px, 6px) rotate(-1.2deg); }
+    30% { transform: translate(14px, -6px) rotate(1.2deg); }
+    45% { transform: translate(-12px, -5px) rotate(-0.8deg); }
+    60% { transform: translate(12px, 5px) rotate(0.8deg); }
+    80% { transform: translate(-6px, 3px) rotate(0deg); }
+  }
   #arenaStage.ar-shaking { animation: arShake 0.34s ease-in-out; }
+  #arenaStage.ar-shaking-hard { animation: arShakeHard 0.52s ease-in-out; }
+  .ar-beam-fx {
+    position: absolute; top: 52%; left: 16%; right: 16%; height: 42px;
+    border-radius: 999px; pointer-events: none; z-index: 18;
+    background: linear-gradient(90deg, transparent, var(--fx-col,#FDE047), #FFFFFF, var(--fx-col,#FDE047), transparent);
+    box-shadow: 0 0 32px var(--fx-col,#FDE047), 0 0 60px var(--fx-col,#FDE047);
+    animation: arBeamFlash 0.48s ease-out forwards;
+  }
+  .ar-sp-flash {
+    position: absolute; inset: 0; pointer-events: none; z-index: 17;
+    background: radial-gradient(circle, rgba(255,255,255,0.85), var(--fx-col,#FDE047) 45%, rgba(0,0,0,0.65) 100%);
+    opacity: 0.78; transition: opacity 0.42s ease-out;
+  }
+  #arTeamGrid button:disabled { opacity: 0.55; cursor: not-allowed; }
+  #arenaTierRow button:disabled { opacity: 0.55; cursor: not-allowed; }
   .ar-proj-fx {
     position: absolute; font-size: 46px; z-index: 20; pointer-events: none;
     filter: drop-shadow(0 0 14px var(--fx-col, #FDE047));
@@ -5816,31 +5845,88 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       const b = document.getElementById(id);
       if (b) b.disabled = !isMine || !arState || !arState.active;
     });
+    const battleLocked = !!(arState && arState.active);
+    document.querySelectorAll('#arTeamGrid button, #arenaTierRow .seg-btn').forEach(b => { b.disabled = battleLocked; });
+    const selEl = document.getElementById('arTeamSelected');
+    if (selEl && battleLocked) selEl.textContent = '🔒 배틀 진행 중! 끝나면 팀·난이도를 바꿀 수 있어요.';
   }
   function arPlayFX(fromSide, typeKo, isSp, onHit) {
     const stage = document.getElementById('arenaStage');
     const [emoji, col] = ARENA_TYPE_FX[typeKo] || ['💥', '#FDE047'];
-    const proj = document.createElement('div');
-    proj.className = 'ar-proj-fx';
-    proj.style.setProperty('--fx-col', col);
-    proj.textContent = isSp ? `${emoji}${emoji}` : emoji;
-    proj.style.animation = `${fromSide === 'me' ? 'arProjRight' : 'arProjLeft'} 0.36s ease-in forwards`;
-    stage.appendChild(proj);
+    if (isSp) {
+      // Dramatic full-stage flash + energy beam + triple projectile barrage!
+      const dim = document.createElement('div');
+      dim.className = 'ar-sp-flash';
+      dim.style.setProperty('--fx-col', col);
+      stage.appendChild(dim);
+      setTimeout(() => { dim.style.opacity = '0'; setTimeout(() => dim.remove(), 420); }, 110);
+
+      const beam = document.createElement('div');
+      beam.className = 'ar-beam-fx';
+      beam.style.setProperty('--fx-col', col);
+      stage.appendChild(beam);
+      setTimeout(() => beam.remove(), 500);
+
+      [0, 80, 160].forEach((delay, idx) => {
+        setTimeout(() => {
+          const p = document.createElement('div');
+          p.className = 'ar-proj-fx';
+          p.style.fontSize = idx === 1 ? '62px' : '48px';
+          p.style.setProperty('--fx-col', col);
+          p.textContent = `${emoji}${idx === 1 ? '💥' : ''}`;
+          p.style.animation = `${fromSide === 'me' ? 'arProjRight' : 'arProjLeft'} 0.34s ease-in forwards`;
+          stage.appendChild(p);
+          setTimeout(() => p.remove(), 360);
+        }, delay);
+      });
+    } else {
+      const proj = document.createElement('div');
+      proj.className = 'ar-proj-fx';
+      proj.style.setProperty('--fx-col', col);
+      proj.textContent = emoji;
+      proj.style.animation = `${fromSide === 'me' ? 'arProjRight' : 'arProjLeft'} 0.36s ease-in forwards`;
+      stage.appendChild(proj);
+      setTimeout(() => proj.remove(), 380);
+    }
+
     setTimeout(() => {
-      proj.remove();
-      const shock = document.createElement('div');
-      shock.className = 'ar-shock-fx';
-      shock.style.setProperty('--fx-col', col);
-      shock.style.left = fromSide === 'me' ? '78%' : '22%';
-      shock.style.top = fromSide === 'me' ? '50%' : '56%';
-      stage.appendChild(shock);
-      setTimeout(() => shock.remove(), 460);
-      stage.classList.remove('ar-shaking');
+      const tx = fromSide === 'me' ? '78%' : '22%';
+      const ty = fromSide === 'me' ? '50%' : '56%';
+      const ringCount = isSp ? 2 : 1;
+      for (let r = 0; r < ringCount; r++) {
+        setTimeout(() => {
+          const shock = document.createElement('div');
+          shock.className = 'ar-shock-fx';
+          shock.style.setProperty('--fx-col', r === 1 ? '#FFFFFF' : col);
+          shock.style.left = tx;
+          shock.style.top = ty;
+          shock.style.width = isSp ? '155px' : '120px';
+          shock.style.height = isSp ? '155px' : '120px';
+          stage.appendChild(shock);
+          setTimeout(() => shock.remove(), 460);
+        }, r * 95);
+      }
+      if (isSp) {
+        for (let b = 0; b < 5; b++) {
+          const spark = document.createElement('div');
+          spark.textContent = b % 2 === 0 ? '💥' : emoji;
+          spark.style.cssText = `position:absolute;left:${tx};top:${ty};font-size:30px;pointer-events:none;z-index:22;transform:translate(-50%,-50%);transition:transform 0.55s ease-out,opacity 0.55s ease-out;`;
+          stage.appendChild(spark);
+          const ang = (Math.PI * 2 * b) / 5;
+          const dist = 54 + Math.random() * 24;
+          requestAnimationFrame(() => {
+            spark.style.transform = `translate(calc(-50% + ${Math.round(Math.cos(ang)*dist)}px), calc(-50% + ${Math.round(Math.sin(ang)*dist)}px)) scale(1.35)`;
+            spark.style.opacity = '0';
+          });
+          setTimeout(() => spark.remove(), 580);
+        }
+      }
+      stage.classList.remove('ar-shaking', 'ar-shaking-hard');
       void stage.offsetWidth;
-      stage.classList.add('ar-shaking');
-      setTimeout(() => stage.classList.remove('ar-shaking'), 360);
+      stage.classList.add(isSp ? 'ar-shaking-hard' : 'ar-shaking');
+      setTimeout(() => stage.classList.remove('ar-shaking', 'ar-shaking-hard'), 540);
       if (onHit) onHit();
-    }, 340);
+    }, isSp ? 390 : 340);
   }
   function arTypeMult(atkT, defT1, defT2) {
     const list = ARENA_ADV[atkT] || [];
@@ -6102,22 +6188,28 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     }).join('');
     grid.querySelectorAll('[data-ar-pick]').forEach(btn => {
       btn.addEventListener('click', () => {
+        if (arState && arState.active) {
+          document.getElementById('arLog').textContent = '🔒 배틀이 끝나면 팀을 바꿀 수 있어요!';
+          return;
+        }
         const pid = Number(btn.dataset.arPick);
         const idx = arMyTeamIds.indexOf(pid);
         if (idx >= 0) arMyTeamIds.splice(idx, 1);
         else if (arMyTeamIds.length < 3) arMyTeamIds.push(pid);
         else { arMyTeamIds.shift(); arMyTeamIds.push(pid); }
         renderArena();
-        if (arMyTeamIds.length >= 1) startArenaBattle();
       });
     });
-    if (!arState || !arState.active) startArenaBattle();
+    if (!arState || !arState.active) {
+      const battleLocked = false;
+      document.querySelectorAll('#arTeamGrid button, #arenaTierRow .seg-btn').forEach(b => { b.disabled = battleLocked; });
+    }
   }
   document.querySelectorAll('#arenaTierRow .seg-btn').forEach(btn => {
     btn.addEventListener('click', () => {
+      if (arState && arState.active) return;
       arTier = btn.dataset.tier;
       document.querySelectorAll('#arenaTierRow .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
-      startArenaBattle();
     });
   });
   document.getElementById('arAtkBtn')?.addEventListener('click', () => arTurn('atk'));
