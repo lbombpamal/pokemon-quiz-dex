@@ -997,9 +997,9 @@
           </div>
         </div>
       </div>
-      <div style="border-top:2px dashed rgba(30,41,59,0.18);padding-top:8px;">
-        <div style="font-family:'Jua',sans-serif;font-size:14px;color:#0F172A;margin-bottom:4px;">🐾 같이 다닐 파트너 포켓몬 선택 (숲속에서 졸졸 따라다녀요!)</div>
-        <div id="settingsPartnerPicker" style="display:flex;gap:6px;flex-wrap:wrap;max-height:110px;overflow-y:auto;"></div>
+      <div style="border-top:2px dashed rgba(30,41,59,0.18);padding-top:10px;">
+        <div id="settingsPartnerLabel" style="font-family:'Jua',sans-serif;font-size:15px;color:#0F172A;margin-bottom:6px;">🐾 같이 다닐 파트너 포켓몬 선택 (숲속에서 졸졸 따라다녀요!)</div>
+        <div id="settingsPartnerPicker" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;max-height:260px;overflow-y:auto;padding:2px;"></div>
       </div>
     </div>
     <div class="partner-bar" style="margin-bottom:10px;">
@@ -2716,15 +2716,27 @@
     const bar = document.getElementById('settingsDressBar');
     if (!bar) return;
     const pp = document.getElementById('settingsPartnerPicker');
+    const ppLbl = document.getElementById('settingsPartnerLabel');
     if (pp) {
       const curPid = getPartnerId();
-      const caught = DEX.filter(p => { const e = getDexEntry(p.id); return e && e.count > 0; });
+      const caught = DEX.filter(p => { const e = getDexEntry(p.id); return e && e.count > 0; })
+        .sort((a, b) => (a.id === curPid ? -1 : b.id === curPid ? 1 : (getDexEntry(b.id).bestCP || 0) - (getDexEntry(a.id).bestCP || 0)));
+      if (ppLbl) ppLbl.textContent = `🐾 같이 다닐 파트너 포켓몬 선택 (잡은 ${caught.length}종 · 클릭하면 숲속에서 따라다녀요!)`;
       if (!caught.length) {
-        pp.innerHTML = `<span style="font-size:13px;color:#64748B;font-weight:700;">아직 잡은 포켓몬이 없어요! 숲속에서 잡아 오면 여기서 파트너로 고를 수 있어요.</span>`;
+        pp.style.display = 'block';
+        pp.innerHTML = `<div style="font-size:13px;color:#64748B;font-weight:700;padding:8px 0;">아직 잡은 포켓몬이 없어요! 숲속에서 잡아 오면 여기에 바로 보여요.</div>`;
       } else {
+        pp.style.display = 'grid';
         pp.innerHTML = caught.map(p => {
           const on = p.id === curPid;
-          return `<button type="button" data-pick-partner="${p.id}" style="display:flex;align-items:center;gap:4px;padding:3px 8px;border:${on ? '2.5px solid #16A34A' : '2px solid #CBD5E1'};border-radius:12px;background:${on ? '#DCFCE7' : '#FFF'};font-family:'Jua',sans-serif;font-size:12px;color:#0F172A;cursor:pointer;"><img src="${p.img || ''}" style="width:28px;height:28px;object-fit:contain;">${p.name}${on ? ' ✓' : ''}</button>`;
+          const e = getDexEntry(p.id) || {};
+          const cp = e.bestCP || 0;
+          return `<button type="button" data-pick-partner="${p.id}" style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border:${on ? '3px solid #16A34A' : '2px solid #CBD5E1'};border-radius:14px;background:${on ? '#DCFCE7' : '#FFF'};font-family:'Jua',sans-serif;font-size:12px;color:#0F172A;cursor:pointer;box-shadow:${on ? '0 3px 0 #15803D' : '0 2px 0 #CBD5E1'};">
+            <img src="${p.img || ''}" loading="lazy" style="width:56px;height:56px;object-fit:contain;">
+            <span style="line-height:1.1;text-align:center;">${p.name}</span>
+            ${cp ? `<span style="font-size:10px;color:${on ? '#166534' : '#64748B'};">⚡${cp.toLocaleString()}</span>` : ''}
+            ${on ? `<span style="font-size:10px;background:#16A34A;color:#FFF;padding:1px 6px;border-radius:999px;">파트너 ✓</span>` : ''}
+          </button>`;
         }).join('');
         pp.querySelectorAll('[data-pick-partner]').forEach(b => b.addEventListener('click', () => {
           setPartnerId(Number(b.dataset.pickPartner));
