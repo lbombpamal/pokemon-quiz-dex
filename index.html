@@ -2474,6 +2474,24 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
   function setStones(v) { setNum('pkc_stones', Math.max(0, v)); }
   function getXP() { return getNum('pkc_xp', 0); }
   function getLevel() { return Math.floor(getXP() / 100) + 1; }
+  function grantPokemonXP(pid, amt) {
+    const cur = getDexEntry(pid);
+    if (!cur || (cur.count || 0) <= 0 || (cur.lv || 1) >= 10) return false;
+    cur.pxp = (cur.pxp || 0) + amt;
+    let leveled = false;
+    while (cur.pxp >= 100 && (cur.lv || 1) < 10) {
+      cur.pxp -= 100;
+      cur.lv = Math.min(10, (cur.lv || 1) + 1);
+      cur.bestCP = (cur.bestCP || 500) + 55 + Math.floor(Math.random() * 41);
+      cur.hpB = (cur.hpB || 0) + 12 + Math.floor(Math.random() * 19);
+      cur.atkB = (cur.atkB || 0) + 4 + Math.floor(Math.random() * 7);
+      cur.defB = (cur.defB || 0) + 3 + Math.floor(Math.random() * 7);
+      leveled = true;
+    }
+    if ((cur.lv || 1) >= 10) cur.pxp = 0;
+    setDexEntry(pid, cur);
+    return leveled;
+  }
   function addXP(amount) {
     const oldLv = getLevel();
     const nx = getXP() + amount;
@@ -2485,21 +2503,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       setStones(getStones() + 1);
       // Exp. Share: Every caught Pokemon gains +35 XP on Trainer level-up (100 XP => +1 Lv, max Lv.10!)
       const lvs = newLv - oldLv;
-      DEX.forEach(pk => {
-        const cur = getDexEntry(pk.id);
-        if (!cur || (cur.count || 0) <= 0 || (cur.lv || 1) >= 10) return;
-        cur.pxp = (cur.pxp || 0) + 35 * lvs;
-        while (cur.pxp >= 100 && (cur.lv || 1) < 10) {
-          cur.pxp -= 100;
-          cur.lv = Math.min(10, (cur.lv || 1) + 1);
-          cur.bestCP = (cur.bestCP || 500) + 55 + Math.floor(Math.random() * 41);
-          cur.hpB = (cur.hpB || 0) + 12 + Math.floor(Math.random() * 19);
-          cur.atkB = (cur.atkB || 0) + 4 + Math.floor(Math.random() * 7);
-          cur.defB = (cur.defB || 0) + 3 + Math.floor(Math.random() * 7);
-        }
-        if ((cur.lv || 1) >= 10) cur.pxp = 0;
-        setDexEntry(pk.id, cur);
-      });
+      DEX.forEach(pk => grantPokemonXP(pk.id, 35 * lvs));
       beep([[523.25,0.08,0],[659.25,0.08,0.08],[783.99,0.08,0.16],[1046.5,0.28,0.24]]);
       const sb = document.getElementById('statusBanner');
       if (sb) sb.textContent = `🎊 레벨업! Lv.${newLv} 달성! 💎진화의 돌 +1 · 볼 +2 · 사탕 +2!`;
@@ -3279,6 +3283,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       btn.classList.add('correct');
       qResults[qIndex] = 'ok';
       addXP(15);
+      grantPokemonXP(getPartnerId(), 15);
       beep([[523.25, 0.08, 0], [783.99, 0.12, 0.06]]);
       playHitBurstOnPokemon();
       document.getElementById('quizFeedback').textContent = `정답! ${item.exp || ''}`;
@@ -3288,6 +3293,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       qResults[qIndex] = 'bad';
       wrongHits += 1;
       addXP(4);
+      grantPokemonXP(getPartnerId(), 4);
       updateHud();
       beep([[260, 0.1, 0, 'sawtooth'], [190, 0.16, 0.08, 'sawtooth'], [120, 0.22, 0.18, 'square']]);
       const tw = document.getElementById('tbCharWrap');
@@ -6304,6 +6310,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         const stBtnL = document.getElementById('arStartBtn');
         if (stBtnL) { stBtnL.style.display = ''; stBtnL.textContent = '⚔️ 새 배틀 시작!'; }
         addXP(20);
+        arState.myTeam.forEach(f => grantPokemonXP(f.p.id, 15));
         updateHud();
         const lossMsg = `💦 ${arState.isRaid ? '6마리' : '3마리'} 모두 쓰러졌어요! (도전 보상 +20 XP!) 대기실로 돌아왔으니 레벨업·조합 바꿔 도전해요!`;
         log.textContent = lossMsg;
@@ -6333,6 +6340,8 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     arBusy = true;
     arSetTurnUI(false);
     addXP(5);
+    const activeFighter = arState.myTeam[arState.myIdx];
+    if (activeFighter) grantPokemonXP(activeFighter.p.id, 8);
     updateHud();
     const log = document.getElementById('arLog');
     const myImg = document.getElementById('arMyImg');
