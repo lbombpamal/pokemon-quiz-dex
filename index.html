@@ -762,7 +762,20 @@
     .forest-wrap { width: 100% !important; min-height: calc(100vh - 82px) !important; height: calc(100vh - 82px) !important; border-radius: 14px !important; }
     .battle-layout { width: 100% !important; max-width: 100% !important; display: grid !important; grid-template-columns: minmax(0, 42%) minmax(0, 58%) !important; gap: 10px !important; align-items: stretch !important; min-height: calc(100vh - 82px) !important; overflow-x: hidden !important; }
     .battle-layout > * { min-width: 0 !important; max-width: 100% !important; }
-    .stage { width: 100% !important; max-width: 100% !important; min-height: 280px !important; }
+    .stage { width: 100% !important; max-width: 100% !important; min-height: 300px !important; display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; overflow: hidden !important; }
+    @keyframes pokeAliveRight {
+      0%, 100% { transform: scaleX(-1) translateY(0px) rotate(-1.5deg) scale(1.0); }
+      50% { transform: scaleX(-1) translateY(-14px) rotate(2deg) scale(1.05); }
+    }
+    .stage img, .poke-stage img, #pokeImgWrap img {
+      width: 82% !important;
+      max-width: 310px !important;
+      max-height: 290px !important;
+      height: auto !important;
+      object-fit: contain !important;
+      animation: pokeAliveRight 1.9s ease-in-out infinite !important;
+      filter: drop-shadow(0 12px 14px rgba(0,0,0,0.28)) !important;
+    }
     .quiz-box { width: 100% !important; max-width: 100% !important; overflow-wrap: break-word !important; }
     .region-bar { margin-bottom: 4px !important; }
     @media (max-width: 680px) {
