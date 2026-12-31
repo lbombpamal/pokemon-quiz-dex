@@ -945,12 +945,17 @@
   }
   /* Pure Fullscreen Hangul Tracing Mode for Kindergarten last question */
   body.trace-fs { overflow: hidden !important; background: #FFFBEB !important; }
-  body.trace-fs .topbar,
-  body.trace-fs .stage-panel,
+  body.trace-fs .dex-header,
+  body.trace-fs .top-bar,
+  body.trace-fs .toolbar,
+  body.trace-fs .region-row,
+  body.trace-fs .controls,
+  body.trace-fs #screen,
   body.trace-fs #trainerBattleStrip,
   body.trace-fs .progress-row,
-  body.trace-fs #quizQ,
+  body.trace-fs .quiz-head,
   body.trace-fs .quiz-meta,
+  body.trace-fs #quizQ,
   body.trace-fs .hint-row,
   body.trace-fs #statusBanner,
   body.trace-fs #forestView { display: none !important; }
@@ -966,10 +971,10 @@
     width: 100% !important; height: 100% !important;
     display: flex !important; flex-direction: column !important;
     align-items: center !important; justify-content: center !important;
+    grid-template-columns: 1fr !important;
     margin: 0 !important; padding: 0 !important; gap: 8px !important;
   }
-  body.trace-fs .quiz-panel,
-  body.trace-fs .quiz-box {
+  body.trace-fs #quizBox {
     width: 100% !important; height: 100% !important; flex: 1 1 0% !important;
     margin: 0 !important; padding: 6px !important;
     border: none !important; box-shadow: none !important; background: transparent !important;
