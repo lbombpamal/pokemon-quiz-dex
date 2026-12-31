@@ -5885,16 +5885,19 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     const avgCP = myTeam.reduce((s, f) => s + f.cp, 0) / myTeam.length;
     const avgLv = myTeam.reduce((s, f) => s + f.lv, 0) / myTeam.length;
 
+    const rarePool = DEX.filter(p => p.legend || p.mega || p.fused);
     const ePool = arTier === 'boss'
-      ? DEX.filter(p => p.legend || p.mega || p.fused)
+      ? rarePool
       : (arTier === 'mid' ? DEX.filter(p => !p.legend && p.evoFrom) : DEX.slice());
+    const rareChance = arTier === 'boss' ? 1 : (arTier === 'mid' ? 0.30 : 0.15);
     const usedIds = new Set();
     const multRange = arTier === 'boss' ? [1.14, 1.26] : (arTier === 'mid' ? [0.98, 1.12] : [0.88, 0.99]);
     const lvBonus = arTier === 'boss' ? 2 : (arTier === 'mid' ? 1 : 0);
     const enemyTeam = [];
     for (let i = 0; i < 3; i++) {
-      let cand = ePool[Math.floor(Math.random() * ePool.length)] || DEX[i];
-      for (let t = 0; t < 10 && usedIds.has(cand.id); t++) cand = ePool[Math.floor(Math.random() * ePool.length)] || cand;
+      const pickPool = (rarePool.length && Math.random() < rareChance) ? rarePool : ePool;
+      let cand = pickPool[Math.floor(Math.random() * pickPool.length)] || DEX[i];
+      for (let t = 0; t < 10 && usedIds.has(cand.id); t++) cand = pickPool[Math.floor(Math.random() * pickPool.length)] || cand;
       usedIds.add(cand.id);
       const scale = multRange[0] + Math.random() * (multRange[1] - multRange[0]);
       const eCP = Math.max(320, Math.round(avgCP * scale));
