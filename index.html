@@ -2173,19 +2173,21 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
   ];
 
   function pickFresh(pool) {
-    const dailySet = getDaily100Set();
-    let basePool = pool;
-    if (dailySet && dailySet.size) {
-      const inDaily = pool.filter(x => dailySet.has(x.q) && !usedQKeys.has(x.q));
-      if (inDaily.length) basePool = inDaily;
-    }
-    let unused = basePool.filter(x => !usedQKeys.has(x.q));
+    // Draw from the FULL pool with strict no-repeat tracking (never choke categories down to a tiny subset!)
+    let unused = pool.filter(x => x && x.q && !usedQKeys.has(x.q));
     if (!unused.length) {
-      pool.forEach(x => usedQKeys.delete(x.q));
-      unused = pool;
+      pool.forEach(x => { if (x && x.q) usedQKeys.delete(x.q); });
+      unused = pool.filter(x => x && x.q);
     }
     const chosen = shuffle(unused)[0];
-    if (chosen) { usedQKeys.add(chosen.q); saveUsedQs(); }
+    if (chosen && chosen.q) {
+      usedQKeys.add(chosen.q);
+      if (usedQKeys.size > 2000) {
+        const first = usedQKeys.values().next().value;
+        usedQKeys.delete(first);
+      }
+      saveUsedQs();
+    }
     return chosen;
   }
 
