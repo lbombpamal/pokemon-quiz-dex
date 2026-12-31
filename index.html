@@ -1391,9 +1391,10 @@
     </div>
 
     <div class="selector-row" id="arenaTierRow" style="margin-bottom:10px;">
-      <button class="seg-btn active" data-tier="easy" type="button">🟢 초급 트레이너 (🪙60)</button>
-      <button class="seg-btn" data-tier="mid" type="button">🟡 중급 챔피언 (🪙120·볼)</button>
-      <button class="seg-btn" data-tier="boss" type="button">🔥 전설 보스 (🪙240·돌)</button>
+      <button class="seg-btn active" data-tier="easy" type="button">🟢 초급 (3v3)</button>
+      <button class="seg-btn" data-tier="mid" type="button">🟡 중급 (3v3)</button>
+      <button class="seg-btn" data-tier="boss" type="button">🔥 전설 (3v3)</button>
+      <button class="seg-btn" data-tier="raid" type="button" style="border-color:#DC2626;background:#FEE2E2;color:#991B1B;">💀 레이드 보스 (6v1 · 사파리볼)</button>
     </div>
 
     <div id="arenaStage" style="position:relative;background:linear-gradient(180deg,#1E3A8A 0%,#38BDF8 40%,#4ADE80 54%,#15803D 100%);border:4px solid #1E293B;border-radius:20px;padding:12px 14px 14px;min-height:288px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;box-shadow:0 7px 0 #1E293B;">
@@ -1455,7 +1456,7 @@
     <button id="arStartBtn" type="button" style="width:100%;min-height:48px;margin-top:8px;border:3px solid #1E293B;border-radius:14px;background:#FDE047;color:#0F172A;font-family:'Jua',sans-serif;font-size:18px;cursor:pointer;box-shadow:0 3px 0 #1E293B;">⚔️ 새 배틀 시작!</button>
 
     <div class="quiz-box" style="margin-top:12px;">
-      <h3 style="font-family:'Jua',sans-serif;font-size:17px;margin:0 0 8px;">👥 내 출전팀 3마리 순서 고르기 (1→2→3번 순서로 출전!)</h3>
+      <h3 id="arTeamTitle" style="font-family:'Jua',sans-serif;font-size:17px;margin:0 0 8px;">👥 내 출전팀 3마리 순서 고르기 (1→2→3번 순서로 출전!)</h3>
       <div id="arTeamSelected" style="font-size:13px;font-weight:800;color:#1D4ED8;margin-bottom:8px;">자동으로 가장 강한 3마리가 선택돼요! 눌러서 순서를 바꿀 수 있어요.</div>
       <div id="arTeamGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;max-height:240px;overflow-y:auto;"></div>
     </div>
@@ -6074,10 +6075,14 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     }, isSp ? 390 : 340);
   }
   function arTypeMult(atkT, defT1, defT2) {
-    const list = ARENA_ADV[atkT] || [];
-    if (list.includes(defT1) || (defT2 && list.includes(defT2))) return 1.45;
+    const atkList = ARENA_ADV[atkT] || [];
+    if (atkList.includes(defT1) || (defT2 && atkList.includes(defT2))) return 1.55;
+    const defList1 = ARENA_ADV[defT1] || [];
+    const defList2 = defT2 ? (ARENA_ADV[defT2] || []) : [];
+    if (defList1.includes(atkT) || defList2.includes(atkT)) return 0.72;
     return 1;
   }
+  function arTeamCap() { return arTier === 'raid' ? 6 : 3; }
   function arSetBar(barEl, txtEl, cur, max) {
     const pct = Math.max(0, Math.min(100, Math.round((cur / max) * 100)));
     barEl.style.width = pct + '%';
@@ -6101,9 +6106,10 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       document.getElementById('arLog').textContent = '먼저 숲속에서 포켓몬을 1마리 이상 잡아 오세요!';
       return;
     }
-    arMyTeamIds = arMyTeamIds.filter(id => (getDexEntry(id)?.count || 0) > 0).slice(0, 3);
-    if (!arMyTeamIds.length) arMyTeamIds = caught.slice(0, 3).map(p => p.id);
-    while (arMyTeamIds.length < Math.min(3, caught.length)) {
+    const cap = arTeamCap();
+    arMyTeamIds = arMyTeamIds.filter(id => (getDexEntry(id)?.count || 0) > 0).slice(0, cap);
+    if (!arMyTeamIds.length) arMyTeamIds = caught.slice(0, cap).map(p => p.id);
+    while (arMyTeamIds.length < Math.min(cap, caught.length)) {
       const next = caught.find(p => !arMyTeamIds.includes(p.id));
       if (!next) break;
       arMyTeamIds.push(next.id);
@@ -6117,42 +6123,57 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     const avgLv = myTeam.reduce((s, f) => s + f.lv, 0) / myTeam.length;
 
     const rarePool = DEX.filter(p => p.legend || p.mega || p.fused || p.gmax);
-    const ePool = arTier === 'boss'
-      ? rarePool
-      : (arTier === 'mid' ? DEX.filter(p => !p.legend && p.evoFrom) : DEX.slice());
-    const rareChance = arTier === 'boss' ? 1 : (arTier === 'mid' ? 0.30 : 0.15);
-    const usedIds = new Set();
-    const multRange = arTier === 'boss' ? [1.14, 1.26] : (arTier === 'mid' ? [0.98, 1.12] : [0.88, 0.99]);
-    const lvBonus = arTier === 'boss' ? 2 : (arTier === 'mid' ? 1 : 0);
     const enemyTeam = [];
-    for (let i = 0; i < 3; i++) {
-      const pickPool = (rarePool.length && Math.random() < rareChance) ? rarePool : ePool;
-      let cand = pickPool[Math.floor(Math.random() * pickPool.length)] || DEX[i];
-      for (let t = 0; t < 10 && usedIds.has(cand.id); t++) cand = pickPool[Math.floor(Math.random() * pickPool.length)] || cand;
-      usedIds.add(cand.id);
-      const scale = multRange[0] + Math.random() * (multRange[1] - multRange[0]);
-      const eCP = Math.max(320, Math.round(avgCP * scale));
-      const eLv = Math.max(1, Math.round(avgLv + lvBonus + (Math.random() < 0.4 ? 1 : 0)));
-      enemyTeam.push(arBuildFighter(cand, eLv, eCP, false));
+    if (arTier === 'raid') {
+      const bossP = rarePool[Math.floor(Math.random() * rarePool.length)] || DEX[0];
+      const bossCP = Math.max(4800, Math.round(avgCP * 1.42));
+      const bossLv = Math.max(5, Math.round(avgLv + 6));
+      const boss = arBuildFighter(bossP, bossLv, bossCP, false, null);
+      boss.maxHp = Math.round(boss.maxHp * 4.2);
+      boss.hp = boss.maxHp;
+      boss.atk = Math.round(boss.atk * 1.38);
+      boss.def = Math.round(boss.def * 1.28);
+      enemyTeam.push(boss);
+    } else {
+      const ePool = arTier === 'boss'
+        ? rarePool
+        : (arTier === 'mid' ? DEX.filter(p => !p.legend && p.evoFrom) : DEX.slice());
+      const rareChance = arTier === 'boss' ? 1 : (arTier === 'mid' ? 0.30 : 0.15);
+      const usedIds = new Set();
+      const multRange = arTier === 'boss' ? [1.14, 1.26] : (arTier === 'mid' ? [0.98, 1.12] : [0.88, 0.99]);
+      const lvBonus = arTier === 'boss' ? 2 : (arTier === 'mid' ? 1 : 0);
+      for (let i = 0; i < 3; i++) {
+        const pickPool = (rarePool.length && Math.random() < rareChance) ? rarePool : ePool;
+        let cand = pickPool[Math.floor(Math.random() * pickPool.length)] || DEX[i];
+        for (let t = 0; t < 10 && usedIds.has(cand.id); t++) cand = pickPool[Math.floor(Math.random() * pickPool.length)] || cand;
+        usedIds.add(cand.id);
+        const scale = multRange[0] + Math.random() * (multRange[1] - multRange[0]);
+        const eCP = Math.max(320, Math.round(avgCP * scale));
+        const eLv = Math.max(1, Math.round(avgLv + lvBonus + (Math.random() < 0.4 ? 1 : 0)));
+        enemyTeam.push(arBuildFighter(cand, eLv, eCP, false, null));
+      }
     }
 
     arState = {
       myTeam, myIdx: 0, enemyTeam, enemyIdx: 0,
-      spLeft: 3, defLeft: 2, healLeft: 1, turn: 1, guarding: false, active: true
+      spLeft: arTier === 'raid' ? 5 : 3, defLeft: arTier === 'raid' ? 3 : 2, healLeft: arTier === 'raid' ? 2 : 1,
+      turn: 1, guarding: false, active: true, isRaid: arTier === 'raid'
     };
     arBusy = false;
     const sh = document.getElementById('arMyShield');
     if (sh) sh.style.display = 'none';
     arSyncFightersUI();
 
-    document.getElementById('arSpBtn').textContent = `🔥 필살기 (${arState.spLeft})`;
+    document.getElementById('arSpBtn').textContent = `🔥 ${arState.myTeam[0].skill2} (${arState.spLeft})`;
     document.getElementById('arDefBtn').textContent = `🛡️ 방어 (${arState.defLeft})`;
     document.getElementById('arHealBtn').textContent = `💖 회복 (${arState.healLeft})`;
     arSetTurnUI(true);
     document.body.classList.add('arena-fs');
     const stBtn = document.getElementById('arStartBtn');
     if (stBtn) stBtn.textContent = '🔄 같은 팀으로 재도전!';
-    document.getElementById('arLog').textContent = `⚔️ 3 vs 3 팀 배틀 시작! 1번 ${arState.myP.name} vs ${arState.enemyP.name}!`;
+    document.getElementById('arLog').textContent = arState.isRaid
+      ? `💀 레이드 보스! 거대한 ${arState.enemyP.name}(${arState.enemyP.type1}) 출현! 6마리로 공략해요!`
+      : `⚔️ 3 vs 3 팀 배틀 시작! 1번 ${arState.myP.name} vs ${arState.enemyP.name}!`;
   }
   function arEnemyTurn() {
     if (!arState || !arState.active) { arBusy = false; return; }
@@ -6161,7 +6182,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     const myImg = document.getElementById('arMyImg');
     const eImg = document.getElementById('arEnemyImg');
     const sh = document.getElementById('arMyShield');
-    const isEnemySp = Math.random() < 0.30;
+    const isEnemySp = Math.random() < (arState.isRaid ? 0.42 : 0.30);
     const curMePre = arState.myTeam[arState.myIdx];
     const curEnPre = arState.enemyTeam[arState.enemyIdx];
     log.textContent = `🔴 ${curEnPre.p.name}의 ${isEnemySp ? `${curEnPre.skill2}!` : `${curEnPre.skill1}!`}`;
@@ -6171,7 +6192,8 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       if (!arState || !arState.active) return;
       const curMe = arState.myTeam[arState.myIdx];
       const defFactor = 100 / (100 + (curMe.def || 40) * 0.45);
-      let rawDmg = Math.round(curEnPre.atk * defFactor * (isEnemySp ? 1.38 : 1) * (0.88 + Math.random() * 0.24));
+      const eTypeMult = arTypeMult(curEnPre.p.type1, curMe.p.type1, curMe.p.type2);
+      let rawDmg = Math.round(curEnPre.atk * defFactor * eTypeMult * (isEnemySp ? 1.38 : 1) * (0.88 + Math.random() * 0.24));
       if (arState.guarding) {
         rawDmg = Math.max(4, Math.round(rawDmg * 0.45));
         arState.guarding = false;
@@ -6302,15 +6324,16 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         const wins = getNum('pkc_battle_wins', 0) + 1;
         setNum('pkc_battle_wins', wins);
         document.getElementById('arenaWinBadge').textContent = `🏆 누적 승리 ${wins}회`;
-        const rewardCoin = arTier === 'boss' ? 240 : (arTier === 'mid' ? 120 : 60);
-        const rewardXp = arTier === 'boss' ? 120 : (arTier === 'mid' ? 70 : 40);
+        const rewardCoin = arTier === 'raid' ? 450 : (arTier === 'boss' ? 240 : (arTier === 'mid' ? 120 : 60));
+        const rewardXp = arTier === 'raid' ? 200 : (arTier === 'boss' ? 120 : (arTier === 'mid' ? 70 : 40));
         setCoins(getCoins() + rewardCoin);
         addXP(rewardXp);
         let extra = '';
-        if (arTier === 'boss') { setStones(getStones() + 1); extra = ' · 💎진화의 돌 +1'; }
+        if (arTier === 'raid') { setStones(getStones() + 2); addBallCount('safari', 1); extra = ' · 💎진화의 돌+2 · 🟢사파리볼+1'; }
+        else if (arTier === 'boss') { setStones(getStones() + 1); extra = ' · 💎진화의 돌 +1'; }
         else if (arTier === 'mid') { addBallCount('normal', 1); extra = ' · 🔴몬스터볼 +1'; }
         updateHud();
-        log.textContent = `🎉 3 vs 3 완전 승리! 🪙+${rewardCoin} · XP+${rewardXp}${extra}!`;
+        log.textContent = `🎉 ${arState.isRaid ? '레이드 보스 토벌 성공!!' : '3 vs 3 완전 승리!'} 🪙+${rewardCoin} · XP+${rewardXp}${extra}!`;
         beep([[523.25,0.09,0],[659.25,0.09,0.08],[783.99,0.09,0.16],[1046.5,0.28,0.24]]);
         try { if (navigator.vibrate) navigator.vibrate([80, 50, 120, 50, 180]); } catch {}
         arBusy = false;
@@ -6329,9 +6352,14 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:18px;color:#64748B;font-weight:700;">아직 잡은 포켓몬이 없어요!</div>`;
       return;
     }
-    arMyTeamIds = arMyTeamIds.filter(id => (getDexEntry(id)?.count || 0) > 0).slice(0, 3);
-    if (!arMyTeamIds.length) arMyTeamIds = caught.slice(0, 3).map(p => p.id);
-    if (selEl) selEl.textContent = '출전 순서: ' + arMyTeamIds.map((id, i) => `${i + 1}️⃣ ${DEX_MAP[id]?.name || ''}`).join(' → ');
+    const cap = arTeamCap();
+    const ttEl = document.getElementById('arTeamTitle');
+    if (ttEl) ttEl.textContent = cap === 6
+      ? '👥 레이드 출전팀 6마리 고르기 (1→6번 순서 · 상성을 맞춰요!)'
+      : '👥 내 출전팀 3마리 순서 고르기 (1→2→3번 순서로 출전!)';
+    arMyTeamIds = arMyTeamIds.filter(id => (getDexEntry(id)?.count || 0) > 0).slice(0, cap);
+    if (!arMyTeamIds.length) arMyTeamIds = caught.slice(0, cap).map(p => p.id);
+    if (selEl) selEl.textContent = `출전 순서 (${arMyTeamIds.length}/${cap}): ` + arMyTeamIds.map((id, i) => `${i + 1}️⃣ ${DEX_MAP[id]?.name || ''}`).join(' → ');
     grid.innerHTML = caught.slice(0, 60).map(p => {
       const e = getDexEntry(p.id);
       const order = arMyTeamIds.indexOf(p.id);
@@ -6349,9 +6377,10 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
           return;
         }
         const pid = Number(btn.dataset.arPick);
+        const capNow = arTeamCap();
         const idx = arMyTeamIds.indexOf(pid);
         if (idx >= 0) arMyTeamIds.splice(idx, 1);
-        else if (arMyTeamIds.length < 3) arMyTeamIds.push(pid);
+        else if (arMyTeamIds.length < capNow) arMyTeamIds.push(pid);
         else { arMyTeamIds.shift(); arMyTeamIds.push(pid); }
         renderArena();
       });
@@ -6381,6 +6410,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       if (arState && arState.active) return;
       arTier = btn.dataset.tier;
       document.querySelectorAll('#arenaTierRow .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+      renderArena();
     });
   });
   document.getElementById('arAtkBtn')?.addEventListener('click', () => arTurn('atk'));
