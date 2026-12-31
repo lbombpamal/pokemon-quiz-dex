@@ -768,13 +768,13 @@
       50% { transform: scaleX(-1) translateY(-14px) rotate(2deg) scale(1.05); }
     }
     .stage img, .poke-stage img, #pokeImgWrap img {
-      width: 82% !important;
-      max-width: 310px !important;
-      max-height: 290px !important;
+      width: 96% !important;
+      max-width: 520px !important;
+      max-height: 440px !important;
       height: auto !important;
       object-fit: contain !important;
       animation: pokeAliveRight 1.9s ease-in-out infinite !important;
-      filter: drop-shadow(0 12px 14px rgba(0,0,0,0.28)) !important;
+      filter: drop-shadow(0 16px 18px rgba(0,0,0,0.32)) !important;
     }
     .quiz-box { width: 100% !important; max-width: 100% !important; overflow-wrap: break-word !important; background: linear-gradient(180deg, #FFFFFF 0%, #FFFDF4 100%) !important; color: #0F172A !important; }
     .quiz-q, #quizQ { font-size: 24px !important; line-height: 1.45 !important; font-weight: 800 !important; color: #0F172A !important; }
@@ -1435,28 +1435,33 @@
     const funPool = [...QUIZ_BANK.filter(q => q.kind === 'fun'), ...EXTRA_FUN];
     if (lv === 'fun') {
       const onlyFun = [];
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < 10; i++) {
         const f = pickFresh(funPool);
         if (f) onlyFun.push(f);
       }
-      return shuffle(onlyFun).slice(0, 5);
+      return shuffle(onlyFun).slice(0, 10);
     }
     const useLv = lv === 'all' ? ['easy','elem'][genRandInt(0, 1)] : (lv === 'high' ? 'elem' : lv);
-    // Education-first! Math + World/Countries/Landmarks/Korean/Common Sense; rare 12% chance of 1 fun bonus
+    // 10-question education-first round! (Math + World/Countries/Landmarks/Korean/Common Sense)
     const list = [
       genDynamicStudy(useLv),
       genDynamicStudy(useLv),
+      genDynamicStudy(useLv),
+      genDynamicStudy(useLv),
+      pickFresh(WORLD_STUDY_BANK),
+      pickFresh(WORLD_STUDY_BANK),
+      pickFresh(WORLD_STUDY_BANK),
       pickFresh(WORLD_STUDY_BANK),
       pickFresh(WORLD_STUDY_BANK)
     ].filter(Boolean);
-    if (Math.random() < 0.12) {
+    if (Math.random() < 0.25) {
       const f = pickFresh(funPool);
       if (f) list.push(f);
     } else {
       const w = pickFresh(WORLD_STUDY_BANK) || genDynamicStudy(useLv);
       if (w) list.push(w);
     }
-    const shuffled = shuffle(list).slice(0, 5);
+    const shuffled = shuffle(list).slice(0, 10);
     if (lv === 'easy' && currentPoke) {
       shuffled[0] = {
         lv: 'easy', kind: 'trace', cat: '유치원 · 글씨 따라쓰기',
@@ -1651,7 +1656,7 @@
     if (getBalls() <= 0) {
       document.getElementById('statusBanner').textContent = '몬스터볼이 없어요! [오늘의 볼 10문제]에서 모아 오세요!';
     } else {
-      document.getElementById('statusBanner').textContent = `앗! 야생의 ${currentPoke.name}(이)가 나타났다! (${currentPoke.gen}세대 · 3문제 이상 맞추면 볼 던지기!)`;
+      document.getElementById('statusBanner').textContent = `앗! 야생의 ${currentPoke.name}(이)가 나타났다! (${currentPoke.gen}세대 · 6문제 이상 맞추면 볼 던지기!)`;
     }
 
     quizList = buildFiveQuiz(level);
