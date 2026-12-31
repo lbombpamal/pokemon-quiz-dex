@@ -966,26 +966,27 @@
   body.trace-fs #forestView { display: none !important; }
   body.trace-fs #view-play {
     position: fixed !important; inset: 0 !important; z-index: 9990 !important;
-    background: #F1A7AB !important; margin: 0 !important;
-    padding: 6px 6px calc(6px + env(safe-area-inset-bottom)) !important;
+    background: #F8D3D6 !important; margin: 0 !important;
+    padding: 8px 8px calc(8px + env(safe-area-inset-bottom)) !important;
     width: 100vw !important; height: 100dvh !important;
     display: flex !important; flex-direction: column !important;
-    align-items: center !important; justify-content: center !important;
+    align-items: center !important; justify-content: flex-start !important;
+    overflow: hidden !important;
   }
   body.trace-fs #battleWrap {
     width: 100% !important; height: 100% !important;
     display: flex !important; flex-direction: column !important;
-    align-items: center !important; justify-content: center !important;
+    align-items: center !important; justify-content: flex-start !important;
     grid-template-columns: 1fr !important;
-    margin: 0 !important; padding: 0 !important; gap: 8px !important;
+    margin: 0 !important; padding: 0 !important; gap: 6px !important;
   }
   body.trace-fs #quizBox {
     width: 100% !important; height: 100% !important; flex: 1 1 0% !important;
-    margin: 0 !important; padding: 6px !important;
+    margin: 0 !important; padding: 4px !important;
     border: none !important; box-shadow: none !important; background: transparent !important;
     display: flex !important; flex-direction: column !important;
-    align-items: center !important; justify-content: center !important;
-    overflow: hidden !important; gap: 10px !important;
+    align-items: center !important; justify-content: flex-start !important;
+    overflow: hidden !important; gap: 6px !important;
   }
   body.trace-fs #quizOpts {
     width: 100% !important; flex: none !important; margin: 0 !important;
@@ -1000,19 +1001,18 @@
     gap: 10px !important;
   }
   body.trace-fs #traceCanvas {
-    width: min(96vw, 96dvh, 880px) !important;
+    width: min(94vw, 66dvh, 520px) !important;
     height: auto !important;
     aspect-ratio: 260 / 220 !important;
-    max-height: 82dvh !important;
     flex: none !important;
     min-height: 0 !important;
-    border-width: 5px !important;
-    border-color: rgba(255,255,255,0.92) !important;
-    box-shadow: 0 12px 32px rgba(159,18,57,0.22) !important;
+    border: 4px solid #FFFFFF !important;
+    border-radius: 22px !important;
+    box-shadow: 0 8px 22px rgba(159,18,57,0.16) !important;
   }
-  body.trace-fs #traceChips span { font-size: 28px !important; padding: 6px 16px !important; }
-  body.trace-fs #traceHintBadge { font-size: 19px !important; padding: 6px 20px !important; }
-  body.trace-fs #quizFeedback { font-size: 16px !important; font-weight: 800 !important; color: #FFFFFF !important; text-shadow: 0 1px 3px rgba(0,0,0,0.28); text-align: center !important; margin: 0 !important; }
+  body.trace-fs #traceChips span { font-size: 22px !important; padding: 4px 12px !important; }
+  body.trace-fs #traceHintBadge { font-size: 16px !important; padding: 4px 14px !important; }
+  body.trace-fs #quizFeedback { font-size: 15px !important; font-weight: 800 !important; color: #881337 !important; text-shadow: none !important; text-align: center !important; margin: 0 !important; }
 
   body.arena-fs { overflow: hidden !important; }
   body.arena-fs #view-arena {
@@ -3146,107 +3146,84 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
 
       function redrawCanvas() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        // Soft warm pink Korean Hangul workbook background!
-        ctx.fillStyle = '#F1A7AB';
+        // Clean soft cream-pink workbook card background
+        ctx.fillStyle = '#FFF5F6';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
-        // Subtle light-pink notebook crosshair guide
-        ctx.strokeStyle = 'rgba(255,255,255,0.42)';
-        ctx.lineWidth = 2; ctx.setLineDash([6, 6]);
+        // Crisp notebook crosshair grid
+        ctx.strokeStyle = 'rgba(244,63,94,0.18)';
+        ctx.lineWidth = 1.5; ctx.setLineDash([5, 5]);
         ctx.beginPath();
         ctx.moveTo(canvas.width / 2, 10); ctx.lineTo(canvas.width / 2, canvas.height - 10);
         ctx.moveTo(10, canvas.height / 2); ctx.lineTo(canvas.width - 10, canvas.height / 2);
         ctx.stroke(); ctx.setLineDash([]);
 
-        // 0) GIANT real Korean textbook letter behind the strokes so kids ALWAYS read it crystal-clearly!
+        // 0) CRYSTAL-CLEAR REAL KOREAN TEXTBOOK LETTER — ZERO BLOAT, 100% READABLE!
         const chNow = chars[charIdx] || '가';
         ctx.save();
-        ctx.font = '900 186px "Black Han Sans", Jua, sans-serif';
+        ctx.font = 'bold 170px Jua, "Noto Sans KR", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.42)';
-        ctx.fillText(chNow, canvas.width / 2, canvas.height / 2 + 8);
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#94A3B8';
+        ctx.fillStyle = '#E2E8F0';
+        ctx.fillText(chNow, canvas.width / 2, canvas.height / 2 + 6);
+        ctx.strokeText(chNow, canvas.width / 2, canvas.height / 2 + 6);
         ctx.restore();
 
-        // Detect consonant (left/top dark charcoal with white border) vs vowel (pure white)
-        const isVowelStroke = (st) => {
-          if (st.kind === 'circle') return false;
-          const midX = (st.s[0] + st.e[0]) / 2;
-          const midY = (st.s[1] + st.e[1]) / 2;
-          return midX > 148 || midY > 132;
-        };
-
-        // 1) Draw bold workbook guide letter (reference pink-box style: dark black consonant + white border, pure white vowel!)
+        // 1) SLIM, crisp dashed guide rails + clean green pen fill (NEVER covers or bloats the letter!)
         ctx.lineCap = 'round'; ctx.lineJoin = 'round';
         curStrokes.forEach((st, idx) => {
           const done = idx < strokeIdx;
-          const vowel = isVowelStroke(st);
           if (done) {
-            ctx.strokeStyle = '#FFFFFF';
-            ctx.lineWidth = 34;
+            ctx.strokeStyle = 'rgba(22,163,74,0.88)';
+            ctx.lineWidth = 9;
             drawStrokeShape(st, 1);
-            ctx.strokeStyle = '#16A34A';
-            ctx.lineWidth = 26;
-            drawStrokeShape(st, 1);
-          } else if (vowel) {
-            // Pure bold white vowel stroke (just like 'ㅏ' in the pink reference box!)
-            ctx.strokeStyle = 'rgba(255,255,255,0.96)';
-            ctx.lineWidth = 30;
-            drawStrokeShape(st, 1);
-            ctx.strokeStyle = '#64748B';
-            ctx.lineWidth = 2.6; ctx.setLineDash([4, 5]);
+          } else if (idx === strokeIdx) {
+            ctx.strokeStyle = '#0D9488';
+            ctx.lineWidth = 4;
+            ctx.setLineDash([5, 5]);
             drawStrokeShape(st, 1);
             ctx.setLineDash([]);
           } else {
-            // Crisp white outer border + bold dark black consonant stroke (just like 'ㄸ'!)
-            ctx.strokeStyle = '#FFFFFF';
-            ctx.lineWidth = 36;
-            drawStrokeShape(st, 1);
-            ctx.strokeStyle = '#1E1E1E';
-            ctx.lineWidth = 28;
-            drawStrokeShape(st, 1);
-            ctx.strokeStyle = '#FFFFFF';
-            ctx.lineWidth = 2.6; ctx.setLineDash([4, 5]);
+            ctx.strokeStyle = 'rgba(100,116,139,0.55)';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([3, 4]);
             drawStrokeShape(st, 1);
             ctx.setLineDash([]);
           }
-          // Small circled stroke number on un-traced strokes
           if (idx > strokeIdx) {
             const nsx = st.kind === 'circle' ? st.cx : st.s[0];
             const nsy = st.kind === 'circle' ? st.cy - st.r : st.s[1];
-            ctx.beginPath(); ctx.arc(nsx, nsy, 9, 0, Math.PI * 2);
-            ctx.fillStyle = vowel ? '#64748B' : '#FFFFFF'; ctx.fill();
-            ctx.fillStyle = vowel ? '#FFFFFF' : '#1E1E1E';
-            ctx.font = 'bold 10px sans-serif';
+            ctx.beginPath(); ctx.arc(nsx, nsy, 7.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#FFFFFF'; ctx.fill();
+            ctx.lineWidth = 1.2; ctx.strokeStyle = '#64748B'; ctx.stroke();
+            ctx.fillStyle = '#334155';
+            ctx.font = 'bold 9px sans-serif';
             ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
             ctx.fillText(String(idx + 1), nsx, nsy + 0.5);
           }
         });
 
-        // 2) Active stroke rail-locked green fill + ONLY ONE pulsing numbered start dot & arrow!
+        // 2) Active stroke slim green pen fill + ONE clear teal numbered start dot & arrow
         const curSt = curStrokes[strokeIdx];
         if (curSt) {
           if (strokeProgress > 0.02) {
-            ctx.strokeStyle = '#FFFFFF';
-            ctx.lineWidth = 34;
-            drawStrokeShape(curSt, Math.min(1, strokeProgress));
             ctx.strokeStyle = '#16A34A';
-            ctx.lineWidth = 26;
+            ctx.lineWidth = 9;
             drawStrokeShape(curSt, Math.min(1, strokeProgress));
           }
-          // Arrowhead showing direction
           if (curSt.kind !== 'circle') {
             const ang = Math.atan2(curSt.e[1] - curSt.s[1], curSt.e[0] - curSt.s[0]);
             drawArrowHead(curSt.e[0], curSt.e[1], ang);
           } else {
             drawArrowHead(curSt.cx - curSt.r, curSt.cy, Math.PI / 2);
           }
-          // Numbered starting circle right at exact stroke start
           const sx = curSt.kind === 'circle' ? curSt.cx : curSt.s[0];
           const sy = curSt.kind === 'circle' ? curSt.cy - curSt.r : curSt.s[1];
-          ctx.beginPath(); ctx.arc(sx, sy, 14, 0, Math.PI * 2);
+          ctx.beginPath(); ctx.arc(sx, sy, 10, 0, Math.PI * 2);
           ctx.fillStyle = '#0D9488'; ctx.fill();
-          ctx.lineWidth = 2.5; ctx.strokeStyle = '#FFFFFF'; ctx.stroke();
-          ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 14px sans-serif';
+          ctx.lineWidth = 2; ctx.strokeStyle = '#FFFFFF'; ctx.stroke();
+          ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 11px sans-serif';
           ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           ctx.fillText(String(strokeIdx + 1), sx, sy + 0.5);
         }
