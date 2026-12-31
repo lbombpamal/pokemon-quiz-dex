@@ -683,6 +683,15 @@
   .forest-wrap.reg-ruin {
     background: linear-gradient(180deg, #312E81 0%, #5B21B6 48%, #3B0764 48%, #1E1B4B 100%);
   }
+  .forest-wrap.reg-snow {
+    background: linear-gradient(180deg, #BAE6FD 0%, #E0F2FE 46%, #F8FAFC 46%, #E2E8F0 100%);
+  }
+  .forest-wrap.reg-desert {
+    background: linear-gradient(180deg, #7DD3FC 0%, #FDE68A 44%, #F59E0B 44%, #D97706 100%);
+  }
+  .forest-wrap.reg-sakura {
+    background: linear-gradient(180deg, #FBCFE8 0%, #FCE7F3 46%, #86EFAC 46%, #4ADE80 100%);
+  }
   .region-bar {
     display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 6px;
   }
@@ -909,6 +918,9 @@
         <button class="seg-btn" type="button" data-reg="volcano">🌋 화산 동굴</button>
         <button class="seg-btn" type="button" data-reg="hill">⚡ 번개 언덕</button>
         <button class="seg-btn" type="button" data-reg="ruin">🌙 신비의 유적</button>
+        <button class="seg-btn" type="button" data-reg="snow">❄️ 얼음 설원</button>
+        <button class="seg-btn" type="button" data-reg="desert">🏜️ 황금 사막</button>
+        <button class="seg-btn" type="button" data-reg="sakura">🌸 벚꽃 마을</button>
       </div>
       <div style="display:flex;gap:6px;align-items:center;margin-left:auto;">
         <button class="action-btn ghost" id="backForestBtn" type="button" style="display:none;min-height:36px;padding:0 12px;font-size:13px;white-space:nowrap;">🌲 숲속으로</button>
@@ -3439,7 +3451,7 @@
   let currentRegion = 'forest';
   try {
     const sr = localStorage.getItem('pkc_region');
-    if (sr && ['forest','beach','volcano','thunder','ruin'].includes(sr)) currentRegion = sr;
+    if (sr && ['forest','beach','volcano','hill','thunder','ruin','snow','desert','sakura'].includes(sr)) currentRegion = sr;
   } catch (e) {}
   setTimeout(() => {
     document.querySelectorAll('#regionBar .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.reg === currentRegion));
@@ -3448,7 +3460,7 @@
     if (typeof spawnForestBalls === 'function') spawnForestBalls();
     if (hasPickedChar) {
       const t = document.createElement('div');
-      const rNames = { forest:'초록 숲', beach:'푸른 해변', volcano:'화산 동굴', thunder:'번개 언덕', ruin:'신비의 유적' };
+      const rNames = { forest:'초록 숲', beach:'푸른 해변', volcano:'화산 동굴', hill:'번개 언덕', thunder:'번개 언덕', ruin:'신비의 유적', snow:'얼음 설원', desert:'황금 사막', sakura:'벚꽃 마을' };
       t.textContent = `💾 ${trainerName}님 모험 이어서 해요! (${rNames[currentRegion] || '초록 숲'})`;
       t.style.cssText = 'position:fixed;top:56px;left:50%;transform:translateX(-50%);z-index:9999;background:rgba(15,23,42,0.88);color:#FFF;padding:8px 16px;border-radius:999px;font-family:Jua,sans-serif;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,0.25);pointer-events:none;transition:opacity 0.4s;';
       document.body.appendChild(t);
@@ -3460,7 +3472,10 @@
     beach: ['물', '얼음', '비행'],
     volcano: ['불꽃', '바위', '땅', '드래곤'],
     hill: ['전기', '강철', '에스퍼', '격투'],
-    ruin: ['고스트', '악', '페어리', '에스퍼']
+    ruin: ['고스트', '악', '페어리', '에스퍼'],
+    snow: ['얼음', '물', '강철', '페어리'],
+    desert: ['땅', '바위', '불꽃', '독'],
+    sakura: ['페어리', '풀', '에스퍼', '비행']
   };
   const REGION_OBS = {
     forest: [
@@ -3487,17 +3502,35 @@
       {x:16,y:28,e:'🏛️'},{x:36,y:26,e:'🗿'},{x:64,y:26,e:'🕯️'},{x:84,y:30,e:'🏛️'},
       {x:22,y:50,e:'🗿'},{x:42,y:46,e:'🕯️'},{x:62,y:48,e:'🗿'},{x:82,y:52,e:'🏛️'},
       {x:18,y:76,e:'🗿'},{x:34,y:76,e:'🕯️'},{x:74,y:76,e:'🏛️'},{x:88,y:74,e:'🗿'}
+    ],
+    snow: [
+      {x:16,y:28,e:'⛄'},{x:36,y:26,e:'🧊'},{x:64,y:26,e:'🌲'},{x:84,y:30,e:'⛄'},
+      {x:22,y:50,e:'🧊'},{x:42,y:44,e:'❄️'},{x:62,y:48,e:'🧊'},{x:82,y:52,e:'🌲'},
+      {x:18,y:76,e:'⛄'},{x:34,y:76,e:'🧊'},{x:74,y:76,e:'🌲'},{x:88,y:74,e:'⛄'}
+    ],
+    desert: [
+      {x:16,y:28,e:'🌵'},{x:36,y:26,e:'🏜️'},{x:64,y:26,e:'🐪'},{x:84,y:30,e:'🌵'},
+      {x:22,y:50,e:'🪨'},{x:42,y:44,e:'🌵'},{x:62,y:48,e:'🏛️'},{x:82,y:52,e:'🌵'},
+      {x:18,y:76,e:'🌵'},{x:34,y:76,e:'🪨'},{x:74,y:76,e:'🌴'},{x:88,y:74,e:'🌵'}
+    ],
+    sakura: [
+      {x:16,y:28,e:'🌸'},{x:36,y:26,e:'🏮'},{x:64,y:26,e:'🌸'},{x:84,y:30,e:'🌳'},
+      {x:22,y:50,e:'🌺'},{x:42,y:44,e:'⛩️'},{x:62,y:48,e:'🌸'},{x:82,y:52,e:'🏮'},
+      {x:18,y:76,e:'🌸'},{x:34,y:76,e:'🌷'},{x:74,y:76,e:'🌸'},{x:88,y:74,e:'🌳'}
     ]
   };
 
-  const REGION_ORDER = ['forest', 'beach', 'volcano', 'thunder', 'ruin'];
-  const REGION_LABEL = { forest:'초록 숲', beach:'푸른 해변', volcano:'화산 동굴', thunder:'번개 언덕', ruin:'신비의 유적' };
+  const REGION_ORDER = ['forest', 'beach', 'volcano', 'thunder', 'ruin', 'snow', 'desert', 'sakura'];
+  const REGION_LABEL = { forest:'초록 숲', beach:'푸른 해변', volcano:'화산 동굴', thunder:'번개 언덕', ruin:'신비의 유적', snow:'얼음 설원', desert:'황금 사막', sakura:'벚꽃 마을' };
   const REGION_PATH_COLOR = {
     forest: 'rgba(217,183,128,0.82)',
     beach: 'rgba(254,243,199,0.78)',
     volcano: 'rgba(120,113,108,0.75)',
     thunder: 'rgba(253,224,71,0.52)',
-    ruin: 'rgba(196,181,253,0.48)'
+    ruin: 'rgba(196,181,253,0.48)',
+    snow: 'rgba(226,232,240,0.88)',
+    desert: 'rgba(253,224,71,0.68)',
+    sakura: 'rgba(251,207,232,0.82)'
   };
   const REGION_DECO = {
     forest: [
@@ -3580,6 +3613,31 @@
       <path d="M -20 315 C 150 390, 320 225, 520 320 S 800 395, 1020 310" fill="none" stroke="#4C1D95" stroke-width="92" opacity="0.4" stroke-linecap="round"/>
       <path d="M -20 315 C 150 390, 320 225, 520 320 S 800 395, 1020 310" fill="none" stroke="#C4B5FD" stroke-width="70" stroke-linecap="round" opacity="0.65"/>
       <path d="M -20 315 C 150 390, 320 225, 520 320 S 800 395, 1020 310" fill="none" stroke="#F5F3FF" stroke-width="20" stroke-linecap="round" stroke-dasharray="22 28" opacity="0.8"/>
+    </svg>`,
+    snow: `<svg viewBox="0 0 1000 500" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;">
+      <polygon points="0,205 160,65 320,205" fill="#CBD5E1"/><polygon points="118,103 160,65 202,103" fill="#FFFFFF"/>
+      <polygon points="270,210 470,48 670,210" fill="#94A3B8"/><polygon points="415,92 470,48 525,92" fill="#FFFFFF"/>
+      <polygon points="620,205 810,75 1000,205" fill="#CBD5E1"/><polygon points="762,108 810,75 858,108" fill="#FFFFFF"/>
+      <ellipse cx="760" cy="400" rx="145" ry="52" fill="#7DD3FC" opacity="0.82"/><ellipse cx="760" cy="400" rx="115" ry="36" fill="#E0F2FE" opacity="0.72"/>
+      <path d="M -20 315 C 150 245, 310 385, 500 300 S 780 225, 1020 312" fill="none" stroke="#94A3B8" stroke-width="82" stroke-linecap="round" opacity="0.35"/>
+      <path d="M -20 315 C 150 245, 310 385, 500 300 S 780 225, 1020 312" fill="none" stroke="#FFFFFF" stroke-width="64" stroke-linecap="round"/>
+      <path d="M -20 315 C 150 245, 310 385, 500 300 S 780 225, 1020 312" fill="none" stroke="#BAE6FD" stroke-width="14" stroke-linecap="round" stroke-dasharray="16 28"/>
+    </svg>`,
+    desert: `<svg viewBox="0 0 1000 500" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;">
+      <circle cx="840" cy="82" r="46" fill="#FEF08A" opacity="0.92"/>
+      <polygon points="160,215 290,85 420,215" fill="#D97706"/><polygon points="290,85 420,215 340,215" fill="#B45309"/>
+      <polygon points="370,215 470,115 570,215" fill="#EA580C" opacity="0.85"/>
+      <ellipse cx="770" cy="405" rx="115" ry="44" fill="#38BDF8" opacity="0.88"/><ellipse cx="770" cy="405" rx="88" ry="28" fill="#7DD3FC" opacity="0.72"/>
+      <path d="M -20 315 C 160 390, 320 235, 500 315 S 780 395, 1020 308" fill="none" stroke="#B45309" stroke-width="84" opacity="0.22" stroke-linecap="round"/>
+      <path d="M -20 315 C 160 390, 320 235, 500 315 S 780 395, 1020 308" fill="none" stroke="#FEF08A" stroke-width="66" stroke-linecap="round"/>
+    </svg>`,
+    sakura: `<svg viewBox="0 0 1000 500" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;">
+      <ellipse cx="220" cy="195" rx="280" ry="95" fill="#F9A8D4" opacity="0.55"/>
+      <ellipse cx="770" cy="190" rx="300" ry="105" fill="#F472B6" opacity="0.4"/>
+      <ellipse cx="260" cy="415" rx="135" ry="48" fill="#38BDF8" opacity="0.68"/>
+      <path d="M -20 315 C 150 245, 310 385, 500 300 S 780 230, 1020 315" fill="none" stroke="#F472B6" stroke-width="82" opacity="0.32" stroke-linecap="round"/>
+      <path d="M -20 315 C 150 245, 310 385, 500 300 S 780 230, 1020 315" fill="none" stroke="#FDF2F8" stroke-width="64" stroke-linecap="round"/>
+      <path d="M -20 315 C 150 245, 310 385, 500 300 S 780 230, 1020 315" fill="none" stroke="#F9A8D4" stroke-width="14" stroke-linecap="round" stroke-dasharray="14 28"/>
     </svg>`
   };
 
