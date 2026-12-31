@@ -5817,13 +5817,15 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     const rb = document.getElementById('rainbowIslandBtn');
     if (!rb) return;
     const ri = Math.min(10, getNum('pkc_rainbow_island_n', 0));
+    const needGugu = (typeof level !== 'undefined' ? level : 'all') !== 'easy';
     const gi = getTodayGuguCount();
-    if (ri >= 10 && gi >= 8) {
+    const unlocked = needGugu ? (ri >= 10 && gi >= 8) : (ri >= 10);
+    if (unlocked) {
       rb.textContent = '🌈 무지개섬 ✨입장!';
       rb.style.background = 'linear-gradient(135deg,#FBCFE8,#FDE68A,#BAE6FD)';
       rb.style.color = '#0F172A';
     } else {
-      rb.textContent = `🌈 무지개섬 🔒(볼${ri}/10·단${gi}/8)`;
+      rb.textContent = needGugu ? `🌈 무지개섬 🔒(볼${ri}/10·단${gi}/8)` : `🌈 무지개섬 🔒(볼${ri}/10)`;
       rb.style.background = '';
       rb.style.color = '';
     }
@@ -5835,11 +5837,12 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       const targetReg = btn.dataset.reg;
       if (targetReg === 'rainbow') {
         const ri = getNum('pkc_rainbow_island_n', 0);
+        const needGugu = (typeof level !== 'undefined' ? level : 'all') !== 'easy';
         const gi = getTodayGuguCount();
-        if (ri < 10 || gi < 8) {
+        if (ri < 10 || (needGugu && gi < 8)) {
           const parts = [];
           if (ri < 10) parts.push(`일반 볼 ${10 - ri}마리`);
-          if (gi < 8) parts.push(`구구단 ${8 - gi}단`);
+          if (needGugu && gi < 8) parts.push(`구구단 ${8 - gi}단`);
           const msg = `🔒 ${parts.join(' + ')} 더 하면 🌈 무지개섬이 열려요!`;
           const st = document.getElementById('statusBanner');
           if (st) st.textContent = msg;
