@@ -3763,6 +3763,7 @@
   let dragging = false;
   const heldDirs = { up: false, down: false, left: false, right: false };
 
+  let pX = 42, pY = 66, pOffX = -8, pOffY = 2, pNextPick = 0, pFacing = 1;
   function syncForestPartner() {
     const fp = document.getElementById('forestPartner');
     const fpi = document.getElementById('forestPartnerImg');
@@ -3772,9 +3773,33 @@
     if (!p || !p.img) { fp.style.display = 'none'; return; }
     fpi.src = p.img;
     fp.style.display = 'block';
-    fp.style.left = `${Math.max(5, Math.min(95, tx - 8))}%`;
-    fp.style.top = `${Math.max(20, Math.min(90, ty + 2))}%`;
+    fp.style.transition = 'none';
   }
+  setInterval(() => {
+    const fp = document.getElementById('forestPartner');
+    const fpi = document.getElementById('forestPartnerImg');
+    if (!fp || !fpi || fp.style.display === 'none' || forestView.style.display === 'none') return;
+    const now = Date.now();
+    if (now > pNextPick) {
+      const ang = Math.random() * Math.PI * 2;
+      const dist = 8 + Math.random() * 6.5;
+      pOffX = Math.cos(ang) * dist;
+      pOffY = Math.sin(ang) * (dist * 0.65);
+      pNextPick = now + 1800 + Math.random() * 1400;
+    }
+    const targetX = Math.max(6, Math.min(94, tx + pOffX));
+    const targetY = Math.max(22, Math.min(89, ty + pOffY));
+    const dx = targetX - pX;
+    const dy = targetY - pY;
+    pX += dx * 0.065;
+    pY += dy * 0.065;
+    if (Math.abs(dx) > 0.15) pFacing = dx > 0 ? -1 : 1;
+    const hop = Math.abs(Math.sin(now / 150)) * (Math.hypot(dx, dy) > 0.4 ? 5 : 2);
+    fp.style.left = `${pX}%`;
+    fp.style.top = `${pY}%`;
+    fp.style.transform = `translate(-50%, calc(-50% - ${hop.toFixed(1)}px))`;
+    fpi.style.transform = `scaleX(${pFacing})`;
+  }, 60);
 
   function updateTrainerEl() {
     forestTrainer.style.left = `${tx}%`;
