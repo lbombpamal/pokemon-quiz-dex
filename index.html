@@ -943,6 +943,26 @@
     background: radial-gradient(circle, rgba(255,255,255,0.85), var(--fx-col,#FDE047) 45%, rgba(0,0,0,0.65) 100%);
     opacity: 0.78; transition: opacity 0.42s ease-out;
   }
+  /* Pure Fullscreen Hangul Tracing Mode for Kindergarten last question */
+  body.trace-fs { overflow: hidden !important; }
+  body.trace-fs .topbar,
+  body.trace-fs .stage-panel,
+  body.trace-fs #trainerBattleStrip,
+  body.trace-fs .progress-row,
+  body.trace-fs #quizQ,
+  body.trace-fs .quiz-meta,
+  body.trace-fs .hint-row,
+  body.trace-fs #statusBanner { display: none !important; }
+  body.trace-fs #battleWrap,
+  body.trace-fs #view-play { position: fixed !important; inset: 0 !important; z-index: 9990 !important; background: #FFFBEB !important; margin: 0 !important; padding: 10px !important; width: 100vw !important; height: 100dvh !important; display: flex !important; flex-direction: column !important; }
+  body.trace-fs .quiz-panel,
+  body.trace-fs .quiz-box { flex: 1 1 0% !important; width: 100% !important; height: 100% !important; margin: 0 !important; padding: 8px !important; border: none !important; box-shadow: none !important; background: transparent !important; display: flex !important; flex-direction: column !important; overflow: hidden !important; }
+  body.trace-fs #quizOpts { flex: 1 1 0% !important; display: flex !important; flex-direction: column !important; min-height: 0 !important; margin: 0 !important; align-items: center !important; justify-content: center !important; }
+  body.trace-fs #traceCanvas { width: min(94vw, 680px) !important; flex: 1 1 0% !important; height: 0 !important; min-height: 220px !important; max-height: 78dvh !important; }
+  body.trace-fs #traceChips span { font-size: 26px !important; padding: 6px 14px !important; }
+  body.trace-fs #traceHintBadge { font-size: 18px !important; padding: 6px 16px !important; }
+  body.trace-fs #quizFeedback { font-size: 18px !important; text-align: center !important; margin-top: 4px !important; flex-shrink: 0 !important; }
+
   body.arena-fs { overflow: hidden !important; }
   body.arena-fs #view-arena {
     position: fixed !important; inset: 0 !important; z-index: 980 !important;
@@ -2361,7 +2381,11 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         Math.random() < 0.5 ? genDynamicStudy('easy') : (pickFresh(easyKor) || genDynamicStudy('easy')),
         Math.random() < 0.4 ? (pickFresh(easyFun) || pickFresh(easyCommon)) : (pickFresh(easyCommon) || genDynamicStudy('easy'))
       ].filter(Boolean);
-      return balanceAnswerSlots(shuffle(kList).slice(0, 5));
+      const out4 = balanceAnswerSlots(shuffle(kList).slice(0, 4));
+      const cleanName = ((typeof currentPoke !== 'undefined' && currentPoke && currentPoke.name) ? currentPoke.name : '피카츄')
+        .replace(/\(.*?\)/g, '').replace(/^거다이맥스\s+/, '').replace(/^메가/, '').replace(/[^가-힣]/g, '');
+      const traceWord = cleanName.length >= 1 ? cleanName : '피카츄';
+      return [...out4, { kind: 'trace', word: traceWord, cat: '✍️ 한글 따라쓰기', q: `${traceWord} 이름을 따라 써 보세요!` }];
     }
     const useLv = lv === 'all' ? ['easy','elem'][genRandInt(0, 1)] : (lv === 'high' ? 'elem' : lv);
     // EXACT ratio: 국어·속담 30% (3) · 수학 25% (2~3) · 한자8급 25% (2~3) · 그외 20% (2)
@@ -2848,6 +2872,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       }
     }
 
+    document.body.classList.remove('trace-fs');
     if (item.kind === 'trace') {
       optsEl.style.flex = '1 1 0%';
       optsEl.style.minHeight = '0';
@@ -2864,8 +2889,9 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       optsEl.style.marginTop = '';
     }
 
-    // Kindergarten ONE-CHARACTER-AT-A-TIME tracing pad (left shows Pokemon, right traces 1 letter at a time!)
+    // Kindergarten ONE-CHARACTER-AT-A-TIME tracing pad (TRUE FULLSCREEN!)
     if (item.kind === 'trace') {
+      document.body.classList.add('trace-fs');
       const chars = Array.from(item.word || '피카츄');
       let charIdx = 0;
 
@@ -3382,6 +3408,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
   }
 
   function finishCatchRound(isRaidBonus) {
+    document.body.classList.remove('trace-fs');
     const score = isRaidBonus ? getRoundTotal() : qResults.filter(x => x === 'ok').length;
     const totalQ = getRoundTotal();
     const passQ = getPassNeed();
