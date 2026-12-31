@@ -1670,7 +1670,7 @@
   function renderDots() {
     const dots = document.getElementById('quizDots');
     dots.innerHTML = '';
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 10; i++) {
       const d = document.createElement('div');
       d.className = 'q-dot';
       if (qResults[i] === 'ok') d.classList.add('ok');
@@ -1683,7 +1683,7 @@
   function renderQuestion() {
     renderDots();
     const item = quizList[qIndex];
-    document.getElementById('quizStep').textContent = `문제 ${qIndex + 1} / 5 (맞힌 수: ${qResults.filter(x => x === 'ok').length})`;
+    document.getElementById('quizStep').textContent = `문제 ${qIndex + 1} / 10 (맞힌 수: ${qResults.filter(x => x === 'ok').length})`;
     document.getElementById('quizCat').textContent = `${item.lv === 'easy' ? '유치원' : item.lv === 'high' ? '고학년' : '저학년'} · ${item.cat}`;
     document.getElementById('quizQ').textContent = item.q;
     document.getElementById('hintText').className = 'hint-text';
@@ -2091,7 +2091,7 @@
     updateHud();
 
     setTimeout(() => {
-      if (qIndex < 4) {
+      if (qIndex < 9) {
         qIndex += 1;
         busy = false;
         renderQuestion();
@@ -2106,7 +2106,7 @@
     setBalls(getBalls() - 1);
     updateHud();
 
-    if (score >= 3) {
+    if (score >= 6) {
       // Quiz passed! Let the child pick from 4 iconic Poké Balls and physically tap & throw!
       const poke = currentPoke;
       const shiny = isShiny;
@@ -2118,7 +2118,7 @@
       ];
       let chosenBall = poke.legend ? BALL_TYPES[3] : BALL_TYPES[0];
 
-      document.getElementById('statusBanner').textContent = `통과! (${score}/5 = ${score*20}%) 볼을 골라 던져 보세요!`;
+      document.getElementById('statusBanner').textContent = `통과! (${score}/10 = ${score*10}%) 볼을 골라 던져 보세요!`;
       document.getElementById('quizQ').textContent = `${poke.name}에게 어떤 볼을 던질까요?`;
       document.getElementById('hintBtn').disabled = true;
       document.getElementById('hintText').className = 'hint-text';
