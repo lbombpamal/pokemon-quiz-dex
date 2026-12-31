@@ -2582,16 +2582,16 @@
     renderDots();
     updateHud();
 
-    // Clean centered Popup Modal for Answer + Explanation so nothing clips & trainer stays HUGE!
+    // Right-half Popup Modal so the left-side Pokemon attack animation stays 100% unobstructed!
     const oldCard = document.getElementById('ansExplainCard');
     if (oldCard) oldCard.remove();
     const card = document.createElement('div');
     card.id = 'ansExplainCard';
-    card.style.cssText = 'position:fixed;inset:0;z-index:9990;background:rgba(15,23,42,0.56);display:flex;align-items:center;justify-content:center;padding:18px;';
+    card.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:50%;z-index:9990;background:transparent;display:flex;align-items:center;justify-content:center;padding:14px;pointer-events:none;';
     const ansWord = item.opts && item.opts[item.a] !== undefined ? item.opts[item.a] : '';
     const isKORound = wrongHits >= MAX_WRONG_KO;
     card.innerHTML = `
-      <div style="width:100%;max-width:500px;padding:22px 24px;border-radius:26px;border:4px solid ${correct ? '#16A34A' : '#DC2626'};background:${correct ? '#DCFCE7' : '#FEE2E2'};box-shadow:0 20px 50px rgba(15,23,42,0.38);text-align:center;">
+      <div style="pointer-events:auto;width:100%;max-width:460px;padding:20px 22px;border-radius:24px;border:4px solid ${correct ? '#16A34A' : '#DC2626'};background:${correct ? '#DCFCE7' : '#FEE2E2'};box-shadow:0 16px 40px rgba(15,23,42,0.34);text-align:center;">
         <div style="font-family:'Jua',sans-serif;font-size:32px;color:${correct ? '#15803D' : '#B91C1C'};line-height:1.15;">${correct ? '⭕ 정답이에요! (+15XP)' : (isKORound ? '😵 쓰러졌어요! (KO)' : '❌ 아쉬워요!')}</div>
         <div style="font-family:'Jua',sans-serif;font-size:25px;color:#0F172A;margin-top:8px;">정답: ${ansWord}</div>
         ${item.exp ? `<div style="margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,0.92);font-size:18px;font-weight:700;color:#1E293B;line-height:1.5;word-break:keep-all;">💡 ${item.exp}</div>` : ''}
