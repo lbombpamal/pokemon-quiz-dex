@@ -1230,11 +1230,14 @@
       </div>
 
       <div id="parentUnlockedArea" style="display:none;">
-        <div style="font-size:13px;font-weight:800;margin:4px 0 6px;">🔴 몬스터볼 추가</div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-          <button class="seg-btn" type="button" data-give="ball:1">+1개</button>
-          <button class="seg-btn" type="button" data-give="ball:5">+5개</button>
-          <button class="seg-btn" type="button" data-give="ball:10">+10개</button>
+        <div style="font-size:13px;font-weight:800;margin:4px 0 6px;">🔴 포켓몬볼 추가 (말 잘 들었을 때 칭찬 보상!)</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+          <button class="seg-btn" type="button" data-give="ball:1">🔴 +1</button>
+          <button class="seg-btn" type="button" data-give="ball:5">🔴 +5</button>
+          <button class="seg-btn" type="button" data-give="super:2">🔵 수퍼 +2</button>
+          <button class="seg-btn" type="button" data-give="ultra:2">🟡 하이퍼 +2</button>
+          <button class="seg-btn" type="button" data-give="master:1">🟣 마스터 +1</button>
+          <button class="seg-btn" type="button" data-give="safari:1">🟢 사파리 +1</button>
         </div>
 
         <div style="font-size:13px;font-weight:800;margin:4px 0 6px;">⭐ 레벨 / 경험치</div>
@@ -1805,8 +1808,28 @@
 
   function getBalls() { return getNum('pkc_balls', 5); }
   function setBalls(n) { setNum('pkc_balls', Math.max(0, n)); }
+  function getSuperBalls() { return getNum('pkc_super_balls', 3); }
+  function setSuperBalls(n) { setNum('pkc_super_balls', Math.max(0, n)); }
+  function getUltraBalls() { return getNum('pkc_ultra_balls', 2); }
+  function setUltraBalls(n) { setNum('pkc_ultra_balls', Math.max(0, n)); }
+  function getMasterBalls() { return getNum('pkc_master_balls', 1); }
+  function setMasterBalls(n) { setNum('pkc_master_balls', Math.max(0, n)); }
   function getSafariBalls() { return getNum('pkc_safari_balls', 0); }
   function setSafariBalls(n) { setNum('pkc_safari_balls', Math.max(0, n)); }
+  function getBallCount(id) {
+    if (id === 'super') return getSuperBalls();
+    if (id === 'ultra') return getUltraBalls();
+    if (id === 'master') return getMasterBalls();
+    if (id === 'safari') return getSafariBalls();
+    return getBalls();
+  }
+  function addBallCount(id, delta) {
+    if (id === 'super') setSuperBalls(getSuperBalls() + delta);
+    else if (id === 'ultra') setUltraBalls(getUltraBalls() + delta);
+    else if (id === 'master') setMasterBalls(getMasterBalls() + delta);
+    else if (id === 'safari') setSafariBalls(getSafariBalls() + delta);
+    else setBalls(getBalls() + delta);
+  }
   function getCandy() { return getNum('pkc_candy', 2); }
   function setCandy(n) { setNum('pkc_candy', Math.max(0, n)); }
   function getCoins() { return getNum('pkc_coins', 100); }
@@ -2772,15 +2795,14 @@
         BALL_TYPES.forEach(bt => {
           const pct = getCatchPct(bt.id, currentCP);
           const isSel = bt.id === chosenBall.id;
-          const isSafari = bt.id === 'safari';
-          const sfCnt = isSafari ? getSafariBalls() : 0;
+          const cnt = getBallCount(bt.id);
           const b = document.createElement('button');
           b.type = 'button';
           b.className = 'ball-pick-btn' + (isSel ? ' active' : '');
           b.style.minHeight = '42px';
           b.style.touchAction = 'manipulation';
-          if (isSafari && sfCnt <= 0) {
-            b.style.opacity = '0.52';
+          if (cnt <= 0) {
+            b.style.opacity = '0.46';
           }
           if (isSel) {
             const c = PICK_COLORS[bt.id];
@@ -2789,14 +2811,14 @@
             b.style.color = c.fg;
             b.style.boxShadow = `0 3px 0 ${c.bd}`;
           }
-          b.textContent = isSafari
-            ? `${bt.emoji} ${bt.name} 100% (${sfCnt}개)${isSel ? ' ✓' : ''}`
-            : `${bt.emoji} ${bt.name} ${pct}%${isSel ? ' ✓' : ''}`;
+          b.textContent = `${bt.emoji} ${bt.name} ${pct}% (${cnt}개)${isSel ? ' ✓' : ''}`;
           b.addEventListener('click', (ev) => {
             ev.stopPropagation();
             if (throwBtn.classList.contains('flying')) return;
-            if (isSafari && getSafariBalls() <= 0) {
-              throwSub.textContent = '🛍️ 사파리볼은 상점에서 코인(280)으로 살 수 있어요!';
+            if (getBallCount(bt.id) <= 0) {
+              throwSub.textContent = bt.id === 'safari'
+                ? '🛍️ 사파리볼은 상점에서 코인(280)으로 살 수 있어요!'
+                : `⚠️ ${bt.name}이(가) 다 떨어졌어요! 다른 볼을 골라 보세요.`;
               return;
             }
             chosenBall = bt;
@@ -2849,14 +2871,14 @@
       throwBtn.addEventListener('click', () => {
         if (throwBtn.classList.contains('flying') || throwsLeft <= 0) return;
         const usedBall = chosenBall;
-        if (usedBall.id === 'safari') {
-          if (getSafariBalls() <= 0) {
-            throwSub.textContent = '🛍️ 사파리볼이 없어요! 상점에서 구매해 주세요.';
-            return;
-          }
-          setSafariBalls(getSafariBalls() - 1);
-          renderBallPicker();
+        if (getBallCount(usedBall.id) <= 0) {
+          throwSub.textContent = usedBall.id === 'safari'
+            ? '🛍️ 사파리볼이 없어요! 상점에서 구매해 주세요.'
+            : `⚠️ ${usedBall.name}이(가) 없어요! 다른 볼을 골라 주세요.`;
+          return;
         }
+        addBallCount(usedBall.id, -1);
+        renderBallPicker();
         throwsLeft -= 1;
         const pct = getCatchPct(usedBall.id, currentCP);
         const caughtOk = (pct >= 100) || (Math.random() * 100 < pct);
@@ -2947,10 +2969,22 @@
 
           const stoneMsg = stoneGain > 0 ? ` · 💎돌 +${stoneGain}` : '';
           beep([[523.25, 0.1, 0], [659.25, 0.1, 0.09], [783.99, 0.1, 0.18], [1046.5, 0.3, 0.27]]);
-          document.getElementById('statusBanner').textContent = `✨ 짠! ${trainerName}님이 CP ${currentCP} ${poke.name}을(를) 잡았다! (💰+${gotCoin}${stoneMsg})`;
+          const dropCnt = Math.random() < 0.5 ? 1 : 2;
+          const droppedNames = [];
+          for (let d = 0; d < dropCnt; d++) {
+            const rr = Math.random();
+            let bid = 'normal', blbl = '🔴 몬스터볼';
+            if (rr < 0.07) { bid = 'master'; blbl = '🟣 마스터볼'; }
+            else if (rr < 0.25) { bid = 'ultra'; blbl = '🟡 하이퍼볼'; }
+            else if (rr < 0.55) { bid = 'super'; blbl = '🔵 수퍼볼'; }
+            addBallCount(bid, 1);
+            droppedNames.push(blbl);
+          }
+          const ballDropMsg = ` · 볼 획득: ${droppedNames.join(', ')}`;
+          document.getElementById('statusBanner').textContent = `✨ 짠! ${trainerName}님이 CP ${currentCP} ${poke.name}을(를) 잡았다! (💰+${gotCoin}${stoneMsg}${ballDropMsg})`;
           document.getElementById('quizQ').textContent = `${trainerName}님이 ${poke.name}을(를) 잡았다!`;
-          document.getElementById('quizFeedback').textContent = `전투력 CP ${currentCP} · 보상: 사탕 +${gotCandy}, 코인 +${gotCoin}`;
-          zone.innerHTML = `<div class="throw-label" style="color:#15803D;">🎉 ${usedBall.emoji} ${usedBall.name} 포획 완료! (CP ${currentCP})</div><div class="throw-sub">아래 [숲속으로 돌아가기]를 눌러 계속 모험해요!</div>`;
+          document.getElementById('quizFeedback').textContent = `전투력 CP ${currentCP} · 사탕 +${gotCandy}, 코인 +${gotCoin}${ballDropMsg}`;
+          zone.innerHTML = `<div class="throw-label" style="color:#15803D;">🎉 ${usedBall.emoji} ${usedBall.name} 포획 완료! (CP ${currentCP})</div><div class="throw-sub">${droppedNames.join(' + ')} 보너스 획득!</div>`;
           optsEl.style.gridTemplateColumns = '';
           updateHud();
           busy = false;
@@ -2963,7 +2997,7 @@
           if (co && cr && ch && cs) {
             cr.innerHTML = pokemonVisualHTML(poke, shiny);
             ch.textContent = `${trainerName}님이 ${poke.name}을(를) 잡았다!`;
-            cs.textContent = `⚡CP ${currentCP} · ${isNew ? '🌟 신규 도감 · ' : ''}${usedBall.emoji} ${usedBall.name} (${pct}%) · 사탕 +${gotCandy}`;
+            cs.textContent = `⚡CP ${currentCP} · ${isNew ? '🌟 신규 도감 · ' : ''}사탕 +${gotCandy}${ballDropMsg}`;
             co.classList.add('open');
           }
         }, 2550);
@@ -3644,6 +3678,10 @@
       const [kind, raw] = btn.dataset.give.split(':');
       const n = parseInt(raw, 10) || 1;
       if (kind === 'ball') { setBalls(getBalls() + n); pActMsg.textContent = `🔴 몬스터볼 +${n}개 지급 완료!`; }
+      else if (kind === 'super') { setSuperBalls(getSuperBalls() + n); pActMsg.textContent = `🔵 수퍼볼 +${n}개 지급 완료!`; }
+      else if (kind === 'ultra') { setUltraBalls(getUltraBalls() + n); pActMsg.textContent = `🟡 하이퍼볼 +${n}개 지급 완료!`; }
+      else if (kind === 'master') { setMasterBalls(getMasterBalls() + n); pActMsg.textContent = `🟣 마스터볼 +${n}개 지급 완료!`; }
+      else if (kind === 'safari') { setSafariBalls(getSafariBalls() + n); pActMsg.textContent = `🟢 사파리볼 +${n}개 지급 완료!`; }
       else if (kind === 'candy') { setCandy(getCandy() + n); pActMsg.textContent = `🍬 만능 사탕 +${n}개 지급 완료!`; }
       else if (kind === 'stone') { setStones(getStones() + n); pActMsg.textContent = `💎 진화의 돌 +${n}개 지급 완료!`; }
       else if (kind === 'coin') { setCoins(getCoins() + n); pActMsg.textContent = `💰 코인 +${n} 지급 완료!`; }
