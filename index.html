@@ -2286,16 +2286,55 @@
       const throwLbl = zone.querySelector('#throwLabel');
       const throwSub = zone.querySelector('#throwSub');
 
+      const BALL_SVGS = {
+        normal: `<svg viewBox="0 0 100 100" style="width:100%;height:100%;display:block;pointer-events:none;">
+          <circle cx="50" cy="50" r="46" fill="#FFFFFF" stroke="#1E293B" stroke-width="6"/>
+          <path d="M 4 50 A 46 46 0 0 1 96 50 Z" fill="#EF4444" stroke="#1E293B" stroke-width="6"/>
+          <rect x="4" y="45" width="92" height="10" fill="#1E293B"/>
+          <ellipse cx="32" cy="24" rx="12" ry="6" fill="rgba(255,255,255,0.45)" transform="rotate(-26 32 24)"/>
+          <circle cx="50" cy="50" r="15" fill="#FFFFFF" stroke="#1E293B" stroke-width="6"/>
+          <circle cx="50" cy="50" r="7" fill="#E2E8F0"/>
+        </svg>`,
+        super: `<svg viewBox="0 0 100 100" style="width:100%;height:100%;display:block;pointer-events:none;">
+          <circle cx="50" cy="50" r="46" fill="#FFFFFF" stroke="#1E293B" stroke-width="6"/>
+          <path d="M 4 50 A 46 46 0 0 1 96 50 Z" fill="#2563EB" stroke="#1E293B" stroke-width="6"/>
+          <path d="M 18 28 Q 30 18 38 38 L 24 44 Z" fill="#EF4444"/>
+          <path d="M 82 28 Q 70 18 62 38 L 76 44 Z" fill="#EF4444"/>
+          <rect x="4" y="45" width="92" height="10" fill="#1E293B"/>
+          <ellipse cx="34" cy="20" rx="10" ry="5" fill="rgba(255,255,255,0.45)" transform="rotate(-24 34 20)"/>
+          <circle cx="50" cy="50" r="15" fill="#FFFFFF" stroke="#1E293B" stroke-width="6"/>
+          <circle cx="50" cy="50" r="7" fill="#E2E8F0"/>
+        </svg>`,
+        ultra: `<svg viewBox="0 0 100 100" style="width:100%;height:100%;display:block;pointer-events:none;">
+          <circle cx="50" cy="50" r="46" fill="#FFFFFF" stroke="#1E293B" stroke-width="6"/>
+          <path d="M 4 50 A 46 46 0 0 1 96 50 Z" fill="#1E293B" stroke="#1E293B" stroke-width="6"/>
+          <path d="M 22 48 L 22 14 L 34 10 L 34 48 Z" fill="#FACC15"/>
+          <path d="M 78 48 L 78 14 L 66 10 L 66 48 Z" fill="#FACC15"/>
+          <path d="M 22 18 Q 50 4 78 18 L 78 28 Q 50 15 22 28 Z" fill="#FACC15"/>
+          <rect x="4" y="45" width="92" height="10" fill="#1E293B"/>
+          <circle cx="50" cy="50" r="15" fill="#FFFFFF" stroke="#1E293B" stroke-width="6"/>
+          <circle cx="50" cy="50" r="7" fill="#FEF08A"/>
+        </svg>`,
+        master: `<svg viewBox="0 0 100 100" style="width:100%;height:100%;display:block;pointer-events:none;">
+          <circle cx="50" cy="50" r="46" fill="#FFFFFF" stroke="#1E293B" stroke-width="6"/>
+          <path d="M 4 50 A 46 46 0 0 1 96 50 Z" fill="#7C3AED" stroke="#1E293B" stroke-width="6"/>
+          <ellipse cx="26" cy="28" rx="13" ry="10" fill="#EC4899" opacity="0.92" transform="rotate(-22 26 28)"/>
+          <ellipse cx="74" cy="28" rx="13" ry="10" fill="#EC4899" opacity="0.92" transform="rotate(22 74 28)"/>
+          <text x="50" y="34" text-anchor="middle" fill="#FFFFFF" font-family="Jua, sans-serif" font-size="24" font-weight="900">M</text>
+          <rect x="4" y="45" width="92" height="10" fill="#1E293B"/>
+          <circle cx="50" cy="50" r="15" fill="#FFFFFF" stroke="#1E293B" stroke-width="6"/>
+          <circle cx="50" cy="50" r="7" fill="#F3E8FF"/>
+        </svg>`
+      };
+
       function applyBallVisual(el, bt) {
         if (!el) return;
-        const map = {
-          normal: 'linear-gradient(180deg,#EF4444 0%,#EF4444 47%,#1E293B 47%,#1E293B 54%,#FFFFFF 54%,#FFFFFF 100%)',
-          super: 'linear-gradient(180deg,#2563EB 0%,#2563EB 47%,#1E293B 47%,#1E293B 54%,#FFFFFF 54%,#FFFFFF 100%)',
-          ultra: 'linear-gradient(180deg,#1E293B 0%,#1E293B 44%,#FACC15 44%,#FACC15 56%,#FFFFFF 56%,#FFFFFF 100%)',
-          master: 'linear-gradient(180deg,#7C3AED 0%,#9333EA 47%,#1E293B 47%,#1E293B 54%,#FFFFFF 54%,#FFFFFF 100%)'
-        };
-        el.className = el.id === 'stageBall' ? ('stage-ball ' + bt.cls) : ('throw-ball-btn ' + bt.cls);
-        el.style.background = map[bt.id] || map.normal;
+        const isStage = el.id === 'stageBall';
+        el.className = isStage ? 'stage-ball' : 'throw-ball-btn';
+        el.style.cssText = isStage
+          ? 'width:96px;height:96px;border:none;background:transparent;box-shadow:none;padding:0;margin:0 auto;position:relative;'
+          : 'width:108px;height:108px;border:none;background:transparent;box-shadow:0 8px 18px rgba(15,23,42,0.22);border-radius:50%;padding:0;cursor:pointer;position:relative;';
+        el.innerHTML = BALL_SVGS[bt.id] || BALL_SVGS.normal;
         el.dataset.ball = bt.id;
       }
 
