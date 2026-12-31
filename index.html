@@ -3927,14 +3927,15 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
             } else if (dn < 5) {
               normalBonusMsg += ` · 미션 ${dn}/5`;
             }
-            // 4) Rainbow Island unlock counter (10 normal catches!)
+            // 4) Rainbow Island unlock counter (Kindergarten: 3, others: 10 normal catches!)
+            const rGoal = typeof getRainbowGoal === 'function' ? getRainbowGoal() : 10;
             let ri = Math.min(10, getNum('pkc_rainbow_island_n', 0) + 1);
             setNum('pkc_rainbow_island_n', ri);
             if (typeof updateRainbowBtn === 'function') updateRainbowBtn();
-            if (ri === 10) {
-              normalBonusMsg += ' · 🌈 무지개섬 입장권 획득!(10/10)';
-            } else {
-              normalBonusMsg += ` · 🌈무지개섬 ${ri}/10`;
+            if (ri === rGoal) {
+              normalBonusMsg += ` · 🌈 무지개섬 입장권 획득!(${Math.min(ri, rGoal)}/${rGoal})`;
+            } else if (ri < rGoal) {
+              normalBonusMsg += ` · 🌈무지개섬 ${ri}/${rGoal}`;
             }
           }
           // Caught a Rainbow Ball Pokemon inside Rainbow Island => reset & return to Forest immediately!
@@ -5860,19 +5861,21 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     if (getStr('pkc_gugu_date', '') !== tKey) return 0;
     try { return JSON.parse(localStorage.getItem('pkc_gugu_done') || '[]').length; } catch (e) { return 0; }
   }
+  function getRainbowGoal() { return (typeof level !== 'undefined' ? level : 'all') === 'easy' ? 3 : 10; }
   function updateRainbowBtn() {
     const rb = document.getElementById('rainbowIslandBtn');
     if (!rb) return;
-    const ri = Math.min(10, getNum('pkc_rainbow_island_n', 0));
-    const needGugu = (typeof level !== 'undefined' ? level : 'all') !== 'easy';
+    const goal = getRainbowGoal();
+    const ri = Math.min(goal, getNum('pkc_rainbow_island_n', 0));
+    const needGugu = goal > 3;
     const gi = getTodayGuguCount();
-    const unlocked = needGugu ? (ri >= 10 && gi >= 8) : (ri >= 10);
+    const unlocked = needGugu ? (ri >= goal && gi >= 8) : (ri >= goal);
     if (unlocked) {
       rb.textContent = '🌈 무지개섬 ✨입장!';
       rb.style.background = 'linear-gradient(135deg,#FBCFE8,#FDE68A,#BAE6FD)';
       rb.style.color = '#0F172A';
     } else {
-      rb.textContent = needGugu ? `🌈 무지개섬 🔒(볼${ri}/10·단${gi}/8)` : `🌈 무지개섬 🔒(볼${ri}/10)`;
+      rb.textContent = needGugu ? `🌈 무지개섬 🔒(볼${ri}/${goal}·단${gi}/8)` : `🌈 무지개섬 🔒(볼${ri}/${goal})`;
       rb.style.background = '';
       rb.style.color = '';
     }
@@ -5883,12 +5886,13 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     btn.addEventListener('click', () => {
       const targetReg = btn.dataset.reg;
       if (targetReg === 'rainbow') {
+        const goal = getRainbowGoal();
         const ri = getNum('pkc_rainbow_island_n', 0);
-        const needGugu = (typeof level !== 'undefined' ? level : 'all') !== 'easy';
+        const needGugu = goal > 3;
         const gi = getTodayGuguCount();
-        if (ri < 10 || (needGugu && gi < 8)) {
+        if (ri < goal || (needGugu && gi < 8)) {
           const parts = [];
-          if (ri < 10) parts.push(`일반 볼 ${10 - ri}마리`);
+          if (ri < goal) parts.push(`일반 볼 ${goal - ri}마리`);
           if (needGugu && gi < 8) parts.push(`구구단 ${8 - gi}단`);
           const msg = `🔒 ${parts.join(' + ')} 더 하면 🌈 무지개섬이 열려요!`;
           const st = document.getElementById('statusBanner');
