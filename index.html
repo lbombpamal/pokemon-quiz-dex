@@ -5808,16 +5808,22 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
   }
   backForestBtn.addEventListener('click', showForest);
 
+  function getTodayGuguCount() {
+    const tKey = new Date().toISOString().slice(0, 10);
+    if (getStr('pkc_gugu_date', '') !== tKey) return 0;
+    try { return JSON.parse(localStorage.getItem('pkc_gugu_done') || '[]').length; } catch (e) { return 0; }
+  }
   function updateRainbowBtn() {
     const rb = document.getElementById('rainbowIslandBtn');
     if (!rb) return;
     const ri = Math.min(10, getNum('pkc_rainbow_island_n', 0));
-    if (ri >= 10) {
+    const gi = getTodayGuguCount();
+    if (ri >= 10 && gi >= 8) {
       rb.textContent = '🌈 무지개섬 ✨입장!';
       rb.style.background = 'linear-gradient(135deg,#FBCFE8,#FDE68A,#BAE6FD)';
       rb.style.color = '#0F172A';
     } else {
-      rb.textContent = `🌈 무지개섬 🔒(${ri}/10)`;
+      rb.textContent = `🌈 무지개섬 🔒(볼${ri}/10·단${gi}/8)`;
       rb.style.background = '';
       rb.style.color = '';
     }
@@ -5829,16 +5835,21 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       const targetReg = btn.dataset.reg;
       if (targetReg === 'rainbow') {
         const ri = getNum('pkc_rainbow_island_n', 0);
-        if (ri < 10) {
+        const gi = getTodayGuguCount();
+        if (ri < 10 || gi < 8) {
+          const parts = [];
+          if (ri < 10) parts.push(`일반 볼 ${10 - ri}마리`);
+          if (gi < 8) parts.push(`구구단 ${8 - gi}단`);
+          const msg = `🔒 ${parts.join(' + ')} 더 하면 🌈 무지개섬이 열려요!`;
           const st = document.getElementById('statusBanner');
-          if (st) st.textContent = `🔒 일반 포켓몬을 ${10 - ri}마리 더 잡으면 🌈 무지개섬이 열려요! (${ri}/10)`;
+          if (st) st.textContent = msg;
           beep([[220, 0.08, 0, 'sawtooth']]);
           try {
             const toast = document.createElement('div');
-            toast.textContent = `🔒 일반 볼 ${10 - ri}마리 더 잡으면 무지개섬 입장! (${ri}/10)`;
-            toast.style.cssText = 'position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:9999;background:rgba(15,23,42,0.92);color:#FDE047;padding:10px 18px;border-radius:999px;font-family:Jua,sans-serif;font-size:15px;box-shadow:0 4px 16px rgba(0,0,0,0.3);pointer-events:none;';
+            toast.textContent = msg;
+            toast.style.cssText = 'position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:9999;background:rgba(15,23,42,0.92);color:#FDE047;padding:10px 18px;border-radius:999px;font-family:Jua,sans-serif;font-size:15px;box-shadow:0 4px 16px rgba(0,0,0,0.3);pointer-events:none;white-space:nowrap;';
             document.body.appendChild(toast);
-            setTimeout(() => toast.remove(), 2200);
+            setTimeout(() => toast.remove(), 2400);
           } catch (e) {}
           return;
         }
@@ -6126,8 +6137,17 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
 
   // ===== GUGUDAN (TIMES TABLES) DOJO =====
   let guguDan = 2, guguStep = 0, guguOrder = [1,2,3,4,5,6,7,8,9], guguShuffle = false, guguLock = false;
-  function getGuguDone() { try { return JSON.parse(localStorage.getItem('pkc_gugu_done') || '[]'); } catch (e) { return []; } }
-  function setGuguDone(arr) { try { localStorage.setItem('pkc_gugu_done', JSON.stringify(arr)); } catch (e) {} }
+  function getGuguDone() {
+    const tKey = new Date().toISOString().slice(0, 10);
+    if (getStr('pkc_gugu_date', '') !== tKey) return [];
+    try { return JSON.parse(localStorage.getItem('pkc_gugu_done') || '[]'); } catch (e) { return []; }
+  }
+  function setGuguDone(arr) {
+    const tKey = new Date().toISOString().slice(0, 10);
+    setStr('pkc_gugu_date', tKey);
+    try { localStorage.setItem('pkc_gugu_done', JSON.stringify(arr)); } catch (e) {}
+    if (typeof updateRainbowBtn === 'function') updateRainbowBtn();
+  }
   function renderGuguGrid() {
     const done = getGuguDone();
     const b = document.getElementById('guguBadge');
