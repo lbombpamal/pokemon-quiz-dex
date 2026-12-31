@@ -949,6 +949,8 @@
   /* Pure Fullscreen Hangul Tracing Mode for Kindergarten last question */
   body.trace-fs { overflow: hidden !important; background: #FFFBEB !important; }
   body.trace-fs .dex-header,
+  body.trace-fs #regionBar,
+  body.trace-fs .region-bar,
   body.trace-fs .top-bar,
   body.trace-fs .toolbar,
   body.trace-fs .region-row,
@@ -3244,10 +3246,10 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         beep([[523.25,0.08,0],[659.25,0.08,0.08],[783.99,0.12,0.16]]);
         document.getElementById('quizFeedback').textContent = `참 잘했어요! "${item.word}" 획순 완벽 마스터! (+20XP)`;
         renderDots(); updateHud();
-        if (qIndex < 9) {
+        if (qIndex < getRoundTotal() - 1) {
           setTimeout(() => { qIndex += 1; busy = false; renderQuestion(); }, 850);
         } else {
-          setTimeout(() => { busy = false; finishCatchRound(); }, 850);
+          setTimeout(() => { busy = false; document.body.classList.remove('trace-fs'); finishCatchRound(); }, 850);
         }
       }
 
