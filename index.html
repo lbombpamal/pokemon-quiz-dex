@@ -3291,7 +3291,7 @@
   let currentRegion = 'forest';
   try {
     const sr = localStorage.getItem('pkc_region');
-    if (sr && ['forest','beach','volcano','thunder','mystic'].includes(sr)) currentRegion = sr;
+    if (sr && ['forest','beach','volcano','thunder','ruin'].includes(sr)) currentRegion = sr;
   } catch (e) {}
   setTimeout(() => {
     document.querySelectorAll('#regionBar .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.reg === currentRegion));
@@ -3300,7 +3300,7 @@
     if (typeof spawnForestBalls === 'function') spawnForestBalls();
     if (hasPickedChar) {
       const t = document.createElement('div');
-      const rNames = { forest:'초록 숲', beach:'푸른 해변', volcano:'화산 동굴', thunder:'번개 언덕', mystic:'신비의 유적' };
+      const rNames = { forest:'초록 숲', beach:'푸른 해변', volcano:'화산 동굴', thunder:'번개 언덕', ruin:'신비의 유적' };
       t.textContent = `💾 ${trainerName}님 모험 이어서 해요! (${rNames[currentRegion] || '초록 숲'})`;
       t.style.cssText = 'position:fixed;top:56px;left:50%;transform:translateX(-50%);z-index:9999;background:rgba(15,23,42,0.88);color:#FFF;padding:8px 16px;border-radius:999px;font-family:Jua,sans-serif;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,0.25);pointer-events:none;transition:opacity 0.4s;';
       document.body.appendChild(t);
@@ -3477,6 +3477,64 @@
       el.textContent = o.e;
       forestView.appendChild(el);
     });
+
+    // 5) Roaming non-catchable ambient wildlife Pokemon (makes every map feel alive!)
+    spawnAmbientPokemon();
+  }
+
+  let ambientList = [];
+  let ambientTimer = null;
+  function spawnAmbientPokemon() {
+    forestView.querySelectorAll('.ambient-poke').forEach(el => el.remove());
+    ambientList = [];
+    const rt = REGION_TYPES[currentRegion] || ['풀', '노말'];
+    let pool = (spriteBackendOk ? DEX : DEX.filter(p => p.localImg))
+      .filter(p => !p.mega && (rt.includes(p.type1) || rt.includes(p.type2)));
+    if (pool.length < 5) pool = (spriteBackendOk ? DEX : DEX.filter(p => p.localImg)).filter(p => !p.mega);
+    const chosen = [];
+    const seenIds = new Set();
+    for (let i = 0; i < 40 && chosen.length < 5; i++) {
+      const p = pool[Math.floor(Math.random() * pool.length)];
+      if (p && p.img && !seenIds.has(p.id)) { seenIds.add(p.id); chosen.push(p); }
+    }
+    chosen.forEach((p, idx) => {
+      const x = 14 + idx * 17 + (Math.random() * 6 - 3);
+      const y = 26 + (idx % 2 === 0 ? 12 : 44) + (Math.random() * 12 - 6);
+      const vx = (Math.random() < 0.5 ? -1 : 1) * (0.12 + Math.random() * 0.14);
+      const vy = (Math.random() - 0.5) * 0.08;
+      const sz = 46 + (idx % 3) * 7;
+      const wrap = document.createElement('div');
+      wrap.className = 'ambient-poke';
+      wrap.style.cssText = `position:absolute;left:${x}%;top:${y}%;transform:translate(-50%,-50%);z-index:2;pointer-events:none;opacity:0.9;filter:drop-shadow(0 5px 5px rgba(0,0,0,0.22));transition:left 0.16s linear, top 0.16s linear;`;
+      const img = document.createElement('img');
+      img.src = p.img;
+      img.loading = 'lazy';
+      img.style.cssText = `width:${sz}px;height:${sz}px;object-fit:contain;display:block;transform:scaleX(${vx > 0 ? -1 : 1});`;
+      wrap.appendChild(img);
+      forestView.appendChild(wrap);
+      ambientList.push({ el: wrap, img, x, y, vx, vy, turnAt: Date.now() + 2500 + Math.random() * 3500 });
+    });
+    if (!ambientTimer) {
+      ambientTimer = setInterval(() => {
+        if (!forestView || forestView.style.display === 'none') return;
+        const now = Date.now();
+        ambientList.forEach(a => {
+          if (now > a.turnAt) {
+            a.vx = (Math.random() < 0.5 ? -1 : 1) * (0.10 + Math.random() * 0.15);
+            a.vy = (Math.random() - 0.5) * 0.09;
+            a.turnAt = now + 2600 + Math.random() * 3800;
+          }
+          a.x += a.vx; a.y += a.vy;
+          if (a.x < 10) { a.x = 10; a.vx = Math.abs(a.vx); }
+          if (a.x > 90) { a.x = 90; a.vx = -Math.abs(a.vx); }
+          if (a.y < 22) { a.y = 22; a.vy = Math.abs(a.vy); }
+          if (a.y > 84) { a.y = 84; a.vy = -Math.abs(a.vy); }
+          a.el.style.left = `${a.x}%`;
+          a.el.style.top = `${a.y}%`;
+          a.img.style.transform = `scaleX(${a.vx > 0 ? -1 : 1}) translateY(${Math.sin(now / 260 + a.x) * 3}px)`;
+        });
+      }, 150);
+    }
   }
 
   function hitsObstacle(px, py, pad = 7.5) {
