@@ -6167,7 +6167,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
 
     arState = {
       myTeam, myIdx: 0, enemyTeam, enemyIdx: 0,
-      spLeft: 3, defLeft: 2, healLeft: 1,
+      spLeft: 3, defLeft: 2, healLeft: 1, atkCharge: 0,
       turn: 1, guarding: false, active: true, isRaid: arTier === 'raid'
     };
     arBusy = false;
@@ -6175,6 +6175,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     if (sh) sh.style.display = 'none';
     arSyncFightersUI();
 
+    document.getElementById('arAtkBtn').textContent = `⚡ ${arState.myTeam[0].skill1} (0/3)`;
     document.getElementById('arSpBtn').textContent = `🔥 ${arState.myTeam[0].skill2} (${arState.spLeft})`;
     document.getElementById('arDefBtn').textContent = `🛡️ 방어 (${arState.defLeft})`;
     document.getElementById('arHealBtn').textContent = `💖 회복 (${arState.healLeft})`;
@@ -6206,7 +6207,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       const curMe = arState.myTeam[arState.myIdx];
       const defFactor = 100 / (100 + (curMe.def || 40) * 0.45);
       const eTypeMult = arTypeMult(curEnPre.p.type1, curMe.p.type1, curMe.p.type2);
-      let rawDmg = Math.round(curEnPre.atk * defFactor * eTypeMult * (isEnemySp ? 1.38 : 1) * (0.88 + Math.random() * 0.24));
+      let rawDmg = Math.round(curEnPre.atk * defFactor * eTypeMult * 0.78 * (isEnemySp ? 1.25 : 1) * (0.88 + Math.random() * 0.24));
       if (arState.guarding) {
         rawDmg = Math.max(4, Math.round(rawDmg * 0.45));
         arState.guarding = false;
@@ -6262,7 +6263,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
   }
   function arTurn(move) {
     if (!arState || !arState.active || arBusy) return;
-    if (move === 'sp' && arState.spLeft <= 0) { document.getElementById('arLog').textContent = '필살기(3회)를 다 썼어요! 일반 공격이나 방어를 써 보세요.'; return; }
+    if (move === 'sp' && arState.spLeft <= 0) { document.getElementById('arLog').textContent = `필살기를 다 썼어요! 일반 스킬을 ${3 - (arState.atkCharge || 0)}번 더 쓰면 +3 충전돼요!`; return; }
     if (move === 'def' && arState.defLeft <= 0) { document.getElementById('arLog').textContent = '방어(2회)를 다 썼어요! 공격하거나 회복을 써 보세요.'; return; }
     if (move === 'heal' && arState.healLeft <= 0) { document.getElementById('arLog').textContent = '회복(1회)을 이미 썼어요!'; return; }
     arBusy = true;
@@ -6302,11 +6303,21 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
 
     const isSp = move === 'sp';
     const mult = isSp ? 1.58 * arTypeMult(curMe.p.type1, curEn.p.type1, curEn.p.type2) : 1.0;
+    let chargedNow = false;
     if (isSp) {
       arState.spLeft -= 1;
       document.getElementById('arSpBtn').textContent = `🔥 ${curMe.skill2} (${arState.spLeft})`;
+    } else {
+      arState.atkCharge = (arState.atkCharge || 0) + 1;
+      if (arState.atkCharge >= 3) {
+        arState.atkCharge = 0;
+        arState.spLeft += 3;
+        chargedNow = true;
+      }
+      document.getElementById('arAtkBtn').textContent = `⚡ ${curMe.skill1} (${arState.atkCharge}/3)`;
+      document.getElementById('arSpBtn').textContent = `🔥 ${curMe.skill2} (${arState.spLeft})`;
     }
-    log.textContent = `${curMe.p.name}의 ${isSp ? `${curMe.skill2}!` : `${curMe.skill1}!`}`;
+    log.textContent = `${curMe.p.name}의 ${isSp ? `${curMe.skill2}!` : `${curMe.skill1}!`}${chargedNow ? ' ⚡ 에너지 MAX! 필살기 +3 충전!' : ''}`;
     myImg.style.transform = 'scaleX(-1) translateX(-28px) scale(1.1)';
     setTimeout(() => { myImg.style.transform = 'scaleX(-1)'; }, 240);
 
