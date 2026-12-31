@@ -943,6 +943,24 @@
     background: radial-gradient(circle, rgba(255,255,255,0.85), var(--fx-col,#FDE047) 45%, rgba(0,0,0,0.65) 100%);
     opacity: 0.78; transition: opacity 0.42s ease-out;
   }
+  body.arena-fs { overflow: hidden !important; }
+  body.arena-fs #view-arena {
+    position: fixed !important; inset: 0 !important; z-index: 980 !important;
+    background: linear-gradient(180deg, #0F172A, #1E293B) !important;
+    padding: 8px 10px calc(10px + env(safe-area-inset-bottom)) !important;
+    display: flex !important; flex-direction: column !important;
+    justify-content: space-between !important; overflow: hidden !important;
+    border-radius: 0 !important; margin: 0 !important; width: 100vw !important; height: 100dvh !important;
+  }
+  body.arena-fs #view-arena .quiz-box,
+  body.arena-fs #arenaTierRow,
+  body.arena-fs #arenaWinBadge { display: none !important; }
+  body.arena-fs #arenaStage { flex: 1 1 0% !important; min-height: 0 !important; margin-bottom: 6px !important; }
+  body.arena-fs #arMySpriteWrap, body.arena-fs #arEnemySpriteWrap { width: min(36vw, 190px) !important; height: min(36vw, 190px) !important; }
+  body.arena-fs #arMyImg, body.arena-fs #arEnemyImg { width: min(34vw, 180px) !important; height: min(34vw, 180px) !important; }
+  body.arena-fs #arExitBtn { display: inline-block !important; }
+  body.arena-fs #arControls { margin-top: 2px !important; }
+  body.arena-fs #arStartBtn { margin-top: 4px !important; min-height: 44px !important; }
   #arTeamGrid button:disabled { opacity: 0.55; cursor: not-allowed; }
   #arenaTierRow button:disabled { opacity: 0.55; cursor: not-allowed; }
   .ar-proj-fx {
@@ -1366,7 +1384,10 @@
   <section class="panel tab-view" id="view-arena">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
       <div style="font-family:'Jua',sans-serif;font-size:22px;color:#0F172A;">⚔️ 포켓몬 배틀 경기장</div>
-      <div id="arenaWinBadge" style="background:#FEF3C7;border:2px solid #D97706;border-radius:999px;padding:4px 12px;font-family:'Jua',sans-serif;font-size:14px;color:#92400E;">🏆 누적 승리 0회</div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <div id="arenaWinBadge" style="background:#FEF3C7;border:2px solid #D97706;border-radius:999px;padding:4px 12px;font-family:'Jua',sans-serif;font-size:14px;color:#92400E;">🏆 누적 승리 0회</div>
+        <button id="arExitBtn" type="button" style="display:none;min-height:36px;padding:0 12px;border:2px solid #FFF;border-radius:999px;background:#EF4444;color:#FFF;font-family:'Jua',sans-serif;font-size:13px;cursor:pointer;">✕ 나가기</button>
+      </div>
     </div>
 
     <div class="selector-row" id="arenaTierRow" style="margin-bottom:10px;">
@@ -6004,6 +6025,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     document.getElementById('arDefBtn').textContent = `🛡️ 방어 (${arState.defLeft})`;
     document.getElementById('arHealBtn').textContent = `💖 회복 (${arState.healLeft})`;
     arSetTurnUI(true);
+    document.body.classList.add('arena-fs');
     document.getElementById('arLog').textContent = `⚔️ 3 vs 3 팀 배틀 시작! 1번 ${arState.myP.name} vs ${arState.enemyP.name}!`;
   }
   function arEnemyTurn() {
@@ -6217,6 +6239,10 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
   document.getElementById('arDefBtn')?.addEventListener('click', () => arTurn('def'));
   document.getElementById('arHealBtn')?.addEventListener('click', () => arTurn('heal'));
   document.getElementById('arStartBtn')?.addEventListener('click', startArenaBattle);
+  document.getElementById('arExitBtn')?.addEventListener('click', () => {
+    document.body.classList.remove('arena-fs');
+    renderArena();
+  });
 
   document.getElementById('celebCloseBtn').addEventListener('click', () => {
     document.getElementById('catchOverlay').classList.remove('open');
