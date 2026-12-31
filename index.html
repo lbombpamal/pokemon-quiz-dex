@@ -1805,6 +1805,8 @@
 
   function getBalls() { return getNum('pkc_balls', 5); }
   function setBalls(n) { setNum('pkc_balls', Math.max(0, n)); }
+  function getSafariBalls() { return getNum('pkc_safari_balls', 0); }
+  function setSafariBalls(n) { setNum('pkc_safari_balls', Math.max(0, n)); }
   function getCandy() { return getNum('pkc_candy', 2); }
   function setCandy(n) { setNum('pkc_candy', Math.max(0, n)); }
   function getCoins() { return getNum('pkc_coins', 100); }
@@ -1966,6 +1968,7 @@
     return Math.floor(10 + Math.random() * 1391);
   }
   function getCatchPct(ballId, cp) {
+    if (ballId === 'safari') return 100;
     if (ballId === 'master') return 70;
     const lerp = (a, b, t) => Math.round(a + (b - a) * Math.max(0, Math.min(1, t)));
     if (cp <= 500) {
@@ -2663,8 +2666,10 @@
         { id: 'normal', cls: '', name: '몬스터볼', emoji: '🔴', bonusCoin: 0, bonusCandy: 0, desc: '기본 포획' },
         { id: 'super', cls: 'ball-super', name: '수퍼볼', emoji: '🔵', bonusCoin: 20, bonusCandy: 0, desc: '코인 +20' },
         { id: 'ultra', cls: 'ball-ultra', name: '하이퍼볼', emoji: '🟡', bonusCoin: 30, bonusCandy: 1, desc: '사탕 +1·코인 +30' },
-        { id: 'master', cls: 'ball-master', name: '마스터볼', emoji: '🟣', bonusCoin: 50, bonusCandy: 2, desc: '사탕 +2·코인 +50' }
+        { id: 'master', cls: 'ball-master', name: '마스터볼', emoji: '🟣', bonusCoin: 50, bonusCandy: 2, desc: '사탕 +2·코인 +50' },
+        { id: 'safari', cls: 'ball-safari', name: '사파리볼', emoji: '🟢', bonusCoin: 60, bonusCandy: 2, desc: '상점 전용 · 100% 확정!' }
       ];
+      let throwsLeft = 5;
       let chosenBall = poke.legend ? BALL_TYPES[3] : BALL_TYPES[0];
 
       document.getElementById('statusBanner').textContent = `통과! (${score}/10 = ${score*10}%) 볼을 골라 던져 보세요!`;
@@ -2729,6 +2734,17 @@
           <rect x="4" y="45" width="92" height="10" fill="#1E293B"/>
           <circle cx="50" cy="50" r="15" fill="#FFFFFF" stroke="#1E293B" stroke-width="6"/>
           <circle cx="50" cy="50" r="7" fill="#F3E8FF"/>
+        </svg>`,
+        safari: `<svg viewBox="0 0 100 100" style="width:100%;height:100%;display:block;pointer-events:none;">
+          <circle cx="50" cy="50" r="46" fill="#FFFFFF" stroke="#1E293B" stroke-width="6"/>
+          <path d="M 4 50 A 46 46 0 0 1 96 50 Z" fill="#16A34A" stroke="#1E293B" stroke-width="6"/>
+          <ellipse cx="28" cy="28" rx="13" ry="9" fill="#15803D" transform="rotate(-15 28 28)"/>
+          <ellipse cx="64" cy="22" rx="16" ry="9" fill="#86EFAC" opacity="0.82" transform="rotate(12 64 22)"/>
+          <ellipse cx="74" cy="36" rx="10" ry="7" fill="#14532D"/>
+          <ellipse cx="42" cy="38" rx="9" ry="6" fill="#4ADE80" opacity="0.85"/>
+          <rect x="4" y="45" width="92" height="10" fill="#1E293B"/>
+          <circle cx="50" cy="50" r="15" fill="#FFFFFF" stroke="#1E293B" stroke-width="6"/>
+          <circle cx="50" cy="50" r="7" fill="#DCFCE7"/>
         </svg>`
       };
 
@@ -2747,7 +2763,8 @@
         normal: { bg: '#FEE2E2', bd: '#EF4444', fg: '#991B1B' },
         super:  { bg: '#DBEAFE', bd: '#2563EB', fg: '#1E40AF' },
         ultra:  { bg: '#FEF9C3', bd: '#CA8A04', fg: '#854D0E' },
-        master: { bg: '#F3E8FF', bd: '#9333EA', fg: '#6B21A8' }
+        master: { bg: '#F3E8FF', bd: '#9333EA', fg: '#6B21A8' },
+        safari: { bg: '#DCFCE7', bd: '#16A34A', fg: '#14532D' }
       };
 
       function renderBallPicker() {
@@ -2755,11 +2772,16 @@
         BALL_TYPES.forEach(bt => {
           const pct = getCatchPct(bt.id, currentCP);
           const isSel = bt.id === chosenBall.id;
+          const isSafari = bt.id === 'safari';
+          const sfCnt = isSafari ? getSafariBalls() : 0;
           const b = document.createElement('button');
           b.type = 'button';
           b.className = 'ball-pick-btn' + (isSel ? ' active' : '');
           b.style.minHeight = '42px';
           b.style.touchAction = 'manipulation';
+          if (isSafari && sfCnt <= 0) {
+            b.style.opacity = '0.52';
+          }
           if (isSel) {
             const c = PICK_COLORS[bt.id];
             b.style.background = c.bg;
@@ -2767,17 +2789,23 @@
             b.style.color = c.fg;
             b.style.boxShadow = `0 3px 0 ${c.bd}`;
           }
-          b.textContent = `${bt.emoji} ${bt.name} ${pct}%${isSel ? ' ✓' : ''}`;
+          b.textContent = isSafari
+            ? `${bt.emoji} ${bt.name} 100% (${sfCnt}개)${isSel ? ' ✓' : ''}`
+            : `${bt.emoji} ${bt.name} ${pct}%${isSel ? ' ✓' : ''}`;
           b.addEventListener('click', (ev) => {
             ev.stopPropagation();
             if (throwBtn.classList.contains('flying')) return;
+            if (isSafari && getSafariBalls() <= 0) {
+              throwSub.textContent = '🛍️ 사파리볼은 상점에서 코인(280)으로 살 수 있어요!';
+              return;
+            }
             chosenBall = bt;
             const selPct = getCatchPct(bt.id, currentCP);
             applyBallVisual(throwBtn, bt);
             throwBtn.animate([{ transform: 'scale(0.84)' }, { transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 220 });
             beep([[523.25, 0.04, 0], [659.25, 0.05, 0.04]]);
             throwLbl.textContent = `${bt.emoji} ${bt.name} 던지기! (포획 ${selPct}%)`;
-            throwSub.textContent = `⚡CP ${currentCP} · 🔴 남은 볼 ${getBalls()}개 · ${bt.desc} · 터치해서 도전!`;
+            throwSub.textContent = `🎯 남은 기회 ${throwsLeft}/5번 · ⚡CP ${currentCP} · ${bt.desc}`;
             renderBallPicker();
           });
           picker.appendChild(b);
@@ -2816,11 +2844,20 @@
       renderBallPicker();
       renderMissedSummary(optsEl);
       throwLbl.textContent = `${chosenBall.emoji} ${chosenBall.name} 던지기! (포획 ${getCatchPct(chosenBall.id, currentCP)}%)`;
-      throwSub.textContent = `⚡CP ${currentCP} · 🔴 남은 볼 ${getBalls()}개 · ${chosenBall.desc} · 터치해서 도전!`;
+      throwSub.textContent = `🎯 남은 기회 ${throwsLeft}/5번 · ⚡CP ${currentCP} · ${chosenBall.desc}`;
 
       throwBtn.addEventListener('click', () => {
-        if (throwBtn.classList.contains('flying')) return;
+        if (throwBtn.classList.contains('flying') || throwsLeft <= 0) return;
         const usedBall = chosenBall;
+        if (usedBall.id === 'safari') {
+          if (getSafariBalls() <= 0) {
+            throwSub.textContent = '🛍️ 사파리볼이 없어요! 상점에서 구매해 주세요.';
+            return;
+          }
+          setSafariBalls(getSafariBalls() - 1);
+          renderBallPicker();
+        }
+        throwsLeft -= 1;
         const pct = getCatchPct(usedBall.id, currentCP);
         const caughtOk = (pct >= 100) || (Math.random() * 100 < pct);
         throwBtn.classList.add('flying');
@@ -2843,12 +2880,33 @@
 
         setTimeout(() => {
           if (!caughtOk) {
-            // Escaped! Allow trying another ball right away!
             beep([[240, 0.14, 0, 'sawtooth'], [180, 0.2, 0.14, 'sawtooth']]);
+            if (throwsLeft <= 0) {
+              // Used all 5 throws! Pokemon flees!
+              stagePoke.classList.add('hidden');
+              document.getElementById('statusBanner').textContent = `💨 ${poke.name}이(가) 도망갔다!`;
+              document.getElementById('quizFeedback').textContent = `볼 5번을 다 던졌는데 ${poke.name}이(가) 도망갔다! 다음엔 꼭 잡아 봐요!`;
+              zone.innerHTML = `<div style="padding:18px;border-radius:18px;background:#FEF3C7;border:3px solid #D97706;text-align:center;">
+                <div style="font-family:'Jua',sans-serif;font-size:24px;color:#92400E;">💨 ${poke.name}이(가) 도망갔다!</div>
+                <div style="font-size:14px;font-weight:700;color:#78350F;margin:6px 0 12px;">기회 5번을 모두 썼어요. 상점에서 사파리볼(100%)을 챙겨 보세요!</div>
+                <button type="button" id="fledBackBtn" style="min-height:48px;padding:0 24px;border:3px solid #1E293B;border-radius:14px;background:#16A34A;color:#FFF;font-family:'Jua',sans-serif;font-size:18px;cursor:pointer;">🌲 숲속으로 돌아가기</button>
+              </div>`;
+              const fb = zone.querySelector('#fledBackBtn');
+              if (fb) fb.addEventListener('click', () => {
+                document.getElementById('battleWrap').style.display = 'none';
+                document.getElementById('forestView').style.display = '';
+              });
+              return;
+            }
+            // Still have throws left!
             stagePoke.innerHTML = pokemonVisualHTML(poke, shiny);
             throwBtn.classList.remove('flying');
-            document.getElementById('statusBanner').textContent = `💨 앗! CP ${currentCP} ${poke.name}이(가) 볼을 빠져나갔어요!`;
+            if (usedBall.id === 'safari' && getSafariBalls() <= 0) chosenBall = BALL_TYPES[0];
+            applyBallVisual(throwBtn, chosenBall);
+            renderBallPicker();
+            document.getElementById('statusBanner').textContent = `💨 앗! 빠져나갔어요! (남은 기회 ${throwsLeft}/5번)`;
             document.getElementById('quizFeedback').textContent = `더 좋은 볼을 골라 다시 던져 보세요! (${usedBall.name} 확률 ${pct}%)`;
+            throwSub.textContent = `🎯 남은 기회 ${throwsLeft}/5번 · ⚡CP ${currentCP} · ${chosenBall.desc}`;
             return;
           }
 
@@ -3364,6 +3422,7 @@
   const SHOP_ITEMS = [
     { id:'ball3', icon:'🔴', name:'몬스터볼 3개', price:60, buy: () => setBalls(getBalls() + 3) },
     { id:'ball10', icon:'🔴', name:'몬스터볼 10개', price:180, buy: () => setBalls(getBalls() + 10) },
+    { id:'safari1', icon:'🟢', name:'사파리볼 1개 (100% 포획!)', price:280, buy: () => setSafariBalls(getSafariBalls() + 1) },
     { id:'candy1', icon:'🍬', name:'이상한사탕 1개', price:90, buy: () => setCandy(getCandy() + 1) },
     { id:'candy3', icon:'🍬', name:'이상한사탕 3개', price:240, buy: () => setCandy(getCandy() + 3) },
     { id:'stone1', icon:'💎', name:'진화의 돌 1개', price:200, buy: () => setStones(getStones() + 1) },
