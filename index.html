@@ -2257,19 +2257,52 @@
       const throwLbl = zone.querySelector('#throwLabel');
       const throwSub = zone.querySelector('#throwSub');
 
+      function applyBallVisual(el, bt) {
+        if (!el) return;
+        const map = {
+          normal: 'linear-gradient(180deg,#EF4444 0%,#EF4444 47%,#1E293B 47%,#1E293B 54%,#FFFFFF 54%,#FFFFFF 100%)',
+          super: 'linear-gradient(180deg,#2563EB 0%,#2563EB 47%,#1E293B 47%,#1E293B 54%,#FFFFFF 54%,#FFFFFF 100%)',
+          ultra: 'linear-gradient(180deg,#1E293B 0%,#1E293B 44%,#FACC15 44%,#FACC15 56%,#FFFFFF 56%,#FFFFFF 100%)',
+          master: 'linear-gradient(180deg,#7C3AED 0%,#9333EA 47%,#1E293B 47%,#1E293B 54%,#FFFFFF 54%,#FFFFFF 100%)'
+        };
+        el.className = el.id === 'stageBall' ? ('stage-ball ' + bt.cls) : ('throw-ball-btn ' + bt.cls);
+        el.style.background = map[bt.id] || map.normal;
+        el.dataset.ball = bt.id;
+      }
+
+      const PICK_COLORS = {
+        normal: { bg: '#FEE2E2', bd: '#EF4444', fg: '#991B1B' },
+        super:  { bg: '#DBEAFE', bd: '#2563EB', fg: '#1E40AF' },
+        ultra:  { bg: '#FEF9C3', bd: '#CA8A04', fg: '#854D0E' },
+        master: { bg: '#F3E8FF', bd: '#9333EA', fg: '#6B21A8' }
+      };
+
       function renderBallPicker() {
         picker.innerHTML = '';
         BALL_TYPES.forEach(bt => {
           const pct = getCatchPct(bt.id, currentCP);
+          const isSel = bt.id === chosenBall.id;
           const b = document.createElement('button');
           b.type = 'button';
-          b.className = 'ball-pick-btn' + (bt.id === chosenBall.id ? ' active' : '');
-          b.textContent = `${bt.emoji} ${bt.name} ${pct}%`;
-          b.addEventListener('click', () => {
+          b.className = 'ball-pick-btn' + (isSel ? ' active' : '');
+          b.style.minHeight = '42px';
+          b.style.touchAction = 'manipulation';
+          if (isSel) {
+            const c = PICK_COLORS[bt.id];
+            b.style.background = c.bg;
+            b.style.borderColor = c.bd;
+            b.style.color = c.fg;
+            b.style.boxShadow = `0 3px 0 ${c.bd}`;
+          }
+          b.textContent = `${bt.emoji} ${bt.name} ${pct}%${isSel ? ' ✓' : ''}`;
+          b.addEventListener('click', (ev) => {
+            ev.stopPropagation();
             if (throwBtn.classList.contains('flying')) return;
             chosenBall = bt;
             const selPct = getCatchPct(bt.id, currentCP);
-            throwBtn.className = 'throw-ball-btn ' + bt.cls;
+            applyBallVisual(throwBtn, bt);
+            throwBtn.animate([{ transform: 'scale(0.84)' }, { transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 220 });
+            beep([[523.25, 0.04, 0], [659.25, 0.05, 0.04]]);
             throwLbl.textContent = `${bt.emoji} ${bt.name} 던지기! (포획 ${selPct}%)`;
             throwSub.textContent = `⚡CP ${currentCP} · ${bt.desc} · 터치해서 도전!`;
             renderBallPicker();
@@ -2277,6 +2310,7 @@
           picker.appendChild(b);
         });
       }
+      applyBallVisual(throwBtn, chosenBall);
       renderBallPicker();
       throwLbl.textContent = `${chosenBall.emoji} ${chosenBall.name} 던지기! (포획 ${getCatchPct(chosenBall.id, currentCP)}%)`;
       throwSub.textContent = `⚡CP ${currentCP} · ${chosenBall.desc} · 터치해서 도전!`;
@@ -2299,6 +2333,7 @@
         setTimeout(() => {
           stagePoke.classList.remove('absorb');
           stagePoke.innerHTML = `<div class="stage-ball ${usedBall.cls}" id="stageBall"></div>`;
+          applyBallVisual(document.getElementById('stageBall'), usedBall);
           document.getElementById('statusBanner').textContent = '흔들... 흔들...';
           beep([[220, 0.06, 0], [220, 0.06, 0.62], [220, 0.06, 1.24]]);
         }, 680);
