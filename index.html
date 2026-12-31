@@ -1442,25 +1442,21 @@
       return shuffle(onlyFun).slice(0, 10);
     }
     const useLv = lv === 'all' ? ['easy','elem'][genRandInt(0, 1)] : (lv === 'high' ? 'elem' : lv);
-    // 10-question education-first round! (Math + World/Countries/Landmarks/Korean/Common Sense)
+    // EXACT 80% Math + Korean (8 of 10 Qs!) + 20% World/Countries/Landmarks/Common Sense (2 of 10 Qs!)
+    const koreanPool = [...QUIZ_BANK, ...WORLD_STUDY_BANK].filter(q => q.kind === 'study' && q.cat && q.cat.includes('국어'));
+    const worldPool = WORLD_STUDY_BANK.filter(q => !q.cat || !q.cat.includes('국어'));
     const list = [
       genDynamicStudy(useLv),
       genDynamicStudy(useLv),
       genDynamicStudy(useLv),
       genDynamicStudy(useLv),
-      pickFresh(WORLD_STUDY_BANK),
-      pickFresh(WORLD_STUDY_BANK),
-      pickFresh(WORLD_STUDY_BANK),
-      pickFresh(WORLD_STUDY_BANK),
-      pickFresh(WORLD_STUDY_BANK)
+      genDynamicStudy(useLv),
+      pickFresh(koreanPool) || genDynamicStudy(useLv),
+      pickFresh(koreanPool) || genDynamicStudy(useLv),
+      pickFresh(koreanPool) || genDynamicStudy(useLv),
+      pickFresh(worldPool) || genDynamicStudy(useLv),
+      pickFresh(worldPool) || genDynamicStudy(useLv)
     ].filter(Boolean);
-    if (Math.random() < 0.25) {
-      const f = pickFresh(funPool);
-      if (f) list.push(f);
-    } else {
-      const w = pickFresh(WORLD_STUDY_BANK) || genDynamicStudy(useLv);
-      if (w) list.push(w);
-    }
     const shuffled = shuffle(list).slice(0, 10);
     if (lv === 'easy' && currentPoke) {
       shuffled[0] = {
