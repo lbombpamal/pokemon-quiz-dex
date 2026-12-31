@@ -1655,7 +1655,7 @@
       wrap.innerHTML = `
         <div id="traceChips" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;"></div>
         <div id="traceHintBadge" style="font-family:Jua,sans-serif;font-size:15px;color:#0F766E;background:#CCFBF1;padding:4px 12px;border-radius:999px;border:2px solid #14B8A6;">①번 화살표 방향으로 그어 보세요!</div>
-        <canvas id="traceCanvas" width="260" height="220" style="width:100%;max-width:440px;height:300px;background:#FFFBEB;border:3.5px dashed #F59E0B;border-radius:20px;touch-action:none;cursor:crosshair;transition:border-color 0.15s, transform 0.15s;"></canvas>
+        <canvas id="traceCanvas" width="260" height="220" style="width:100%;max-width:480px;height:320px;background:#FFFBEB;border:3.5px dashed #F59E0B;border-radius:20px;touch-action:none;cursor:crosshair;transition:border-color 0.15s, transform 0.15s;"></canvas>
         <div style="display:flex;gap:8px;width:100%;max-width:440px;">
           <button type="button" id="traceClearBtn" class="opt-btn" style="flex:1;min-height:46px;font-size:15px;">🧹 다시 쓰기</button>
           <button type="button" id="traceNextBtn" class="opt-btn" style="flex:2;min-height:46px;font-size:16px;background:#94A3B8;color:#FFF;border-color:#64748B;">순서대로 써 봐요!</button>
@@ -1711,42 +1711,43 @@
         ctx.moveTo(canvas.width / 2, 10); ctx.lineTo(canvas.width / 2, canvas.height - 10);
         ctx.moveTo(10, canvas.height / 2); ctx.lineTo(canvas.width - 10, canvas.height / 2);
         ctx.stroke(); ctx.setLineDash([]);
-        // Giant faint Korean guide character
+        // Giant crisp Korean guide character (high visibility!)
         const ch = chars[charIdx];
-        ctx.font = 'bold 156px Jua, sans-serif';
+        ctx.font = 'bold 186px Jua, sans-serif';
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillStyle = 'rgba(148,163,184,0.25)';
+        ctx.fillStyle = 'rgba(71,85,105,0.40)';
         ctx.fillText(ch, canvas.width / 2, canvas.height / 2 + 6);
+        ctx.strokeStyle = 'rgba(30,41,59,0.35)';
+        ctx.lineWidth = 2.5;
+        ctx.strokeText(ch, canvas.width / 2, canvas.height / 2 + 6);
 
         // Completed emerald green strokes!
         donePaths.forEach(path => {
           if (path.length < 2) return;
           ctx.beginPath(); ctx.moveTo(path[0][0], path[0][1]);
           for (let i = 1; i < path.length; i++) ctx.lineTo(path[i][0], path[i][1]);
-          ctx.strokeStyle = '#16A34A'; ctx.lineWidth = 11; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+          ctx.strokeStyle = '#16A34A'; ctx.lineWidth = 14; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
           ctx.stroke();
         });
 
-        // Waiting stroke order badges + CURRENT active arrow guide!
-        curStrokes.forEach((st, idx) => {
-          if (idx < strokeIdx) return;
-          const active = idx === strokeIdx;
-          if (active) {
-            ctx.strokeStyle = '#0D9488'; ctx.lineWidth = 4; ctx.setLineDash([6, 5]);
-            ctx.beginPath();
-            if (st.kind === 'circle') ctx.arc(st.cx, st.cy, st.r, 0, Math.PI * 2);
-            else { ctx.moveTo(st.s[0], st.s[1]); ctx.lineTo(st.e[0], st.e[1]); }
-            ctx.stroke(); ctx.setLineDash([]);
-          }
+        // Show ONLY the CURRENT active stroke badge & arrow (ZERO overlapping numbers!)
+        const curSt = curStrokes[strokeIdx];
+        if (curSt) {
+          ctx.strokeStyle = '#0D9488'; ctx.lineWidth = 5; ctx.setLineDash([7, 6]);
           ctx.beginPath();
-          ctx.arc(st.s[0], st.s[1], active ? 13 : 9, 0, Math.PI * 2);
-          ctx.fillStyle = active ? '#0D9488' : 'rgba(100,116,139,0.55)';
+          if (curSt.kind === 'circle') ctx.arc(curSt.cx, curSt.cy, curSt.r, 0, Math.PI * 2);
+          else { ctx.moveTo(curSt.s[0], curSt.s[1]); ctx.lineTo(curSt.e[0], curSt.e[1]); }
+          ctx.stroke(); ctx.setLineDash([]);
+          ctx.beginPath();
+          ctx.arc(curSt.s[0], curSt.s[1], 16, 0, Math.PI * 2);
+          ctx.fillStyle = '#0D9488';
           ctx.fill();
+          ctx.lineWidth = 2.5; ctx.strokeStyle = '#FFFFFF'; ctx.stroke();
           ctx.fillStyle = '#FFFFFF';
-          ctx.font = `bold ${active ? 13 : 10}px sans-serif`;
+          ctx.font = 'bold 16px sans-serif';
           ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText(String(idx + 1), st.s[0], st.s[1] + 0.5);
-        });
+          ctx.fillText(String(strokeIdx + 1), curSt.s[0], curSt.s[1] + 0.5);
+        }
 
         // In-progress stroke
         if (curPath.length > 1) {
