@@ -1447,11 +1447,12 @@
       <div id="arLog" style="text-align:center;font-family:'Jua',sans-serif;font-size:clamp(16px,2.7vw,20px);color:#FFF;background:rgba(15,23,42,0.68);border:2px solid rgba(255,255,255,0.45);border-radius:12px;padding:6px 10px;min-height:36px;margin-top:4px;z-index:4;">출전할 내 포켓몬을 고르고 배틀을 시작하세요!</div>
     </div>
 
-    <div id="arControls" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px;">
-      <button id="arAtkBtn" type="button" style="min-height:52px;border:3px solid #1E293B;border-radius:14px;background:#38BDF8;color:#0F172A;font-family:'Jua',sans-serif;font-size:14.5px;cursor:pointer;box-shadow:0 3px 0 #1E293B;">⚡ 공격</button>
-      <button id="arSpBtn" type="button" style="min-height:52px;border:3px solid #1E293B;border-radius:14px;background:linear-gradient(135deg,#F97316,#EF4444);color:#FFF;font-family:'Jua',sans-serif;font-size:14.5px;cursor:pointer;box-shadow:0 3px 0 #1E293B;">🔥 필살기 (3)</button>
-      <button id="arDefBtn" type="button" style="min-height:52px;border:3px solid #1E293B;border-radius:14px;background:#93C5FD;color:#0F172A;font-family:'Jua',sans-serif;font-size:14.5px;cursor:pointer;box-shadow:0 3px 0 #1E293B;">🛡️ 방어 (2)</button>
-      <button id="arHealBtn" type="button" style="min-height:52px;border:3px solid #1E293B;border-radius:14px;background:#4ADE80;color:#0F172A;font-family:'Jua',sans-serif;font-size:14.5px;cursor:pointer;box-shadow:0 3px 0 #1E293B;">💖 회복 (1)</button>
+    <div id="arControls" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:10px;">
+      <button id="arAtkBtn" type="button" style="min-height:52px;border:3px solid #1E293B;border-radius:14px;background:#38BDF8;color:#0F172A;font-family:'Jua',sans-serif;font-size:13px;cursor:pointer;box-shadow:0 3px 0 #1E293B;">⚡ 공격</button>
+      <button id="arSpBtn" type="button" style="min-height:52px;border:3px solid #1E293B;border-radius:14px;background:linear-gradient(135deg,#F97316,#EF4444);color:#FFF;font-family:'Jua',sans-serif;font-size:13px;cursor:pointer;box-shadow:0 3px 0 #1E293B;">🔥 필살기 (3)</button>
+      <button id="arMaxBtn" type="button" style="min-height:52px;border:3px solid #1E293B;border-radius:14px;background:linear-gradient(135deg,#DB2777,#7E22CE);color:#FFF;font-family:'Jua',sans-serif;font-size:13px;cursor:pointer;box-shadow:0 3px 0 #1E293B;">🌋 맥스 (1)</button>
+      <button id="arDefBtn" type="button" style="min-height:52px;border:3px solid #1E293B;border-radius:14px;background:#93C5FD;color:#0F172A;font-family:'Jua',sans-serif;font-size:13px;cursor:pointer;box-shadow:0 3px 0 #1E293B;">🛡️ 방어 (2)</button>
+      <button id="arHealBtn" type="button" style="min-height:52px;border:3px solid #1E293B;border-radius:14px;background:#4ADE80;color:#0F172A;font-family:'Jua',sans-serif;font-size:13px;cursor:pointer;box-shadow:0 3px 0 #1E293B;">💖 회복 (1)</button>
     </div>
     <div style="display:flex;gap:8px;margin-top:8px;">
       <button id="arStartBtn" type="button" style="flex:1;min-height:48px;border:3px solid #1E293B;border-radius:14px;background:#FDE047;color:#0F172A;font-family:'Jua',sans-serif;font-size:18px;cursor:pointer;box-shadow:0 3px 0 #1E293B;">⚔️ 새 배틀 시작!</button>
@@ -4092,6 +4093,35 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     act.innerHTML = '';
 
     if (caught) {
+      const lvPotions = getNum('pkc_lv_potions', 0);
+      if (lvPotions >= 1 && (e.lv || 1) < 10) {
+        const potBtn = document.createElement('button');
+        potBtn.className = 'btn-evo';
+        potBtn.style.background = 'linear-gradient(135deg,#9333EA,#EC4899)';
+        potBtn.textContent = `🧪 레벨업 물약 1개 사용! (보유 ${lvPotions}개 · Lv.${e.lv || 1} → Lv.${(e.lv || 1) + 1})`;
+        potBtn.addEventListener('click', () => {
+          const cur = getDexEntry(p.id);
+          const have = getNum('pkc_lv_potions', 0);
+          if (!cur || have < 1 || (cur.lv || 1) >= 10) return;
+          setNum('pkc_lv_potions', have - 1);
+          cur.lv = Math.min(10, (cur.lv || 1) + 1);
+          const cpGain = 55 + Math.floor(Math.random() * 41);
+          const hpGain = 12 + Math.floor(Math.random() * 19);
+          const atkGain = 4 + Math.floor(Math.random() * 7);
+          const defGain = 3 + Math.floor(Math.random() * 7);
+          cur.bestCP = (cur.bestCP || 500) + cpGain;
+          cur.hpB = (cur.hpB || 0) + hpGain;
+          cur.atkB = (cur.atkB || 0) + atkGain;
+          cur.defB = (cur.defB || 0) + defGain;
+          setDexEntry(p.id, cur);
+          addXP(25);
+          beep([[523.25,0.07,0],[659.25,0.08,0.06],[783.99,0.12,0.13],[1046.5,0.18,0.2]]);
+          updateHud(); renderDex(); openModal(p);
+          const metaEl = document.getElementById('modalMeta');
+          if (metaEl) metaEl.insertAdjacentHTML('afterbegin', `<div style="background:#FAE8FF;color:#86198F;border:1.5px solid #C026D3;border-radius:10px;padding:4px 8px;margin-bottom:6px;font-weight:900;font-size:12px;">🧪 물약 성공! Lv.${cur.lv}! CP +${cpGain} · HP +${hpGain} · 공격 +${atkGain} · 방어 +${defGain}</div>`);
+        });
+        act.appendChild(potBtn);
+      }
       if ((e.count || 0) >= 2 && (e.lv || 1) < 10) {
         const lvBtn = document.createElement('button');
         lvBtn.className = 'btn-evo';
@@ -4330,6 +4360,8 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     { id:'safari1', icon:'🟢', name:'사파리볼 1개 (100% 포획!)', price:990, buy: () => setSafariBalls(getSafariBalls() + 1) },
     { id:'candy1', icon:'🍬', name:'이상한사탕 1개', price:90, buy: () => setCandy(getCandy() + 1) },
     { id:'candy3', icon:'🍬', name:'이상한사탕 3개', price:240, buy: () => setCandy(getCandy() + 3) },
+    { id:'lvup1', icon:'🧪', name:'레벨업 물약 1개 (Lv+1)', price:160, buy: () => setNum('pkc_lv_potions', getNum('pkc_lv_potions', 0) + 1) },
+    { id:'lvup3', icon:'🧪', name:'레벨업 물약 3개 (Lv+3)', price:420, buy: () => setNum('pkc_lv_potions', getNum('pkc_lv_potions', 0) + 3) },
     { id:'stone1', icon:'💎', name:'진화의 돌 1개', price:200, buy: () => setStones(getStones() + 1) },
     { id:'xp100', icon:'⭐', name:'트레이너 레벨 +1', price:300, buy: () => addXP(100) }
   ];
@@ -6138,13 +6170,13 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     const enemyTeam = [];
     if (arTier === 'raid') {
       const bossP = rarePool[Math.floor(Math.random() * rarePool.length)] || DEX[0];
-      const bossCP = Math.max(4800, Math.round(avgCP * 1.42));
-      const bossLv = Math.max(5, Math.round(avgLv + 6));
+      const bossCP = Math.max(4200, Math.round(avgCP * 1.25));
+      const bossLv = Math.max(4, Math.round(avgLv + 4));
       const boss = arBuildFighter(bossP, bossLv, bossCP, false, null);
-      boss.maxHp = Math.round(boss.maxHp * 4.2);
+      boss.maxHp = Math.round(boss.maxHp * 3.1);
       boss.hp = boss.maxHp;
-      boss.atk = Math.round(boss.atk * 1.38);
-      boss.def = Math.round(boss.def * 1.28);
+      boss.atk = Math.round(boss.atk * 1.20);
+      boss.def = Math.round(boss.def * 1.15);
       enemyTeam.push(boss);
     } else {
       const ePool = arTier === 'boss'
@@ -6168,7 +6200,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
 
     arState = {
       myTeam, myIdx: 0, enemyTeam, enemyIdx: 0,
-      spLeft: 3, defLeft: 2, healLeft: 1, atkCharge: 0,
+      spLeft: 3, maxLeft: 1, defLeft: 2, healLeft: 1, atkCharge: 0,
       turn: 1, guarding: false, active: true, isRaid: arTier === 'raid'
     };
     arBusy = false;
@@ -6178,6 +6210,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
 
     document.getElementById('arAtkBtn').textContent = `⚡ ${arState.myTeam[0].skill1} (0/3)`;
     document.getElementById('arSpBtn').textContent = `🔥 ${arState.myTeam[0].skill2} (${arState.spLeft})`;
+    const mb = document.getElementById('arMaxBtn'); if (mb) mb.textContent = `🌋 맥스 (${arState.maxLeft})`;
     document.getElementById('arDefBtn').textContent = `🛡️ 방어 (${arState.defLeft})`;
     document.getElementById('arHealBtn').textContent = `💖 회복 (${arState.healLeft})`;
     arSetTurnUI(true);
@@ -6197,7 +6230,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     const myImg = document.getElementById('arMyImg');
     const eImg = document.getElementById('arEnemyImg');
     const sh = document.getElementById('arMyShield');
-    const isEnemySp = Math.random() < (arState.isRaid ? 0.42 : 0.30);
+    const isEnemySp = Math.random() < (arState.isRaid ? 0.34 : 0.30);
     const curMePre = arState.myTeam[arState.myIdx];
     const curEnPre = arState.enemyTeam[arState.enemyIdx];
     log.textContent = `🔴 ${curEnPre.p.name}의 ${isEnemySp ? `${curEnPre.skill2}!` : `${curEnPre.skill1}!`}`;
@@ -6273,6 +6306,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
   function arTurn(move) {
     if (!arState || !arState.active || arBusy) return;
     if (move === 'sp' && arState.spLeft <= 0) { document.getElementById('arLog').textContent = `필살기를 다 썼어요! 일반 스킬을 ${3 - (arState.atkCharge || 0)}번 더 쓰면 +3 충전돼요!`; return; }
+    if (move === 'max' && arState.maxLeft <= 0) { document.getElementById('arLog').textContent = '🌋 맥스기술은 배틀당 1번 쓸 수 있어요!'; return; }
     if (move === 'def' && arState.defLeft <= 0) { document.getElementById('arLog').textContent = '방어(2회)를 다 썼어요! 공격하거나 회복을 써 보세요.'; return; }
     if (move === 'heal' && arState.healLeft <= 0) { document.getElementById('arLog').textContent = '회복(1회)을 이미 썼어요!'; return; }
     arBusy = true;
@@ -6310,10 +6344,18 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       return;
     }
 
-    const isSp = move === 'sp';
-    const mult = isSp ? 1.58 * arTypeMult(curMe.p.type1, curEn.p.type1, curEn.p.type2) : 1.0;
+    const isMax = move === 'max';
+    const isSp = move === 'sp' || isMax;
+    const mult = isMax
+      ? 2.25 * arTypeMult(curMe.p.type1, curEn.p.type1, curEn.p.type2)
+      : (move === 'sp' ? 1.58 * arTypeMult(curMe.p.type1, curEn.p.type1, curEn.p.type2) : 1.0);
     let chargedNow = false;
-    if (isSp) {
+    if (isMax) {
+      arState.maxLeft -= 1;
+      const mb = document.getElementById('arMaxBtn'); if (mb) mb.textContent = `🌋 맥스 (${arState.maxLeft})`;
+      myImg.style.filter = 'drop-shadow(0 0 24px #DB2777) drop-shadow(0 0 12px #FDE047)';
+      setTimeout(() => { myImg.style.filter = 'drop-shadow(0 10px 10px rgba(0,0,0,0.35))'; }, 620);
+    } else if (move === 'sp') {
       arState.spLeft -= 1;
       document.getElementById('arSpBtn').textContent = `🔥 ${curMe.skill2} (${arState.spLeft})`;
     } else {
@@ -6326,9 +6368,11 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       document.getElementById('arAtkBtn').textContent = `⚡ ${curMe.skill1} (${arState.atkCharge}/3)`;
       document.getElementById('arSpBtn').textContent = `🔥 ${curMe.skill2} (${arState.spLeft})`;
     }
-    log.textContent = `${curMe.p.name}의 ${isSp ? `${curMe.skill2}!` : `${curMe.skill1}!`}${chargedNow ? ' ⚡ 에너지 MAX! 필살기 +3 충전!' : ''}`;
-    myImg.style.transform = 'scaleX(-1) translateX(-28px) scale(1.1)';
-    setTimeout(() => { myImg.style.transform = 'scaleX(-1)'; }, 240);
+    log.textContent = isMax
+      ? `🌋 다이맥스!! ${curMe.p.name}의 초거대 맥스기술!!`
+      : `${curMe.p.name}의 ${move === 'sp' ? `${curMe.skill2}!` : `${curMe.skill1}!`}${chargedNow ? ' ⚡ 에너지 MAX! 필살기 +3 충전!' : ''}`;
+    myImg.style.transform = isMax ? 'scaleX(-1) translateX(-22px) scale(1.38)' : 'scaleX(-1) translateX(-28px) scale(1.1)';
+    setTimeout(() => { myImg.style.transform = 'scaleX(-1)'; }, isMax ? 540 : 240);
 
     arPlayFX('me', curMe.p.type1, isSp, () => {
       const defFactor = 100 / (100 + (curEn.def || 40) * 0.45);
@@ -6510,6 +6554,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
   });
   document.getElementById('arAtkBtn')?.addEventListener('click', () => arTurn('atk'));
   document.getElementById('arSpBtn')?.addEventListener('click', () => arTurn('sp'));
+  document.getElementById('arMaxBtn')?.addEventListener('click', () => arTurn('max'));
   document.getElementById('arDefBtn')?.addEventListener('click', () => arTurn('def'));
   document.getElementById('arHealBtn')?.addEventListener('click', () => arTurn('heal'));
   document.getElementById('arForfeitBtn')?.addEventListener('click', () => {
