@@ -774,7 +774,10 @@
     .topbar { margin-bottom: 4px !important; padding: 6px 10px !important; border-radius: 14px !important; width: 100% !important; }
     .panel { padding: 6px !important; border-radius: 14px !important; width: 100% !important; overflow-x: hidden !important; }
     .forest-wrap { width: 100% !important; min-height: calc(100vh - 82px) !important; height: calc(100vh - 82px) !important; border-radius: 14px !important; }
-    .battle-layout { width: 100% !important; max-width: 100% !important; display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; gap: 10px !important; align-items: stretch !important; min-height: calc(100vh - 112px) !important; overflow-x: hidden !important; }
+    .battle-layout { width: 100% !important; max-width: 100% !important; display: none; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; gap: 10px !important; align-items: stretch !important; min-height: calc(100vh - 112px) !important; overflow-x: hidden !important; }
+    .battle-layout.is-open { display: grid !important; }
+    .quiz-q { font-family: 'Jua', sans-serif !important; font-size: clamp(24px, 3vw, 31px) !important; line-height: 1.38 !important; color: #0F172A !important; word-break: keep-all !important; text-align: center !important; padding: 14px 12px !important; background: #FFFBEB !important; border: 3px solid #F59E0B !important; border-radius: 18px !important; margin: 8px 0 12px !important; }
+    #quizOpts .opt-btn { font-family: 'Jua', sans-serif !important; font-size: clamp(19px, 2.2vw, 23px) !important; min-height: 64px !important; border-width: 3px !important; border-radius: 16px !important; color: #0F172A !important; box-shadow: 0 3px 0 rgba(15,23,42,0.16) !important; }
     .battle-layout > * { min-width: 0 !important; max-width: 100% !important; }
     #screen { width: 100% !important; max-width: 100% !important; min-height: 360px !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; overflow: hidden !important; }
     #stagePoke { flex: 1 !important; display: flex !important; align-items: center !important; justify-content: center !important; width: 100% !important; min-height: 260px !important; padding: 6px !important; }
@@ -3909,6 +3912,7 @@
   });
 
   function showForest() {
+    battleWrap.classList.remove('is-open');
     battleWrap.style.display = 'none';
     backForestBtn.style.display = 'none';
     nextBtnEl.style.display = 'none';
@@ -3921,6 +3925,7 @@
   }
   function showBattle(poke) {
     forestView.style.display = 'none';
+    battleWrap.classList.add('is-open');
     battleWrap.style.display = '';
     backForestBtn.style.display = 'block';
     nextBtnEl.style.display = 'block';
