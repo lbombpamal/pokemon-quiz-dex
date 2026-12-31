@@ -216,6 +216,39 @@
     width: 100%; height: 100%; object-fit: contain;
     filter: drop-shadow(0 12px 10px rgba(0,0,0,0.28));
   }
+  @keyframes shinyBannerPop {
+    0% { transform: translateX(-50%) scale(0.4); opacity: 0; }
+    65% { transform: translateX(-50%) scale(1.12); opacity: 1; }
+    100% { transform: translateX(-50%) scale(1); opacity: 1; }
+  }
+  @keyframes shinyBannerPulse {
+    0%, 100% { box-shadow: 0 4px 0 #92400E, 0 0 16px rgba(250,204,21,0.75); }
+    50% { box-shadow: 0 4px 0 #92400E, 0 0 30px rgba(253,224,71,1); }
+  }
+  @keyframes shinyStarFly {
+    0% { transform: translate(-50%, -50%) scale(0.3) rotate(0deg); opacity: 1; }
+    75% { opacity: 1; }
+    100% { transform: translate(calc(-50% + var(--sx)), calc(-50% + var(--sy))) scale(1.35) rotate(180deg); opacity: 0; }
+  }
+  .shiny-encounter-banner {
+    position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+    z-index: 12; white-space: nowrap;
+    padding: 6px 18px; border-radius: 999px;
+    border: 3px solid #FFFFFF;
+    background: linear-gradient(135deg, #F59E0B 0%, #FDE047 50%, #F59E0B 100%);
+    color: #1E293B; font-family: 'Jua', sans-serif;
+    font-size: clamp(18px, 3vw, 24px); letter-spacing: 0.4px;
+    text-shadow: 0 1px 0 rgba(255,255,255,0.7);
+    animation: shinyBannerPop 0.45s ease-out forwards, shinyBannerPulse 1.4s ease-in-out infinite 0.45s;
+    pointer-events: none;
+  }
+  .shiny-star-fx {
+    position: absolute; left: 50%; top: 56%;
+    font-size: clamp(22px, 3.6vw, 32px);
+    z-index: 11; pointer-events: none;
+    filter: drop-shadow(0 0 10px rgba(253,224,71,0.95));
+    animation: shinyStarFly 1.15s ease-out forwards;
+  }
   .stage-poke.shiny img, img.shiny {
     filter: hue-rotate(48deg) saturate(1.45) brightness(1.06) drop-shadow(0 0 14px rgba(250,204,21,0.85)) !important;
   }
@@ -2281,7 +2314,48 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     sp.classList.add('enter');
     if (isShiny) sp.classList.add('shiny');
     sp.innerHTML = pokemonVisualHTML(currentPoke, isShiny);
-    beep([[392, 0.08, 0, 'triangle'], [523.25, 0.1, 0.07, 'triangle'], [659.25, 0.14, 0.15, 'triangle']]);
+
+    const oldSB = screen.querySelector('#shinyEncounterBanner');
+    if (oldSB) oldSB.remove();
+    screen.querySelectorAll('.shiny-star-fx').forEach(x => x.remove());
+    if (isShiny) {
+      const sb = document.createElement('div');
+      sb.id = 'shinyEncounterBanner';
+      sb.className = 'shiny-encounter-banner';
+      sb.textContent = '✨ 이로치! 색이 다른 포켓몬 ✨';
+      screen.appendChild(sb);
+      const icons = ['✨', '⭐', '🌟', '💫', '✨', '⭐', '🌟', '💫', '✨', '⭐'];
+      icons.forEach((ic, idx) => {
+        const st = document.createElement('span');
+        st.className = 'shiny-star-fx';
+        st.textContent = ic;
+        const ang = (Math.PI * 2 * idx) / icons.length;
+        const dist = 105 + (idx % 2) * 42;
+        st.style.setProperty('--sx', `${Math.round(Math.cos(ang) * dist)}px`);
+        st.style.setProperty('--sy', `${Math.round(Math.sin(ang) * dist * 0.85)}px`);
+        st.style.animationDelay = `${idx * 0.045}s`;
+        screen.appendChild(st);
+        setTimeout(() => st.remove(), 1450 + idx * 45);
+      });
+      // Repeat one more gentle sparkle ring
+      setTimeout(() => {
+        if (!isShiny || !document.body.contains(sb)) return;
+        for (let i = 0; i < 6; i++) {
+          const st = document.createElement('span');
+          st.className = 'shiny-star-fx';
+          st.textContent = i % 2 ? '✨' : '🌟';
+          const ang = (Math.PI * 2 * i) / 6 + 0.3;
+          st.style.setProperty('--sx', `${Math.round(Math.cos(ang) * 125)}px`);
+          st.style.setProperty('--sy', `${Math.round(Math.sin(ang) * 95)}px`);
+          screen.appendChild(st);
+          setTimeout(() => st.remove(), 1300);
+        }
+      }, 650);
+      beep([[784, 0.08, 0, 'sine'], [1046.5, 0.08, 0.07, 'sine'], [1318.5, 0.09, 0.14, 'sine'], [1568, 0.22, 0.21, 'sine']]);
+      try { if (navigator.vibrate) navigator.vibrate([50, 40, 80, 40, 120]); } catch (e) {}
+    } else {
+      beep([[392, 0.08, 0, 'triangle'], [523.25, 0.1, 0.07, 'triangle'], [659.25, 0.14, 0.15, 'triangle']]);
+    }
 
     quizList = buildFiveQuiz(level);
     qIndex = 0;
