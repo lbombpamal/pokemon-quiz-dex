@@ -796,7 +796,7 @@
     #view-catch { flex: 1 !important; min-height: 0 !important; overflow: hidden !important; }
     #view-catch.panel { display: flex !important; flex-direction: column !important; padding: 4px !important; border-radius: 12px !important; height: 100% !important; }
     #view-catch.panel[style*="display:none"], #view-catch.panel:not(.active) { display: none !important; }
-    #view-dex, #view-daily, #view-shop, #view-settings { flex: 1 !important; min-height: 0 !important; overflow-y: auto !important; -webkit-overflow-scrolling: touch !important; }
+    #view-dex, #view-wrong, #view-daily, #view-shop, #view-settings { flex: 1 !important; min-height: 0 !important; overflow-y: auto !important; -webkit-overflow-scrolling: touch !important; }
     .region-bar, .catch-top-row { flex-shrink: 0 !important; }
     .panel { padding: 6px !important; border-radius: 14px !important; width: 100% !important; overflow-x: hidden !important; }
     .forest-wrap { width: 100% !important; flex: 1 !important; min-height: 0 !important; height: auto !important; border-radius: 12px !important; overscroll-behavior: none !important; touch-action: none !important; }
@@ -996,6 +996,7 @@
     <button class="main-tab active" data-tab="catch" type="button" style="text-align:left;width:100%;">🌲 포켓몬 탐험</button>
     <button class="main-tab" data-tab="daily" type="button" style="text-align:left;width:100%;">🎯 볼 10문제</button>
     <button class="main-tab" data-tab="dex" type="button" style="text-align:left;width:100%;">📖 전체 도감</button>
+    <button class="main-tab" data-tab="wrong" type="button" style="text-align:left;width:100%;">📝 오답노트</button>
     <button class="main-tab" data-tab="shop" type="button" style="text-align:left;width:100%;">🛍️ 상점·진화</button>
     <button class="main-tab" data-tab="settings" type="button" style="text-align:left;width:100%;">⚙️ 설정</button>
     <button id="forceUpdateBtn" type="button" style="text-align:left;width:100%;min-height:42px;padding:0 12px;border:2px solid #0D9488;border-radius:12px;background:#CCFBF1;color:#115E59;font-family:'Jua',sans-serif;font-size:15px;cursor:pointer;">🔄 최신 업데이트</button>
@@ -1278,11 +1279,18 @@
     </div>
 
     <div class="dex-grid" id="dexGrid"></div>
+  </section>
 
-    <div class="review-box">
-      <div style="font-family:'Jua',sans-serif;font-size:17px;">최근 오답 복습 노트</div>
-      <div id="reviewList" style="font-size:12.5px;color:var(--muted);margin-top:4px;">아직 틀린 문제가 없어요!</div>
+  <!-- TAB: WRONG NOTES (dedicated, auto-expires after 24 hours!) -->
+  <section class="panel tab-view" id="view-wrong">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:16px;background:linear-gradient(135deg,#FFFBEB,#FEF3C7);border:2.5px solid #F59E0B;margin-bottom:10px;">
+      <div>
+        <div style="font-family:'Jua',sans-serif;font-size:22px;color:#B45309;">📝 오늘의 오답노트</div>
+        <div style="font-size:13px;font-weight:700;color:#92400E;">틀린 문제는 여기 따로 모여요! 하루(24시간) 지나면 자동으로 사라져요.</div>
+      </div>
+      <button type="button" id="clearWrongBtn" style="min-height:40px;padding:0 14px;border:2px solid #B45309;border-radius:12px;background:#FFFFFF;color:#B45309;font-family:'Jua',sans-serif;font-size:14px;cursor:pointer;flex-shrink:0;">🗑️ 비우기</button>
     </div>
+    <div id="reviewList" style="display:flex;flex-direction:column;gap:8px;">아직 오늘 틀린 문제가 없어요!</div>
   </section>
 
   <!-- Detail / Evolve / Partner Modal -->
@@ -1736,6 +1744,14 @@
   function getPartnerId() { return getNum('pkc_partner', 0); }
   function setPartnerId(id) { setNum('pkc_partner', id); }
 
+  const WRONG_TTL_MS = 24 * 60 * 60 * 1000;
+  function getFreshReviews() {
+    const now = Date.now();
+    const raw = getJSON('pkc_reviews', []);
+    const fresh = raw.filter(r => r && r.ts && (now - r.ts) < WRONG_TTL_MS);
+    if (fresh.length !== raw.length) setJSON('pkc_reviews', fresh);
+    return fresh;
+  }
   function recordStudy(correct, qObj) {
     const key = `pkc_study_${todayKey()}`;
     const st = getJSON(key, { total: 0, ok: 0 });
@@ -1743,9 +1759,9 @@
     if (correct) st.ok += 1;
     setJSON(key, st);
     if (!correct && qObj) {
-      const rv = getJSON('pkc_reviews', []);
-      rv.unshift({ q: qObj.q, ans: qObj.opts[qObj.a], exp: qObj.exp || '' });
-      setJSON('pkc_reviews', rv.slice(0, 6));
+      const rv = getFreshReviews();
+      rv.unshift({ q: qObj.q, ans: qObj.opts[qObj.a], exp: qObj.exp || '', ts: Date.now() });
+      setJSON('pkc_reviews', rv.slice(0, 30));
     }
   }
 
@@ -1833,13 +1849,30 @@
       document.getElementById('partnerMsg').textContent = '도감에서 잡은 포켓몬을 파트너로 데려가 보세요!';
     }
 
-    // Reviews
-    const rv = getJSON('pkc_reviews', []);
+    // Dedicated Wrong Notes (auto-expires after 24 hours!)
+    const rv = getFreshReviews();
     const rvEl = document.getElementById('reviewList');
-    if (rv.length === 0) {
-      rvEl.innerHTML = '아직 틀린 문제가 없어요!';
-    } else {
-      rvEl.innerHTML = rv.map(r => `<div class="review-item"><b>${r.q}</b><br>정답: ${r.ans} ${r.exp ? `· ${r.exp}` : ''}</div>`).join('');
+    if (rvEl) {
+      if (rv.length === 0) {
+        rvEl.innerHTML = '<div style="padding:26px 16px;text-align:center;border-radius:16px;border:2px dashed #CBD5E1;color:#64748B;font-size:15px;font-weight:700;">아직 오늘 틀린 문제가 없어요! 대단해요 🎉</div>';
+      } else {
+        rvEl.innerHTML = rv.map(r => {
+          const hrsLeft = Math.max(1, Math.ceil((WRONG_TTL_MS - (Date.now() - r.ts)) / 3600000));
+          return `<div style="padding:12px 14px;border-radius:14px;background:#FFFFFF;border:2px solid #FDE68A;box-shadow:0 2px 0 rgba(245,158,11,0.12);">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+              <div style="font-size:16px;font-weight:800;color:#0F172A;line-height:1.4;">Q. ${r.q}</div>
+              <span style="font-size:11px;font-weight:800;color:#B45309;background:#FEF3C7;padding:2px 8px;border-radius:999px;white-space:nowrap;">${hrsLeft}시간 뒤 삭제</span>
+            </div>
+            <div style="font-family:'Jua',sans-serif;font-size:17px;color:#15803D;margin-top:4px;">✅ 정답: ${r.ans}</div>
+            ${r.exp ? `<div style="font-size:14px;color:#475569;margin-top:3px;line-height:1.4;">💡 ${r.exp}</div>` : ''}
+          </div>`;
+        }).join('');
+      }
+    }
+    const cwb = document.getElementById('clearWrongBtn');
+    if (cwb && !cwb.dataset.bound) {
+      cwb.dataset.bound = '1';
+      cwb.addEventListener('click', () => { setJSON('pkc_reviews', []); updateHud(); });
     }
   }
 
