@@ -621,6 +621,7 @@
     position: absolute; width: 64px; height: 64px; border-radius: 50%;
     border: none; background: transparent; overflow: visible;
     transform: translate(-50%, -50%); z-index: 6; pointer-events: none;
+    transition: left 55ms linear, top 55ms linear; will-change: left, top, transform;
     filter: drop-shadow(0 6px 6px rgba(0,0,0,0.26));
   }
   .forest-trainer img { width: 100%; height: 100%; object-fit: contain; display: block; border-radius: 50%; }
@@ -647,6 +648,7 @@
     position: absolute; width: 32px; height: 32px; border-radius: 50%;
     border: 2.5px solid #1E293B; z-index: 4; cursor: pointer;
     transform: translate(-50%, -50%);
+    transition: left 55ms linear, top 55ms linear; will-change: left, top, transform;
     background: linear-gradient(180deg, #EF4444 0%, #EF4444 47%, #1E293B 47%, #1E293B 55%, #FFFFFF 55%, #FFFFFF 100%);
     box-shadow: 0 7px 10px rgba(0,0,0,0.25);
     display: flex; align-items: center; justify-content: center;
