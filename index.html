@@ -2003,6 +2003,33 @@
 
       let circleAngleAcc = 0;
       let lastCircleAngle = 0;
+      let autoAdvanceTimer = null;
+
+      function advanceTrace() {
+        if (autoAdvanceTimer) { clearTimeout(autoAdvanceTimer); autoAdvanceTimer = null; }
+        if (busy) return;
+        if (strokeIdx < curStrokes.length) {
+          triggerWrongFx(`아직 ${strokeIdx + 1}번 획이 남았어요!`);
+          return;
+        }
+        if (charIdx < chars.length - 1) {
+          beep([[523.25,0.07,0],[659.25,0.08,0.06]]);
+          charIdx += 1;
+          initChar();
+          return;
+        }
+        busy = true;
+        qResults.push('ok');
+        addXP(20);
+        beep([[523.25,0.08,0],[659.25,0.08,0.08],[783.99,0.12,0.16]]);
+        document.getElementById('quizFeedback').textContent = `참 잘했어요! "${item.word}" 획순 완벽 마스터! (+20XP)`;
+        renderDots(); updateHud();
+        if (qIndex < 9) {
+          setTimeout(() => { qIndex += 1; busy = false; renderQuestion(); }, 850);
+        } else {
+          setTimeout(() => { busy = false; finishCatchRound(); }, 850);
+        }
+      }
 
       function completeActiveStroke() {
         drawing = false;
@@ -2010,6 +2037,15 @@
         strokeIdx += 1;
         beep([[523.25,0.06,0],[698.46,0.08,0.05]]);
         redrawCanvas();
+        if (strokeIdx >= curStrokes.length) {
+          if (autoAdvanceTimer) clearTimeout(autoAdvanceTimer);
+          hintBadge.textContent = charIdx < chars.length - 1 ? `🎉 "${chars[charIdx]}" 완성! 다음 글자로 이동해요...` : `🎉 "${chars[charIdx]}" 완성! 참 잘했어요!`;
+          autoAdvanceTimer = setTimeout(() => {
+            autoAdvanceTimer = null;
+            if (!document.getElementById('traceCanvas')) return;
+            advanceTrace();
+          }, 650);
+        }
       }
 
       canvas.addEventListener('pointerdown', (e) => {
@@ -2083,27 +2119,11 @@
         }
       });
 
-      wrap.querySelector('#traceClearBtn').addEventListener('click', initChar);
-      nextBtn.addEventListener('click', () => {
-        if (busy) return;
-        if (strokeIdx < curStrokes.length) {
-          triggerWrongFx(`아직 ${strokeIdx + 1}번 획이 남았어요!`);
-          return;
-        }
-        if (charIdx < chars.length - 1) {
-          beep([[523.25,0.07,0],[659.25,0.08,0.06]]);
-          charIdx += 1;
-          initChar();
-          return;
-        }
-        busy = true;
-        qResults.push('ok');
-        addXP(20);
-        beep([[523.25,0.08,0],[659.25,0.08,0.08],[783.99,0.12,0.16]]);
-        document.getElementById('quizFeedback').textContent = `참 잘했어요! "${item.word}" 획순 완벽 마스터! (+20XP)`;
-        renderDots(); updateHud();
-        setTimeout(() => { qIndex += 1; busy = false; renderQuestion(); }, 850);
+      wrap.querySelector('#traceClearBtn').addEventListener('click', () => {
+        if (autoAdvanceTimer) { clearTimeout(autoAdvanceTimer); autoAdvanceTimer = null; }
+        initChar();
       });
+      nextBtn.addEventListener('click', advanceTrace);
       return;
     }
     item.opts.forEach((lbl, idx) => {
