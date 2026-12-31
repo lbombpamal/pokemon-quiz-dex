@@ -1988,8 +1988,8 @@
   }
 
   // ===== CATCH TAB =====
-  let genFilter = 'all';
-  let level = 'all';
+  let genFilter = (() => { try { return localStorage.getItem('pkc_gen_filter') || 'all'; } catch (e) { return 'all'; } })();
+  let level = (() => { try { return localStorage.getItem('pkc_quiz_level') || 'all'; } catch (e) { return 'all'; } })();
   let currentPoke = DEX_MAP[25] || DEX[0];
   let isShiny = false;
   let quizList = [];
@@ -3633,18 +3633,22 @@
   }
 
   document.querySelectorAll('#genCatchRow .seg-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.gen === genFilter);
     btn.addEventListener('click', () => {
       if (busy) return;
       genFilter = btn.dataset.gen;
+      try { localStorage.setItem('pkc_gen_filter', genFilter); } catch (e) {}
       document.querySelectorAll('#genCatchRow .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
       pickEncounter();
     });
   });
 
   document.querySelectorAll('#levels .seg-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.level === level);
     btn.addEventListener('click', () => {
       if (busy) return;
       level = btn.dataset.level;
+      try { localStorage.setItem('pkc_quiz_level', level); } catch (e) {}
       document.querySelectorAll('#levels .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
       pickEncounter();
     });
