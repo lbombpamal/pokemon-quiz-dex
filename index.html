@@ -894,6 +894,47 @@
     position: absolute; inset: 0; background: #FFFFFF; z-index: 4;
     pointer-events: none; opacity: 0; transition: opacity 0.25s ease;
   }
+  @keyframes arShake {
+    0%, 100% { transform: translate(0, 0); }
+    20% { transform: translate(-10px, 4px); }
+    40% { transform: translate(10px, -4px); }
+    60% { transform: translate(-8px, -3px); }
+    80% { transform: translate(8px, 3px); }
+  }
+  @keyframes arShock {
+    0% { transform: translate(-50%, -50%) scale(0.2); opacity: 1; }
+    100% { transform: translate(-50%, -50%) scale(2.6); opacity: 0; }
+  }
+  @keyframes arProjRight {
+    0% { left: 22%; top: 58%; transform: translate(-50%,-50%) scale(0.8); opacity: 1; }
+    85% { opacity: 1; }
+    100% { left: 78%; top: 44%; transform: translate(-50%,-50%) scale(1.7); opacity: 0.2; }
+  }
+  @keyframes arProjLeft {
+    0% { left: 78%; top: 44%; transform: translate(-50%,-50%) scale(0.8); opacity: 1; }
+    85% { opacity: 1; }
+    100% { left: 22%; top: 58%; transform: translate(-50%,-50%) scale(1.7); opacity: 0.2; }
+  }
+  #arenaStage.ar-shaking { animation: arShake 0.34s ease-in-out; }
+  .ar-proj-fx {
+    position: absolute; font-size: 46px; z-index: 20; pointer-events: none;
+    filter: drop-shadow(0 0 14px var(--fx-col, #FDE047));
+  }
+  .ar-shock-fx {
+    position: absolute; width: 120px; height: 120px; border-radius: 50%;
+    border: 7px solid var(--fx-col, #FDE047);
+    box-shadow: 0 0 28px var(--fx-col, #FDE047);
+    z-index: 19; pointer-events: none;
+    animation: arShock 0.45s ease-out forwards;
+  }
+  .ar-turn-pill {
+    display: inline-block; padding: 3px 12px; border-radius: 999px;
+    font-family: 'Jua', sans-serif; font-size: 13px; border: 2px solid #1E293B;
+    box-shadow: 0 2px 0 #1E293B; white-space: nowrap;
+  }
+  .ar-turn-pill.mine { background: #4ADE80; color: #052E16; }
+  .ar-turn-pill.enemy { background: #F87171; color: #450A0A; }
+  #arControls button:disabled { opacity: 0.48; cursor: not-allowed; filter: grayscale(0.35); }
   .modal-bg {
     display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6);
     z-index: 60; padding: 16px; align-items: center; justify-content: center;
@@ -1305,54 +1346,66 @@
       <button class="seg-btn" data-tier="boss" type="button">🔥 전설 보스 (🪙240·돌)</button>
     </div>
 
-    <div id="arenaStage" style="position:relative;background:linear-gradient(180deg,#38BDF8 0%,#BAE6FD 48%,#4ADE80 48%,#16A34A 100%);border:3.5px solid #1E293B;border-radius:20px;padding:14px;min-height:240px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;box-shadow:0 6px 0 #1E293B;">
-      <!-- Enemy top row -->
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
-        <div style="background:rgba(255,255,255,0.94);border:2.5px solid #1E293B;border-radius:14px;padding:6px 10px;min-width:155px;max-width:58%;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-family:'Jua',sans-serif;font-size:14px;">
-            <span id="arEnemyName">상대 포켓몬</span>
-            <span id="arEnemyLv" style="color:#DC2626;font-size:12px;">Lv.1</span>
+    <div id="arenaStage" style="position:relative;background:linear-gradient(180deg,#1E3A8A 0%,#38BDF8 40%,#4ADE80 54%,#15803D 100%);border:4px solid #1E293B;border-radius:20px;padding:12px 14px 14px;min-height:288px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;box-shadow:0 7px 0 #1E293B;">
+      <!-- Arcade Fighting Header: Dual HP Bars + VS + Turn Pill -->
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;z-index:4;">
+        <div style="background:rgba(15,23,42,0.82);border:2.5px solid #38BDF8;border-radius:12px;padding:6px 8px;">
+          <div style="display:flex;justify-content:space-between;gap:4px;font-family:'Jua',sans-serif;font-size:13px;color:#FFF;">
+            <span id="arMyName" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">내 포켓몬</span>
+            <span id="arMyLv" style="color:#7DD3FC;flex-shrink:0;">Lv.1</span>
           </div>
-          <div style="height:10px;background:#E2E8F0;border:1.5px solid #1E293B;border-radius:999px;overflow:hidden;margin-top:4px;">
-            <div id="arEnemyHpBar" style="height:100%;width:100%;background:#22C55E;transition:width 0.35s ease,background 0.25s;"></div>
-          </div>
-          <div id="arEnemyHpTxt" style="font-size:11px;font-weight:800;color:#475569;margin-top:2px;">HP 100 / 100</div>
-        </div>
-        <div id="arEnemySpriteWrap" style="position:relative;width:118px;height:118px;display:flex;align-items:center;justify-content:center;">
-          <img id="arEnemyImg" src="" alt="" style="width:112px;height:112px;object-fit:contain;filter:drop-shadow(0 8px 8px rgba(0,0,0,0.28));transition:transform 0.18s ease,filter 0.18s ease;">
-        </div>
-      </div>
-
-      <!-- Log banner -->
-      <div id="arLog" style="text-align:center;font-family:'Jua',sans-serif;font-size:clamp(16px,2.8vw,20px);color:#FFFFFF;text-shadow:0 2px 4px rgba(0,0,0,0.55);min-height:28px;margin:4px 0;">출전할 내 포켓몬을 고르고 배틀을 시작하세요!</div>
-
-      <!-- Player bottom row -->
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
-        <div id="arMySpriteWrap" style="position:relative;width:124px;height:124px;display:flex;align-items:center;justify-content:center;">
-          <img id="arMyImg" src="" alt="" style="width:116px;height:116px;object-fit:contain;transform:scaleX(-1);filter:drop-shadow(0 8px 8px rgba(0,0,0,0.28));transition:transform 0.18s ease,filter 0.18s ease;">
-        </div>
-        <div style="background:rgba(255,255,255,0.94);border:2.5px solid #1E293B;border-radius:14px;padding:6px 10px;min-width:155px;max-width:58%;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-family:'Jua',sans-serif;font-size:14px;">
-            <span id="arMyName">내 포켓몬</span>
-            <span id="arMyLv" style="color:#2563EB;font-size:12px;">Lv.1</span>
-          </div>
-          <div style="height:10px;background:#E2E8F0;border:1.5px solid #1E293B;border-radius:999px;overflow:hidden;margin-top:4px;">
+          <div style="height:12px;background:#334155;border:1.5px solid #FFF;border-radius:999px;overflow:hidden;margin-top:4px;">
             <div id="arMyHpBar" style="height:100%;width:100%;background:#22C55E;transition:width 0.35s ease,background 0.25s;"></div>
           </div>
-          <div id="arMyHpTxt" style="font-size:11px;font-weight:800;color:#475569;margin-top:2px;">HP 100 / 100</div>
+          <div id="arMyHpTxt" style="font-size:10.5px;font-weight:900;color:#E2E8F0;margin-top:2px;">HP 100 / 100</div>
+          <div id="arMyDots" style="font-size:12px;letter-spacing:2px;margin-top:2px;">🔴🔴🔴</div>
+        </div>
+
+        <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px;">
+          <div style="font-family:'Black Han Sans','Jua',sans-serif;font-size:24px;color:#FDE047;text-shadow:0 2px 0 #991B1B,0 0 10px rgba(250,204,21,0.8);line-height:1;">VS</div>
+          <div id="arTurnPill" class="ar-turn-pill mine">🟢 내 턴!</div>
+          <div id="arTurnNum" style="font-size:10px;font-weight:900;color:#FEF08A;text-shadow:0 1px 2px #000;">TURN 1</div>
+        </div>
+
+        <div style="background:rgba(15,23,42,0.82);border:2.5px solid #F87171;border-radius:12px;padding:6px 8px;text-align:right;">
+          <div style="display:flex;justify-content:space-between;gap:4px;font-family:'Jua',sans-serif;font-size:13px;color:#FFF;">
+            <span id="arEnemyLv" style="color:#FCA5A5;flex-shrink:0;">Lv.1</span>
+            <span id="arEnemyName" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">상대 포켓몬</span>
+          </div>
+          <div style="height:12px;background:#334155;border:1.5px solid #FFF;border-radius:999px;overflow:hidden;margin-top:4px;">
+            <div id="arEnemyHpBar" style="height:100%;width:100%;background:#22C55E;transition:width 0.35s ease,background 0.25s;margin-left:auto;"></div>
+          </div>
+          <div id="arEnemyHpTxt" style="font-size:10.5px;font-weight:900;color:#E2E8F0;margin-top:2px;">HP 100 / 100</div>
+          <div id="arEnemyDots" style="font-size:12px;letter-spacing:2px;margin-top:2px;">🔴🔴🔴</div>
         </div>
       </div>
+
+      <!-- Fighters Face-to-Face -->
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;padding:6px 10px 0;min-height:155px;position:relative;z-index:2;">
+        <div id="arMySpriteWrap" style="position:relative;width:138px;height:138px;display:flex;align-items:center;justify-content:center;">
+          <div id="arMyShield" style="display:none;position:absolute;inset:2px;border-radius:50%;border:5px solid #38BDF8;background:rgba(56,189,248,0.22);box-shadow:0 0 18px #38BDF8;z-index:4;pointer-events:none;"></div>
+          <img id="arMyImg" src="" alt="" style="width:128px;height:128px;object-fit:contain;transform:scaleX(-1);filter:drop-shadow(0 10px 10px rgba(0,0,0,0.35));transition:transform 0.16s ease,filter 0.16s ease;">
+        </div>
+        <div id="arEnemySpriteWrap" style="position:relative;width:138px;height:138px;display:flex;align-items:center;justify-content:center;">
+          <img id="arEnemyImg" src="" alt="" style="width:128px;height:128px;object-fit:contain;filter:drop-shadow(0 10px 10px rgba(0,0,0,0.35));transition:transform 0.16s ease,filter 0.16s ease;">
+        </div>
+      </div>
+
+      <!-- Battle Log Banner -->
+      <div id="arLog" style="text-align:center;font-family:'Jua',sans-serif;font-size:clamp(16px,2.7vw,20px);color:#FFF;background:rgba(15,23,42,0.68);border:2px solid rgba(255,255,255,0.45);border-radius:12px;padding:6px 10px;min-height:36px;margin-top:4px;z-index:4;">출전할 내 포켓몬을 고르고 배틀을 시작하세요!</div>
     </div>
 
-    <div id="arControls" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px;">
-      <button id="arAtkBtn" type="button" style="min-height:52px;border:3px solid #1E293B;border-radius:14px;background:#38BDF8;color:#0F172A;font-family:'Jua',sans-serif;font-size:16px;cursor:pointer;box-shadow:0 3px 0 #1E293B;">⚡ 일반 공격</button>
-      <button id="arSpBtn" type="button" style="min-height:52px;border:3px solid #1E293B;border-radius:14px;background:linear-gradient(135deg,#F97316,#EF4444);color:#FFF;font-family:'Jua',sans-serif;font-size:16px;cursor:pointer;box-shadow:0 3px 0 #1E293B;">🔥 필살기 (3)</button>
-      <button id="arHealBtn" type="button" style="min-height:52px;border:3px solid #1E293B;border-radius:14px;background:#4ADE80;color:#0F172A;font-family:'Jua',sans-serif;font-size:16px;cursor:pointer;box-shadow:0 3px 0 #1E293B;">💖 회복 (2)</button>
+    <div id="arControls" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px;">
+      <button id="arAtkBtn" type="button" style="min-height:52px;border:3px solid #1E293B;border-radius:14px;background:#38BDF8;color:#0F172A;font-family:'Jua',sans-serif;font-size:14.5px;cursor:pointer;box-shadow:0 3px 0 #1E293B;">⚡ 공격</button>
+      <button id="arSpBtn" type="button" style="min-height:52px;border:3px solid #1E293B;border-radius:14px;background:linear-gradient(135deg,#F97316,#EF4444);color:#FFF;font-family:'Jua',sans-serif;font-size:14.5px;cursor:pointer;box-shadow:0 3px 0 #1E293B;">🔥 필살기 (3)</button>
+      <button id="arDefBtn" type="button" style="min-height:52px;border:3px solid #1E293B;border-radius:14px;background:#93C5FD;color:#0F172A;font-family:'Jua',sans-serif;font-size:14.5px;cursor:pointer;box-shadow:0 3px 0 #1E293B;">🛡️ 방어</button>
+      <button id="arHealBtn" type="button" style="min-height:52px;border:3px solid #1E293B;border-radius:14px;background:#4ADE80;color:#0F172A;font-family:'Jua',sans-serif;font-size:14.5px;cursor:pointer;box-shadow:0 3px 0 #1E293B;">💖 회복 (2)</button>
     </div>
     <button id="arStartBtn" type="button" style="width:100%;min-height:48px;margin-top:8px;border:3px solid #1E293B;border-radius:14px;background:#FDE047;color:#0F172A;font-family:'Jua',sans-serif;font-size:18px;cursor:pointer;box-shadow:0 3px 0 #1E293B;">⚔️ 새 배틀 시작!</button>
 
     <div class="quiz-box" style="margin-top:12px;">
-      <h3 style="font-family:'Jua',sans-serif;font-size:17px;margin:0 0 8px;">👥 출전 포켓몬 고르기 (내 도감 · 강한 순)</h3>
+      <h3 style="font-family:'Jua',sans-serif;font-size:17px;margin:0 0 8px;">👥 내 출전팀 3마리 순서 고르기 (1→2→3번 순서로 출전!)</h3>
+      <div id="arTeamSelected" style="font-size:13px;font-weight:800;color:#1D4ED8;margin-bottom:8px;">자동으로 가장 강한 3마리가 선택돼요! 눌러서 순서를 바꿀 수 있어요.</div>
       <div id="arTeamGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;max-height:240px;overflow-y:auto;"></div>
     </div>
   </section>
@@ -5700,10 +5753,88 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     '페어리':['격투','드래곤','악']
   };
   let arTier = 'easy';
-  let arMyId = null;
+  let arMyTeamIds = [];
   let arState = null;
   let arBusy = false;
+  function arBuildFighter(p, lv, cp, shiny) {
+    const maxHp = Math.round(180 + cp * 0.14 + lv * 28);
+    const atk = Math.round(28 + cp * 0.032 + lv * 6);
+    return { p, lv, cp, shiny: !!shiny, hp: maxHp, maxHp, atk };
+  }
+  function arUpdateDots() {
+    if (!arState) return;
+    const md = document.getElementById('arMyDots');
+    const ed = document.getElementById('arEnemyDots');
+    if (md) md.textContent = arState.myTeam.map(f => f.hp > 0 ? '🔴' : '⚪').join('');
+    if (ed) ed.textContent = arState.enemyTeam.map(f => f.hp > 0 ? '🔴' : '⚪').join('');
+  }
+  function arSyncFightersUI() {
+    if (!arState) return;
+    const me = arState.myTeam[arState.myIdx];
+    const en = arState.enemyTeam[arState.enemyIdx];
+    if (me) {
+      document.getElementById('arMyImg').src = me.shiny ? getShinySpriteUrl(me.p) : me.p.img;
+      document.getElementById('arMyName').textContent = (me.shiny ? '✨' : '') + me.p.name;
+      document.getElementById('arMyLv').textContent = `Lv.${me.lv}`;
+      arSetBar(document.getElementById('arMyHpBar'), document.getElementById('arMyHpTxt'), me.hp, me.maxHp);
+      arState.myP = me.p; arState.myLv = me.lv; arState.myHp = me.hp; arState.myMaxHp = me.maxHp; arState.myAtk = me.atk;
+    }
+    if (en) {
+      document.getElementById('arEnemyImg').src = en.p.img;
+      document.getElementById('arEnemyName').textContent = (en.p.legend || en.p.fused ? '👑' : '') + en.p.name;
+      document.getElementById('arEnemyLv').textContent = `Lv.${en.lv}`;
+      arSetBar(document.getElementById('arEnemyHpBar'), document.getElementById('arEnemyHpTxt'), en.hp, en.maxHp);
+      arState.enemyP = en.p; arState.enemyLv = en.lv; arState.enemyHp = en.hp; arState.enemyMaxHp = en.maxHp; arState.enemyAtk = en.atk;
+    }
+    arUpdateDots();
+  }
 
+  const ARENA_TYPE_FX = {
+    '불꽃': ['🔥', '#F97316'], '물': ['💧', '#38BDF8'], '풀': ['🍃', '#4ADE80'],
+    '전기': ['⚡', '#FACC15'], '얼음': ['❄️', '#67E8F9'], '격투': ['👊', '#EF4444'],
+    '독': ['☠️', '#A855F7'], '땅': ['🪨', '#D97706'], '비행': ['🌪️', '#93C5FD'],
+    '에스퍼': ['🔮', '#EC4899'], '벌레': ['✨', '#84CC16'], '바위': ['⛰️', '#B45309'],
+    '고스트': ['👻', '#8B5CF6'], '드래곤': ['🐉', '#6366F1'], '악': ['🌑', '#475569'],
+    '강철': ['⚙️', '#CBD5E1'], '페어리': ['🌟', '#F9A8D4'], '노말': ['💥', '#FDE047']
+  };
+  function arSetTurnUI(isMine) {
+    const pill = document.getElementById('arTurnPill');
+    const tn = document.getElementById('arTurnNum');
+    if (pill) {
+      pill.className = 'ar-turn-pill ' + (isMine ? 'mine' : 'enemy');
+      pill.textContent = isMine ? '🟢 내 턴!' : '🔴 상대 턴!';
+    }
+    if (tn && arState) tn.textContent = `TURN ${arState.turn || 1}`;
+    ['arAtkBtn','arSpBtn','arDefBtn','arHealBtn'].forEach(id => {
+      const b = document.getElementById(id);
+      if (b) b.disabled = !isMine || !arState || !arState.active;
+    });
+  }
+  function arPlayFX(fromSide, typeKo, isSp, onHit) {
+    const stage = document.getElementById('arenaStage');
+    const [emoji, col] = ARENA_TYPE_FX[typeKo] || ['💥', '#FDE047'];
+    const proj = document.createElement('div');
+    proj.className = 'ar-proj-fx';
+    proj.style.setProperty('--fx-col', col);
+    proj.textContent = isSp ? `${emoji}${emoji}` : emoji;
+    proj.style.animation = `${fromSide === 'me' ? 'arProjRight' : 'arProjLeft'} 0.36s ease-in forwards`;
+    stage.appendChild(proj);
+    setTimeout(() => {
+      proj.remove();
+      const shock = document.createElement('div');
+      shock.className = 'ar-shock-fx';
+      shock.style.setProperty('--fx-col', col);
+      shock.style.left = fromSide === 'me' ? '78%' : '22%';
+      shock.style.top = fromSide === 'me' ? '50%' : '56%';
+      stage.appendChild(shock);
+      setTimeout(() => shock.remove(), 460);
+      stage.classList.remove('ar-shaking');
+      void stage.offsetWidth;
+      stage.classList.add('ar-shaking');
+      setTimeout(() => stage.classList.remove('ar-shaking'), 360);
+      if (onHit) onHit();
+    }, 340);
+  }
   function arTypeMult(atkT, defT1, defT2) {
     const list = ARENA_ADV[atkT] || [];
     if (list.includes(defT1) || (defT2 && list.includes(defT2))) return 1.45;
@@ -5726,153 +5857,245 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     setTimeout(() => d.remove(), 700);
   }
   function startArenaBattle() {
-    const caught = DEX.filter(p => (getDexEntry(p.id)?.count || 0) > 0);
+    const caught = DEX.filter(p => (getDexEntry(p.id)?.count || 0) > 0)
+      .sort((a, b) => ((getDexEntry(b.id)?.bestCP || 0) + (getDexEntry(b.id)?.lv || 1) * 100) - ((getDexEntry(a.id)?.bestCP || 0) + (getDexEntry(a.id)?.lv || 1) * 100));
     if (!caught.length) {
       document.getElementById('arLog').textContent = '먼저 숲속에서 포켓몬을 1마리 이상 잡아 오세요!';
       return;
     }
-    if (!arMyId || !(getDexEntry(arMyId)?.count > 0)) {
-      arMyId = getPartnerId() && (getDexEntry(getPartnerId())?.count > 0) ? getPartnerId() : caught[0].id;
+    arMyTeamIds = arMyTeamIds.filter(id => (getDexEntry(id)?.count || 0) > 0).slice(0, 3);
+    if (!arMyTeamIds.length) arMyTeamIds = caught.slice(0, 3).map(p => p.id);
+    while (arMyTeamIds.length < Math.min(3, caught.length)) {
+      const next = caught.find(p => !arMyTeamIds.includes(p.id));
+      if (!next) break;
+      arMyTeamIds.push(next.id);
     }
-    const myP = DEX_MAP[arMyId] || caught[0];
-    const myE = getDexEntry(myP.id) || { lv: 1, bestCP: 500, shiny: false };
-    const myLv = myE.lv || 1;
-    const myCP = Math.max(300, myE.bestCP || 500);
-    const myMaxHp = Math.round(180 + myCP * 0.14 + myLv * 28);
-    const myAtk = Math.round(28 + myCP * 0.032 + myLv * 6);
+    const myTeam = arMyTeamIds.map(id => {
+      const p = DEX_MAP[id];
+      const e = getDexEntry(id) || { lv: 1, bestCP: 500, shiny: false };
+      return arBuildFighter(p, e.lv || 1, Math.max(300, e.bestCP || 500), e.shiny);
+    });
+    const avgCP = myTeam.reduce((s, f) => s + f.cp, 0) / myTeam.length;
+    const avgLv = myTeam.reduce((s, f) => s + f.lv, 0) / myTeam.length;
 
     const ePool = arTier === 'boss'
       ? DEX.filter(p => p.legend || p.mega || p.fused)
-      : (arTier === 'mid' ? DEX.filter(p => !p.legend && p.evoFrom) : DEX.filter(p => !p.legend && !p.mega));
-    const enemyP = ePool[Math.floor(Math.random() * ePool.length)] || DEX[0];
-    const tierMult = arTier === 'boss' ? 1.28 : (arTier === 'mid' ? 0.96 : 0.72);
-    const enemyMaxHp = Math.round(myMaxHp * tierMult + (arTier === 'boss' ? 180 : 0));
-    const enemyAtk = Math.round(myAtk * (arTier === 'boss' ? 1.12 : (arTier === 'mid' ? 0.88 : 0.65)));
-    const enemyLv = arTier === 'boss' ? myLv + 3 : (arTier === 'mid' ? myLv + 1 : Math.max(1, myLv - 1));
+      : (arTier === 'mid' ? DEX.filter(p => !p.legend && p.evoFrom) : DEX.slice());
+    const usedIds = new Set();
+    const multRange = arTier === 'boss' ? [1.14, 1.26] : (arTier === 'mid' ? [0.98, 1.12] : [0.88, 0.99]);
+    const lvBonus = arTier === 'boss' ? 2 : (arTier === 'mid' ? 1 : 0);
+    const enemyTeam = [];
+    for (let i = 0; i < 3; i++) {
+      let cand = ePool[Math.floor(Math.random() * ePool.length)] || DEX[i];
+      for (let t = 0; t < 10 && usedIds.has(cand.id); t++) cand = ePool[Math.floor(Math.random() * ePool.length)] || cand;
+      usedIds.add(cand.id);
+      const scale = multRange[0] + Math.random() * (multRange[1] - multRange[0]);
+      const eCP = Math.max(320, Math.round(avgCP * scale));
+      const eLv = Math.max(1, Math.round(avgLv + lvBonus + (Math.random() < 0.4 ? 1 : 0)));
+      enemyTeam.push(arBuildFighter(cand, eLv, eCP, false));
+    }
 
     arState = {
-      myP, myE, myLv, myHp: myMaxHp, myMaxHp, myAtk,
-      enemyP, enemyLv, enemyHp: enemyMaxHp, enemyMaxHp, enemyAtk,
-      spLeft: 3, healLeft: 2, active: true
+      myTeam, myIdx: 0, enemyTeam, enemyIdx: 0,
+      spLeft: 4, healLeft: 2, turn: 1, guarding: false, active: true
     };
     arBusy = false;
-
-    const myImg = document.getElementById('arMyImg');
-    myImg.src = myE.shiny ? getShinySpriteUrl(myP) : myP.img;
-    document.getElementById('arMyName').textContent = (myE.shiny ? '✨' : '') + myP.name;
-    document.getElementById('arMyLv').textContent = `Lv.${myLv}`;
-    arSetBar(document.getElementById('arMyHpBar'), document.getElementById('arMyHpTxt'), myMaxHp, myMaxHp);
-
-    const eImg = document.getElementById('arEnemyImg');
-    eImg.src = enemyP.img;
-    document.getElementById('arEnemyName').textContent = (enemyP.legend || enemyP.fused ? '👑' : '') + enemyP.name;
-    document.getElementById('arEnemyLv').textContent = `Lv.${enemyLv}`;
-    arSetBar(document.getElementById('arEnemyHpBar'), document.getElementById('arEnemyHpTxt'), enemyMaxHp, enemyMaxHp);
+    const sh = document.getElementById('arMyShield');
+    if (sh) sh.style.display = 'none';
+    arSyncFightersUI();
 
     document.getElementById('arSpBtn').textContent = `🔥 필살기 (${arState.spLeft})`;
     document.getElementById('arHealBtn').textContent = `💖 회복 (${arState.healLeft})`;
-    document.getElementById('arLog').textContent = `⚔️ 야생의 ${enemyP.name}이(가) 나타났다! 기술을 골라요!`;
+    arSetTurnUI(true);
+    document.getElementById('arLog').textContent = `⚔️ 3 vs 3 팀 배틀 시작! 1번 ${arState.myP.name} vs ${arState.enemyP.name}!`;
   }
-  function arTurn(move) {
-    if (!arState || !arState.active || arBusy) return;
-    if (move === 'sp' && arState.spLeft <= 0) { document.getElementById('arLog').textContent = '필살기를 다 썼어요! 일반 공격을 써 보세요.'; return; }
-    if (move === 'heal' && arState.healLeft <= 0) { document.getElementById('arLog').textContent = '회복 포션을 다 썼어요!'; return; }
-    arBusy = true;
+  function arEnemyTurn() {
+    if (!arState || !arState.active) { arBusy = false; return; }
+    arSetTurnUI(false);
     const log = document.getElementById('arLog');
     const myImg = document.getElementById('arMyImg');
     const eImg = document.getElementById('arEnemyImg');
-
-    if (move === 'heal') {
-      arState.healLeft -= 1;
-      const healAmt = Math.round(arState.myMaxHp * 0.36);
-      arState.myHp = Math.min(arState.myMaxHp, arState.myHp + healAmt);
-      arSetBar(document.getElementById('arMyHpBar'), document.getElementById('arMyHpTxt'), arState.myHp, arState.myMaxHp);
-      document.getElementById('arHealBtn').textContent = `💖 회복 (${arState.healLeft})`;
-      arSpawnDmg('arMySpriteWrap', `+${healAmt} 💖`, '#4ADE80');
-      log.textContent = `${arState.myP.name}이(가) HP를 ${healAmt} 회복했어요!`;
-      beep([[523.25,0.08,0,'sine'],[783.99,0.12,0.07,'sine']]);
-    } else {
-      const mult = move === 'sp' ? 1.55 * arTypeMult(arState.myP.type1, arState.enemyP.type1, arState.enemyP.type2) : 1.0;
-      if (move === 'sp') {
-        arState.spLeft -= 1;
-        document.getElementById('arSpBtn').textContent = `🔥 필살기 (${arState.spLeft})`;
+    const sh = document.getElementById('arMyShield');
+    const isEnemySp = Math.random() < 0.30;
+    log.textContent = `🔴 ${arState.enemyP.name}의 ${isEnemySp ? `${arState.enemyP.type1} 필살기!` : '공격!'}`;
+    eImg.style.transform = 'translateX(-26px) scale(1.1)';
+    setTimeout(() => { eImg.style.transform = ''; }, 240);
+    arPlayFX('enemy', arState.enemyP.type1, isEnemySp, () => {
+      if (!arState || !arState.active) return;
+      const curMe = arState.myTeam[arState.myIdx];
+      let rawDmg = Math.round(arState.enemyAtk * (isEnemySp ? 1.32 : 1) * (0.88 + Math.random() * 0.24));
+      if (arState.guarding) {
+        rawDmg = Math.max(4, Math.round(rawDmg * 0.45));
+        arState.guarding = false;
+        if (sh) sh.style.display = 'none';
       }
-      const dmg = Math.max(12, Math.round(arState.myAtk * mult * (0.88 + Math.random() * 0.25)));
-      arState.enemyHp = Math.max(0, arState.enemyHp - dmg);
-      myImg.style.transform = 'scaleX(-1) translateX(-28px) scale(1.08)';
-      setTimeout(() => { myImg.style.transform = 'scaleX(-1)'; }, 180);
-      eImg.style.filter = 'brightness(2.8) drop-shadow(0 0 18px #EF4444)';
-      setTimeout(() => { eImg.style.filter = 'drop-shadow(0 8px 8px rgba(0,0,0,0.28))'; }, 240);
-      arSetBar(document.getElementById('arEnemyHpBar'), document.getElementById('arEnemyHpTxt'), arState.enemyHp, arState.enemyMaxHp);
-      const superHit = mult >= 2;
-      arSpawnDmg('arEnemySpriteWrap', `-${dmg}${superHit ? ' 💥' : ''}`, superHit ? '#FDE047' : '#FFF');
-      log.textContent = `${arState.myP.name}의 ${move === 'sp' ? '필살기!' : '공격!'} ${dmg} 데미지!${superHit ? ' 효과가 굉장했다!' : ''}`;
-      beep(move === 'sp' ? [[220,0.08,0,'sawtooth'],[440,0.1,0.05,'sawtooth'],[110,0.16,0.1,'square']] : [[320,0.07,0,'triangle'],[160,0.09,0.05,'sawtooth']]);
-      try { if (navigator.vibrate) navigator.vibrate(move === 'sp' ? [60, 40, 100] : [45]); } catch {}
-    }
+      const eDmg = Math.max(6, rawDmg);
+      curMe.hp = Math.max(0, curMe.hp - eDmg);
+      arState.myHp = curMe.hp;
+      myImg.style.filter = 'brightness(2.8) drop-shadow(0 0 18px #EF4444)';
+      setTimeout(() => { myImg.style.filter = 'drop-shadow(0 10px 10px rgba(0,0,0,0.35))'; }, 240);
+      arSetBar(document.getElementById('arMyHpBar'), document.getElementById('arMyHpTxt'), curMe.hp, curMe.maxHp);
+      arSpawnDmg('arMySpriteWrap', `-${eDmg}`, '#FCA5A5');
+      beep(isEnemySp ? [[220,0.1,0,'sawtooth'],[140,0.16,0.08,'square']] : [[280,0.08,0,'triangle'],[160,0.1,0.06,'sawtooth']]);
+      try { if (navigator.vibrate) navigator.vibrate([55]); } catch {}
+      if (curMe.hp <= 0) {
+        arUpdateDots();
+        if (arState.myIdx + 1 < arState.myTeam.length) {
+          arState.myIdx += 1;
+          const nxt = arState.myTeam[arState.myIdx];
+          log.textContent = `💨 ${curMe.p.name} 쓰러짐! ${arState.myIdx + 1}번 주자 ${nxt.p.name} 출동!!`;
+          setTimeout(() => {
+            arSyncFightersUI();
+            arState.turn += 1;
+            arSetTurnUI(true);
+            arBusy = false;
+          }, 720);
+          return;
+        }
+        arState.active = false;
+        arSetTurnUI(false);
+        log.textContent = `💦 3마리 모두 쓰러졌어요! 레벨업하거나 조합을 바꿔 도전해요!`;
+        beep([[240,0.15,0,'sawtooth'],[170,0.22,0.14,'sawtooth']]);
+        arBusy = false;
+      } else {
+        arState.turn += 1;
+        setTimeout(() => {
+          arSetTurnUI(true);
+          log.textContent = `🟢 TURN ${arState.turn} · 내 턴! 기술을 골라요!`;
+          arBusy = false;
+        }, 380);
+      }
+    });
+  }
+  function arTurn(move) {
+    if (!arState || !arState.active || arBusy) return;
+    if (move === 'sp' && arState.spLeft <= 0) { document.getElementById('arLog').textContent = '필살기를 다 썼어요! 일반 공격이나 방어를 써 보세요.'; return; }
+    if (move === 'heal' && arState.healLeft <= 0) { document.getElementById('arLog').textContent = '회복 포션을 다 썼어요!'; return; }
+    arBusy = true;
+    arSetTurnUI(false);
+    const log = document.getElementById('arLog');
+    const myImg = document.getElementById('arMyImg');
+    const eImg = document.getElementById('arEnemyImg');
+    const sh = document.getElementById('arMyShield');
+    const curMe = arState.myTeam[arState.myIdx];
+    const curEn = arState.enemyTeam[arState.enemyIdx];
 
-    if (arState.enemyHp <= 0) {
-      arState.active = false;
-      arBusy = false;
-      const wins = getNum('pkc_battle_wins', 0) + 1;
-      setNum('pkc_battle_wins', wins);
-      document.getElementById('arenaWinBadge').textContent = `🏆 누적 승리 ${wins}회`;
-      const rewardCoin = arTier === 'boss' ? 240 : (arTier === 'mid' ? 120 : 60);
-      const rewardXp = arTier === 'boss' ? 120 : (arTier === 'mid' ? 70 : 40);
-      setCoins(getCoins() + rewardCoin);
-      addXP(rewardXp);
-      let extra = '';
-      if (arTier === 'boss') { setStones(getStones() + 1); extra = ' · 💎진화의 돌 +1'; }
-      else if (arTier === 'mid') { addBallCount('normal', 1); extra = ' · 🔴몬스터볼 +1'; }
-      updateHud();
-      log.textContent = `🎉 승리! 🪙+${rewardCoin} · XP+${rewardXp}${extra}!`;
-      beep([[523.25,0.09,0],[659.25,0.09,0.08],[783.99,0.09,0.16],[1046.5,0.28,0.24]]);
-      try { if (navigator.vibrate) navigator.vibrate([80, 50, 120, 50, 180]); } catch {}
+    if (move === 'def') {
+      arState.guarding = true;
+      if (sh) sh.style.display = 'block';
+      arSpawnDmg('arMySpriteWrap', '🛡️ 방어 태세!', '#7DD3FC');
+      log.textContent = `🛡️ ${curMe.p.name}이(가) 방어막을 펼쳤어요! (다음 피해 -55%)`;
+      beep([[440,0.08,0,'sine'],[554,0.1,0.06,'sine']]);
+      setTimeout(arEnemyTurn, 620);
       return;
     }
 
-    // Enemy counterattack
-    setTimeout(() => {
-      if (!arState || !arState.active) return;
-      const eDmg = Math.max(8, Math.round(arState.enemyAtk * (0.85 + Math.random() * 0.28)));
-      arState.myHp = Math.max(0, arState.myHp - eDmg);
-      eImg.style.transform = 'translateX(-28px) scale(1.08)';
-      setTimeout(() => { eImg.style.transform = ''; }, 180);
-      myImg.style.filter = 'brightness(2.5) drop-shadow(0 0 18px #EF4444)';
-      setTimeout(() => { myImg.style.filter = 'drop-shadow(0 8px 8px rgba(0,0,0,0.28))'; }, 240);
-      arSetBar(document.getElementById('arMyHpBar'), document.getElementById('arMyHpTxt'), arState.myHp, arState.myMaxHp);
-      arSpawnDmg('arMySpriteWrap', `-${eDmg}`, '#FCA5A5');
-      if (arState.myHp <= 0) {
+    if (move === 'heal') {
+      arState.healLeft -= 1;
+      const healAmt = Math.round(curMe.maxHp * 0.36);
+      curMe.hp = Math.min(curMe.maxHp, curMe.hp + healAmt);
+      arState.myHp = curMe.hp;
+      arSetBar(document.getElementById('arMyHpBar'), document.getElementById('arMyHpTxt'), curMe.hp, curMe.maxHp);
+      document.getElementById('arHealBtn').textContent = `💖 회복 (${arState.healLeft})`;
+      arSpawnDmg('arMySpriteWrap', `+${healAmt} 💖`, '#4ADE80');
+      log.textContent = `${curMe.p.name}이(가) HP를 ${healAmt} 회복했어요!`;
+      beep([[523.25,0.08,0,'sine'],[783.99,0.12,0.07,'sine']]);
+      setTimeout(arEnemyTurn, 620);
+      return;
+    }
+
+    const isSp = move === 'sp';
+    const mult = isSp ? 1.55 * arTypeMult(curMe.p.type1, curEn.p.type1, curEn.p.type2) : 1.0;
+    if (isSp) {
+      arState.spLeft -= 1;
+      document.getElementById('arSpBtn').textContent = `🔥 필살기 (${arState.spLeft})`;
+    }
+    log.textContent = `${curMe.p.name}의 ${isSp ? `${curMe.p.type1} 필살기!` : '공격!'}`;
+    myImg.style.transform = 'scaleX(-1) translateX(-28px) scale(1.1)';
+    setTimeout(() => { myImg.style.transform = 'scaleX(-1)'; }, 240);
+
+    arPlayFX('me', curMe.p.type1, isSp, () => {
+      const dmg = Math.max(12, Math.round(curMe.atk * mult * (0.88 + Math.random() * 0.25)));
+      curEn.hp = Math.max(0, curEn.hp - dmg);
+      arState.enemyHp = curEn.hp;
+      eImg.style.filter = 'brightness(3) drop-shadow(0 0 20px #FDE047)';
+      setTimeout(() => { eImg.style.filter = 'drop-shadow(0 10px 10px rgba(0,0,0,0.35))'; }, 240);
+      arSetBar(document.getElementById('arEnemyHpBar'), document.getElementById('arEnemyHpTxt'), curEn.hp, curEn.maxHp);
+      const superHit = mult >= 2;
+      arSpawnDmg('arEnemySpriteWrap', `-${dmg}${superHit ? ' 💥!' : ''}`, superHit ? '#FDE047' : '#FFF');
+      log.textContent = `${dmg} 데미지!${superHit ? ' 효과가 굉장했다!!' : ''}`;
+      beep(isSp ? [[220,0.08,0,'sawtooth'],[440,0.1,0.05,'sawtooth'],[110,0.16,0.1,'square']] : [[320,0.07,0,'triangle'],[160,0.09,0.05,'sawtooth']]);
+      try { if (navigator.vibrate) navigator.vibrate(isSp ? [65, 35, 110] : [45]); } catch {}
+
+      if (curEn.hp <= 0) {
+        arUpdateDots();
+        if (arState.enemyIdx + 1 < arState.enemyTeam.length) {
+          arState.enemyIdx += 1;
+          const nextEn = arState.enemyTeam[arState.enemyIdx];
+          log.textContent = `💥 ${curEn.p.name} K.O.! 상대 ${arState.enemyIdx + 1}번 주자 ${nextEn.p.name} 등장!`;
+          setTimeout(() => {
+            arSyncFightersUI();
+            arState.turn += 1;
+            arSetTurnUI(true);
+            arBusy = false;
+          }, 760);
+          return;
+        }
         arState.active = false;
-        log.textContent = `💦 아쉽게 졌어요! 레벨업하거나 회복을 써서 다시 도전해요!`;
-        beep([[240,0.15,0,'sawtooth'],[170,0.22,0.14,'sawtooth']]);
-      } else {
-        log.textContent = `${arState.enemyP.name}의 반격! -${eDmg} 데미지!`;
+        arSetTurnUI(false);
+        const wins = getNum('pkc_battle_wins', 0) + 1;
+        setNum('pkc_battle_wins', wins);
+        document.getElementById('arenaWinBadge').textContent = `🏆 누적 승리 ${wins}회`;
+        const rewardCoin = arTier === 'boss' ? 240 : (arTier === 'mid' ? 120 : 60);
+        const rewardXp = arTier === 'boss' ? 120 : (arTier === 'mid' ? 70 : 40);
+        setCoins(getCoins() + rewardCoin);
+        addXP(rewardXp);
+        let extra = '';
+        if (arTier === 'boss') { setStones(getStones() + 1); extra = ' · 💎진화의 돌 +1'; }
+        else if (arTier === 'mid') { addBallCount('normal', 1); extra = ' · 🔴몬스터볼 +1'; }
+        updateHud();
+        log.textContent = `🎉 3 vs 3 완전 승리! 🪙+${rewardCoin} · XP+${rewardXp}${extra}!`;
+        beep([[523.25,0.09,0],[659.25,0.09,0.08],[783.99,0.09,0.16],[1046.5,0.28,0.24]]);
+        try { if (navigator.vibrate) navigator.vibrate([80, 50, 120, 50, 180]); } catch {}
+        arBusy = false;
+        return;
       }
-      arBusy = false;
-    }, 620);
+      setTimeout(arEnemyTurn, 620);
+    });
   }
   function renderArena() {
     document.getElementById('arenaWinBadge').textContent = `🏆 누적 승리 ${getNum('pkc_battle_wins', 0)}회`;
     const grid = document.getElementById('arTeamGrid');
+    const selEl = document.getElementById('arTeamSelected');
     const caught = DEX.filter(p => (getDexEntry(p.id)?.count || 0) > 0)
       .sort((a, b) => ((getDexEntry(b.id)?.bestCP || 0) + (getDexEntry(b.id)?.lv || 1) * 100) - ((getDexEntry(a.id)?.bestCP || 0) + (getDexEntry(a.id)?.lv || 1) * 100));
     if (!caught.length) {
       grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:18px;color:#64748B;font-weight:700;">아직 잡은 포켓몬이 없어요!</div>`;
       return;
     }
-    if (!arMyId || !(getDexEntry(arMyId)?.count > 0)) arMyId = caught[0].id;
+    arMyTeamIds = arMyTeamIds.filter(id => (getDexEntry(id)?.count || 0) > 0).slice(0, 3);
+    if (!arMyTeamIds.length) arMyTeamIds = caught.slice(0, 3).map(p => p.id);
+    if (selEl) selEl.textContent = '출전 순서: ' + arMyTeamIds.map((id, i) => `${i + 1}️⃣ ${DEX_MAP[id]?.name || ''}`).join(' → ');
     grid.innerHTML = caught.slice(0, 60).map(p => {
       const e = getDexEntry(p.id);
-      const sel = p.id === arMyId;
-      return `<button type="button" data-ar-pick="${p.id}" style="background:${sel ? '#FEF08A' : '#FFF'};border:${sel ? '3px solid #D97706' : '2px solid #CBD5E1'};border-radius:12px;padding:6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;">
+      const order = arMyTeamIds.indexOf(p.id);
+      return `<button type="button" data-ar-pick="${p.id}" style="position:relative;background:${order >= 0 ? '#FEF08A' : '#FFF'};border:${order >= 0 ? '3px solid #D97706' : '2px solid #CBD5E1'};border-radius:12px;padding:6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;">
+        ${order >= 0 ? `<span style="position:absolute;top:2px;left:4px;font-size:12px;font-weight:900;">${order + 1}️⃣</span>` : ''}
         <img src="${e.shiny ? getShinySpriteUrl(p) : p.img}" style="width:52px;height:52px;object-fit:contain;">
         <div style="font-size:11px;font-weight:800;line-height:1.1;">${e.shiny ? '✨' : ''}${p.name}</div>
         <div style="font-size:10px;color:#2563EB;font-weight:800;">Lv.${e.lv || 1} · ⚡${e.bestCP || 500}</div>
       </button>`;
     }).join('');
     grid.querySelectorAll('[data-ar-pick]').forEach(btn => {
-      btn.addEventListener('click', () => { arMyId = Number(btn.dataset.arPick); renderArena(); startArenaBattle(); });
+      btn.addEventListener('click', () => {
+        const pid = Number(btn.dataset.arPick);
+        const idx = arMyTeamIds.indexOf(pid);
+        if (idx >= 0) arMyTeamIds.splice(idx, 1);
+        else if (arMyTeamIds.length < 3) arMyTeamIds.push(pid);
+        else { arMyTeamIds.shift(); arMyTeamIds.push(pid); }
+        renderArena();
+        if (arMyTeamIds.length >= 1) startArenaBattle();
+      });
     });
     if (!arState || !arState.active) startArenaBattle();
   }
@@ -5885,6 +6108,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
   });
   document.getElementById('arAtkBtn')?.addEventListener('click', () => arTurn('atk'));
   document.getElementById('arSpBtn')?.addEventListener('click', () => arTurn('sp'));
+  document.getElementById('arDefBtn')?.addEventListener('click', () => arTurn('def'));
   document.getElementById('arHealBtn')?.addEventListener('click', () => arTurn('heal'));
   document.getElementById('arStartBtn')?.addEventListener('click', startArenaBattle);
 
