@@ -1801,6 +1801,7 @@
     const koreanPool = [...QUIZ_BANK, ...WORLD_STUDY_BANK].filter(q => q.kind === 'study' && q.cat && (q.cat.includes('국어') || q.cat.includes('속담')));
     const hanjaPool = WORLD_STUDY_BANK.filter(q => q.cat && q.cat.includes('한자'));
     const worldPool = WORLD_STUDY_BANK.filter(q => !q.cat || (!q.cat.includes('국어') && !q.cat.includes('속담') && !q.cat.includes('한자')));
+    const funPool = QUIZ_BANK.filter(q => q.kind === 'fun');
     const mathGetsExtra = Math.random() < 0.5;
     const list = [
       // 국어·속담 30% (3문제)
@@ -1814,9 +1815,9 @@
       // 한자8급 25% (2~3문제)
       pickFresh(hanjaPool) || genDynamicStudy(useLv),
       pickFresh(hanjaPool) || genDynamicStudy(useLv),
-      // 그외 20% (2문제: 세계 나라·수도·유명 건물·상식)
+      // 그외 상식 1문제 + 넌센스·유머 1문제!
       pickFresh(worldPool) || genDynamicStudy(useLv),
-      pickFresh(worldPool) || genDynamicStudy(useLv)
+      pickFresh(funPool) || funPool[Math.floor(Math.random() * funPool.length)] || genDynamicStudy(useLv)
     ].filter(Boolean);
     const shuffled = balanceAnswerSlots(shuffle(list).slice(0, 10));
     return shuffled;
