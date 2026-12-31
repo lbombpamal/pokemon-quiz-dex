@@ -1700,10 +1700,35 @@
   }
   function getCatchPct(ballId, cp) {
     if (ballId === 'master') return 100;
-    const ratio = Math.min(1, cp / 6000);
-    if (ballId === 'ultra') return Math.round(Math.max(52, Math.min(99, 99 - ratio * 46)));
-    if (ballId === 'super') return Math.round(Math.max(35, Math.min(95, 95 - ratio * 59)));
-    return Math.round(Math.max(15, Math.min(90, 90 - ratio * 74)));
+    const lerp = (a, b, t) => Math.round(a + (b - a) * Math.max(0, Math.min(1, t)));
+    if (cp <= 500) {
+      const t = cp / 500;
+      if (ballId === 'ultra') return 100;
+      if (ballId === 'super') return lerp(99, 96, t);
+      return lerp(92, 85, t);
+    }
+    if (cp <= 1500) {
+      const t = (cp - 500) / 1000;
+      if (ballId === 'ultra') return lerp(99, 92, t);
+      if (ballId === 'super') return lerp(96, 80, t);
+      return lerp(85, 60, t);
+    }
+    if (cp <= 3000) {
+      const t = (cp - 1500) / 1500;
+      if (ballId === 'ultra') return lerp(92, 72, t);
+      if (ballId === 'super') return lerp(80, 52, t);
+      return lerp(60, 30, t);
+    }
+    if (cp <= 4500) {
+      const t = (cp - 3000) / 1500;
+      if (ballId === 'ultra') return lerp(72, 48, t);
+      if (ballId === 'super') return lerp(52, 28, t);
+      return lerp(30, 12, t);
+    }
+    const t = Math.min(1, (cp - 4500) / 1500);
+    if (ballId === 'ultra') return lerp(48, 32, t);
+    if (ballId === 'super') return lerp(28, 15, t);
+    return lerp(12, 5, t);
   }
 
   function pickEncounter(forcedPoke) {
