@@ -2476,19 +2476,19 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
   function getLevel() { return Math.floor(getXP() / 100) + 1; }
   function grantPokemonXP(pid, amt) {
     const cur = getDexEntry(pid);
-    if (!cur || (cur.count || 0) <= 0 || (cur.lv || 1) >= 10) return false;
+    if (!cur || (cur.count || 0) <= 0 || (cur.lv || 1) >= 30) return false;
     cur.pxp = (cur.pxp || 0) + amt;
     let leveled = false;
-    while (cur.pxp >= 100 && (cur.lv || 1) < 10) {
+    while (cur.pxp >= 100 && (cur.lv || 1) < 30) {
       cur.pxp -= 100;
-      cur.lv = Math.min(10, (cur.lv || 1) + 1);
+      cur.lv = Math.min(30, (cur.lv || 1) + 1);
       cur.bestCP = (cur.bestCP || 500) + 55 + Math.floor(Math.random() * 41);
       cur.hpB = (cur.hpB || 0) + 12 + Math.floor(Math.random() * 19);
       cur.atkB = (cur.atkB || 0) + 4 + Math.floor(Math.random() * 7);
       cur.defB = (cur.defB || 0) + 3 + Math.floor(Math.random() * 7);
       leveled = true;
     }
-    if ((cur.lv || 1) >= 10) cur.pxp = 0;
+    if ((cur.lv || 1) >= 30) cur.pxp = 0;
     setDexEntry(pid, cur);
     return leveled;
   }
@@ -2501,7 +2501,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       setBalls(getBalls() + 2);
       setCandy(getCandy() + 2);
       setStones(getStones() + 1);
-      // Exp. Share: Every caught Pokemon gains +35 XP on Trainer level-up (100 XP => +1 Lv, max Lv.10!)
+      // Exp. Share: Every caught Pokemon gains +35 XP on Trainer level-up (100 XP => +1 Lv, max Lv.30!)
       const lvs = newLv - oldLv;
       DEX.forEach(pk => grantPokemonXP(pk.id, 35 * lvs));
       beep([[523.25,0.08,0],[659.25,0.08,0.08],[783.99,0.08,0.16],[1046.5,0.28,0.24]]);
@@ -4054,7 +4054,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     if (entry && entry.perfect) {
       return { stars: 4, txt: '⭐', label: '풀능력치 100%!', col: '#B45309', perfect: true };
     }
-    const score = (st.hp / 1200) * 0.4 + (st.atk / 320) * 0.3 + (st.def / 280) * 0.3;
+    const score = (st.hp / 1600) * 0.4 + (st.atk / 420) * 0.3 + (st.def / 360) * 0.3;
     const stars = score >= 0.66 ? 3 : (score >= 0.40 ? 2 : (score >= 0.24 ? 1 : 0));
     const label = stars === 3 ? '최강 등급!' : (stars === 2 ? '우수 등급' : (stars === 1 ? '보통 등급' : '성장 필요'));
     const txt = '★'.repeat(stars) + '☆'.repeat(3 - stars);
@@ -4062,13 +4062,13 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     return { stars, txt, label, col, perfect: false };
   }
   function rollLevelUp(cur) {
-    if ((cur.lv || 1) >= 10) return null;
+    if ((cur.lv || 1) >= 30) return null;
     const cpGain = 55 + Math.floor(Math.random() * 41);
     const hpGain = 12 + Math.floor(Math.random() * 19);
     const atkGain = 4 + Math.floor(Math.random() * 7);
     const defGain = 3 + Math.floor(Math.random() * 7);
     cur.count -= 1;
-    cur.lv = Math.min(10, (cur.lv || 1) + 1);
+    cur.lv = Math.min(30, (cur.lv || 1) + 1);
     cur.bestCP = (cur.bestCP || 500) + cpGain;
     cur.hpB = (cur.hpB || 0) + hpGain;
     cur.atkB = (cur.atkB || 0) + atkGain;
@@ -4099,7 +4099,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         <span style="text-align:right;">${val}</span>
       </div>`;
     document.getElementById('modalMeta').innerHTML =
-      `<div style="margin-bottom:6px;">${caught ? `Lv.${e.lv || 1}${(e.lv || 1) < 10 ? ` (XP ${e.pxp || 0}/100)` : ' MAX'} · 보유 중 ×${e.count}` + (e.bestCP ? ` · 최고 ⚡CP ${e.bestCP}` : '') : '아직 잡지 못한 포켓몬이에요 (기본 능력치)'}</div>` +
+      `<div style="margin-bottom:6px;">${caught ? `Lv.${e.lv || 1}${(e.lv || 1) < 30 ? ` (XP ${e.pxp || 0}/100)` : ' MAX'} · 보유 중 ×${e.count}` + (e.bestCP ? ` · 최고 ⚡CP ${e.bestCP}` : '') : '아직 잡지 못한 포켓몬이에요 (기본 능력치)'}</div>` +
       `<div style="display:inline-flex;align-items:center;gap:6px;background:${starInfo.perfect ? 'linear-gradient(135deg,#FEF08A,#FDBA74)' : '#FFFBEB'};border:2px solid ${starInfo.col};border-radius:999px;padding:3px 12px;margin-bottom:8px;font-family:'Jua',sans-serif;font-size:16px;color:${starInfo.col};${starInfo.perfect ? 'box-shadow:0 0 12px rgba(245,158,11,0.75);' : ''}">
         <span style="font-size:19px;letter-spacing:1px;">${starInfo.txt}</span>
         <span style="font-size:13px;">${starInfo.label}</span>
@@ -4119,7 +4119,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
 
     if (caught) {
       const lvPotions = getNum('pkc_lv_potions', 0);
-      if (lvPotions >= 1 && (e.lv || 1) < 10) {
+      if (lvPotions >= 1 && (e.lv || 1) < 30) {
         const potBtn = document.createElement('button');
         potBtn.className = 'btn-evo';
         potBtn.style.background = 'linear-gradient(135deg,#9333EA,#EC4899)';
@@ -4127,9 +4127,9 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         potBtn.addEventListener('click', () => {
           const cur = getDexEntry(p.id);
           const have = getNum('pkc_lv_potions', 0);
-          if (!cur || have < 1 || (cur.lv || 1) >= 10) return;
+          if (!cur || have < 1 || (cur.lv || 1) >= 30) return;
           setNum('pkc_lv_potions', have - 1);
-          cur.lv = Math.min(10, (cur.lv || 1) + 1);
+          cur.lv = Math.min(30, (cur.lv || 1) + 1);
           const cpGain = 55 + Math.floor(Math.random() * 41);
           const hpGain = 12 + Math.floor(Math.random() * 19);
           const atkGain = 4 + Math.floor(Math.random() * 7);
@@ -4147,7 +4147,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         });
         act.appendChild(potBtn);
       }
-      if ((e.count || 0) >= 2 && (e.lv || 1) < 10) {
+      if ((e.count || 0) >= 2 && (e.lv || 1) < 30) {
         const lvBtn = document.createElement('button');
         lvBtn.className = 'btn-evo';
         lvBtn.style.background = 'linear-gradient(135deg,#0EA5E9,#2563EB)';
@@ -4155,7 +4155,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         lvBtn.textContent = `⬆️ 중복 1마리로 레벨업! (Lv.${curLv} → Lv.${curLv + 1} · CP/스탯 랜덤 상승)`;
         lvBtn.addEventListener('click', () => {
           const cur = getDexEntry(p.id);
-          if (!cur || cur.count < 2 || (cur.lv || 1) >= 10) return;
+          if (!cur || cur.count < 2 || (cur.lv || 1) >= 30) return;
           const g = rollLevelUp(cur);
           if (!g) return;
           setDexEntry(p.id, cur);
@@ -4166,13 +4166,13 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
           renderDex();
           openModal(p);
           const metaEl = document.getElementById('modalMeta');
-          if (metaEl) metaEl.insertAdjacentHTML('afterbegin', `<div style="background:#DCFCE7;color:#15803D;border:1.5px solid #22C55E;border-radius:10px;padding:4px 8px;margin-bottom:6px;font-weight:900;font-size:12px;">🎉 Lv.${cur.lv}${cur.lv >= 10 ? ' (MAX!)' : ''}! CP +${g.cpGain} · HP +${g.hpGain} · 공격 +${g.atkGain} · 방어 +${g.defGain}</div>`);
+          if (metaEl) metaEl.insertAdjacentHTML('afterbegin', `<div style="background:#DCFCE7;color:#15803D;border:1.5px solid #22C55E;border-radius:10px;padding:4px 8px;margin-bottom:6px;font-weight:900;font-size:12px;">🎉 Lv.${cur.lv}${cur.lv >= 30 ? ' (MAX!)' : ''}! CP +${g.cpGain} · HP +${g.hpGain} · 공격 +${g.atkGain} · 방어 +${g.defGain}</div>`);
         });
         act.appendChild(lvBtn);
-      } else if ((e.lv || 1) >= 10) {
+      } else if ((e.lv || 1) >= 30) {
         const maxEl = document.createElement('div');
         maxEl.style.cssText = 'text-align:center;font-family:"Jua",sans-serif;font-size:14px;color:#B45309;background:#FEF3C7;border:2px solid #D97706;border-radius:12px;padding:7px;';
-        maxEl.textContent = '👑 최고 레벨 Lv.10 MAX 달성!';
+        maxEl.textContent = '👑 최고 레벨 Lv.30 MAX 달성!';
         act.appendChild(maxEl);
       }
       const pBtn = document.createElement('button');
@@ -4683,7 +4683,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     // Duplicate Pokemon Level-Up grid
     const dupList = document.getElementById('dupLevelList');
     if (dupList) {
-      const dups = DEX.filter(p => { const ee = getDexEntry(p.id); return ee && (ee.count || 0) >= 2 && (ee.lv || 1) < 10; });
+      const dups = DEX.filter(p => { const ee = getDexEntry(p.id); return ee && (ee.count || 0) >= 2 && (ee.lv || 1) < 30; });
       if (!dups.length) {
         dupList.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:16px;color:#64748B;font-weight:700;">아직 중복으로 잡은 포켓몬이 없어요!<br>같은 포켓몬을 2마리 이상 잡으면 여기서 바로 레벨업할 수 있어요!</div>`;
       } else {
@@ -4703,7 +4703,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
             const pid = Number(btn.dataset.dupLv);
             const cur = getDexEntry(pid);
             const pk = DEX_MAP[pid];
-            if (!cur || cur.count < 2 || (cur.lv || 1) >= 10 || !pk) return;
+            if (!cur || cur.count < 2 || (cur.lv || 1) >= 30 || !pk) return;
             const g = rollLevelUp(cur);
             if (!g) return;
             setDexEntry(pid, cur);
@@ -6196,7 +6196,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     if (arTier === 'raid') {
       const bossP = rarePool[Math.floor(Math.random() * rarePool.length)] || DEX[0];
       const bossCP = Math.max(4200, Math.round(avgCP * 1.25));
-      const bossLv = Math.max(4, Math.round(avgLv + 4));
+      const bossLv = Math.min(30, Math.max(4, Math.round(avgLv + 3)));
       const boss = arBuildFighter(bossP, bossLv, bossCP, false, null);
       boss.maxHp = Math.round(boss.maxHp * 3.1);
       boss.hp = boss.maxHp;
@@ -6218,7 +6218,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         usedIds.add(cand.id);
         const scale = multRange[0] + Math.random() * (multRange[1] - multRange[0]);
         const eCP = Math.max(320, Math.round(avgCP * scale));
-        const eLv = Math.max(1, Math.round(avgLv + lvBonus + (Math.random() < 0.4 ? 1 : 0)));
+        const eLv = Math.min(30, Math.max(1, Math.round(avgLv + lvBonus + (Math.random() < 0.4 ? 1 : 0))));
         enemyTeam.push(arBuildFighter(cand, eLv, eCP, false, null));
       }
     }
@@ -6451,12 +6451,12 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         if (arTier === 'raid') { setStones(getStones() + 2); addBallCount('safari', 5); extra = ' · 💎진화의 돌+2 · 🟢사파리볼+5'; }
         else if (arTier === 'boss') { setStones(getStones() + 1); extra = ' · 💎진화의 돌 +1'; }
         else if (arTier === 'mid') { addBallCount('normal', 1); extra = ' · 🔴몬스터볼 +1'; }
-        // Level up every team member that fought together (no duplicate consumed, max Lv.10!)
+        // Level up every team member that fought together (no duplicate consumed, max Lv.30!)
         const lvUpNames = [];
         arState.myTeam.forEach(f => {
           const cur = getDexEntry(f.p.id);
-          if (!cur || (cur.lv || 1) >= 10) return;
-          cur.lv = Math.min(10, (cur.lv || 1) + 1);
+          if (!cur || (cur.lv || 1) >= 30) return;
+          cur.lv = Math.min(30, (cur.lv || 1) + 1);
           cur.bestCP = (cur.bestCP || 500) + 55 + Math.floor(Math.random() * 41);
           cur.hpB = (cur.hpB || 0) + 12 + Math.floor(Math.random() * 19);
           cur.atkB = (cur.atkB || 0) + 4 + Math.floor(Math.random() * 7);
