@@ -671,6 +671,27 @@
     content: 'M'; position: absolute; top: 3px; font-family: 'Jua', sans-serif;
     font-size: 12px; color: #FFFFFF; text-shadow: 0 1px 2px rgba(0,0,0,0.5);
   }
+  .rolling-ball.tier-gold {
+    background: linear-gradient(180deg, #FEF08A 0%, #F59E0B 32%, #D97706 47%, #1E293B 47%, #1E293B 55%, #FFFBEB 55%, #FDE68A 100%);
+    box-shadow: 0 0 22px rgba(250,204,21,0.95), 0 0 8px rgba(245,158,11,0.9), 0 7px 10px rgba(0,0,0,0.28);
+    border-color: #92400E;
+    animation: ballShineGold 1.2s ease-in-out infinite alternate;
+  }
+  @keyframes ballShineGold {
+    from { box-shadow: 0 0 14px rgba(250,204,21,0.75), 0 7px 10px rgba(0,0,0,0.25); }
+    to   { box-shadow: 0 0 28px rgba(253,224,71,1), 0 0 12px rgba(245,158,11,0.95), 0 7px 10px rgba(0,0,0,0.28); }
+  }
+  .rolling-ball.tier-rainbow {
+    background: linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0) 47%, #1E293B 47%, #1E293B 55%, #FFFFFF 55%, #FFFFFF 100%),
+                conic-gradient(#EF4444, #F59E0B, #FACC15, #22C55E, #3B82F6, #8B5CF6, #EC4899, #EF4444);
+    box-shadow: 0 0 24px rgba(236,72,153,0.9), 0 0 16px rgba(59,130,246,0.85), 0 7px 10px rgba(0,0,0,0.28);
+    border-color: #1E293B;
+    animation: ballShineRainbow 1.8s linear infinite;
+  }
+  @keyframes ballShineRainbow {
+    0%   { filter: hue-rotate(0deg) saturate(1.2); }
+    100% { filter: hue-rotate(360deg) saturate(1.2); }
+  }
   .forest-wrap.reg-beach {
     background: linear-gradient(180deg, #38BDF8 0%, #BAE6FD 42%, #FDE68A 42%, #F59E0B 100%);
   }
@@ -1739,8 +1760,12 @@
   let busy = false;
 
   let currentCP = 100;
-  function rollPokemonCP(p) {
-    if (p.mega || p.legend) return Math.floor(4000 + Math.random() * 2000);
+  let encounterTier = 'normal';
+  function rollPokemonCP(p, tier) {
+    if (p.mega || p.legend || tier === 'gold' || tier === 'rainbow') return Math.floor(4000 + Math.random() * 2000);
+    if (tier === 'ultra') return Math.floor(1800 + Math.random() * 1201);   // 1,800~3,000
+    if (tier === 'super') return Math.floor(800 + Math.random() * 1000);    // 800~1,799
+    if (tier === 'normal') return Math.floor(10 + Math.random() * 791);     // 10~800
     if (p.evoFrom && !(EVO_TO[p.id] && EVO_TO[p.id].length)) return Math.floor(650 + Math.random() * 1751);
     return Math.floor(10 + Math.random() * 1391);
   }
@@ -1797,7 +1822,7 @@
     else if (currentPoke.type1 === '고스트' || currentPoke.type1 === '바위' || currentPoke.type1 === '악') screen.className = 'screen cave';
     else screen.className = 'screen forest';
 
-    currentCP = rollPokemonCP(currentPoke);
+    currentCP = rollPokemonCP(currentPoke, encounterTier);
     document.getElementById('pokeName').textContent = (isShiny ? '✨ ' : '') + currentPoke.name;
     const tEl = document.getElementById('pokeType');
     tEl.textContent = `${currentPoke.type1}${currentPoke.type2 ? '·' + currentPoke.type2 : ''} · ⚡CP ${currentCP}`;
@@ -4011,7 +4036,8 @@
     renderObstacles();
     spawnForestBalls();
   }
-  function showBattle(poke) {
+  function showBattle(poke, tier) {
+    encounterTier = tier || 'normal';
     forestView.style.display = 'none';
     battleWrap.classList.add('is-open');
     battleWrap.style.display = '';
@@ -4039,22 +4065,25 @@
     if (genFilter === 'featured') base = base.filter(p => p.localImg);
     else if (genFilter !== 'all') base = base.filter(p => String(p.gen) === genFilter);
     const rt = REGION_TYPES[currentRegion];
-    if (rt && tier !== 'master') {
+    if (rt && tier !== 'gold' && tier !== 'rainbow' && tier !== 'master') {
       const regMatched = base.filter(p => rt.includes(p.type1) || rt.includes(p.type2));
       if (regMatched.length >= 6) base = regMatched;
     }
     if (!base.length) base = spriteBackendOk ? DEX : DEX.filter(p => p.localImg);
     const safePool = (arr) => arr.length ? arr : base;
     let out = base;
-    if (tier === 'master') {
+    if (tier === 'gold') {
+      out = safePool((spriteBackendOk ? DEX : base).filter(p => p.mega && (spriteBackendOk || p.localImg)));
+    }
+    else if (tier === 'rainbow') {
+      out = safePool((spriteBackendOk ? DEX : base).filter(p => p.legend && (spriteBackendOk || p.localImg)));
+    }
+    else if (tier === 'master') {
       if (Math.random() < 0.30) out = safePool((spriteBackendOk ? DEX : base).filter(p => p.mega && (spriteBackendOk || p.localImg)));
       else out = safePool((spriteBackendOk ? DEX : base).filter(p => p.legend && (spriteBackendOk || p.localImg)));
     }
     else if (tier === 'ultra') {
-      const r = Math.random();
-      if (r < 0.20) out = safePool((spriteBackendOk ? DEX : base).filter(p => p.mega && (spriteBackendOk || p.localImg)));
-      else if (r < 0.35) out = safePool((spriteBackendOk ? DEX : base).filter(p => p.legend && (spriteBackendOk || p.localImg)));
-      else out = base.filter(p => !p.legend && !p.mega && p.evoFrom && !(EVO_TO[p.id] && EVO_TO[p.id].length));
+      out = base.filter(p => !p.legend && !p.mega && p.evoFrom && !(EVO_TO[p.id] && EVO_TO[p.id].length));
     }
     else if (tier === 'super') out = base.filter(p => !p.legend && p.evoFrom);
     else out = base.filter(p => !p.legend && !p.evoFrom);
@@ -4067,10 +4096,11 @@
 
   function rollOneTier() {
     const r = Math.random();
-    if (r < 0.06) return 'master';
-    if (r < 0.20) return 'ultra';
-    if (r < 0.50) return 'super';
-    return 'normal';
+    if (r < 0.15) return 'gold';     // 15%: 골드볼 -> 메가진화 확정! (CP 4,000~5,999)
+    if (r < 0.25) return 'rainbow';  // 10%: 레인보우볼 -> 전설·환상 확정! (CP 4,000~5,999)
+    if (r < 0.37) return 'ultra';    // 12%: 하이퍼볼 -> CP 1,800~3,000
+    if (r < 0.60) return 'super';    // 23%: 수퍼볼 -> CP 800~1,799
+    return 'normal';                 // 40%: 몬스터볼 -> CP 10~800
   }
 
   function makeBallObj(tier) {
@@ -4121,7 +4151,7 @@
     beep([[523.25,0.08,0],[659.25,0.08,0.06],[783.99,0.14,0.12]]);
     setTimeout(() => {
       bumpFlash.classList.remove('on');
-      showBattle(ballObj.poke);
+      showBattle(ballObj.poke, ballObj.tier);
     }, 240);
   }
 
