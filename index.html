@@ -3674,8 +3674,14 @@
     forestView.appendChild(mkPortal('right', `${REGION_LABEL[nextReg]} ➡️`, nextReg));
     forestView.appendChild(mkPortal('left', `⬅️ ${REGION_LABEL[prevReg]}`, prevReg));
 
-    // 4) Interactive obstacles
-    (REGION_OBS[currentRegion] || REGION_OBS.forest).forEach(o => {
+    // 4) Interactive obstacles (12 base + 6 extra playful cover obstacles = 18 per map!)
+    const baseObs = REGION_OBS[currentRegion] || REGION_OBS.forest;
+    const extraEmoji = baseObs.map(x => x.e);
+    const extraSpots = [
+      {x:30,y:38},{x:50,y:36},{x:70,y:38},
+      {x:30,y:64},{x:52,y:72},{x:68,y:62}
+    ].map((pt, i) => ({ x: pt.x, y: pt.y, e: extraEmoji[i % extraEmoji.length] }));
+    [...baseObs, ...extraSpots].forEach(o => {
       const el = document.createElement('div');
       el.className = 'forest-obs';
       el.style.left = `${o.x}%`;
@@ -4039,20 +4045,20 @@
     if (dx || dy) moveTrainerTo(tx + dx, ty + dy);
 
     forestBalls.forEach(b => {
-      // Flee playfully when trainer gets close!
+      // Flee playfully when trainer chases close! (Fun & catchable: max 0.88 < trainer 1.4)
       const ddx = b.x - tx;
       const ddy = b.y - ty;
       const dist = Math.hypot(ddx, ddy);
-      if (dist < 22 && dist > 0.1) {
-        b.vx += (ddx / dist) * 0.08;
-        b.vy += (ddy / dist) * 0.08;
-      } else if (Math.random() < 0.025) {
-        b.vx += (Math.random() - 0.5) * 0.35;
-        b.vy += (Math.random() - 0.5) * 0.35;
+      if (dist < 28 && dist > 0.1) {
+        b.vx += (ddx / dist) * 0.13;
+        b.vy += (ddy / dist) * 0.13;
+      } else if (Math.random() < 0.03) {
+        b.vx += (Math.random() - 0.5) * 0.42;
+        b.vy += (Math.random() - 0.5) * 0.42;
       }
-      // Clamp speed
+      // Clamp speed (fun dodge, never impossible!)
       const sp = Math.hypot(b.vx, b.vy);
-      if (sp > 0.65) { b.vx = (b.vx / sp) * 0.65; b.vy = (b.vy / sp) * 0.65; }
+      if (sp > 0.88) { b.vx = (b.vx / sp) * 0.88; b.vy = (b.vy / sp) * 0.88; }
 
       const nx = b.x + b.vx;
       const ny = b.y + b.vy;
