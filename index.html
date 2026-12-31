@@ -6033,6 +6033,8 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     document.getElementById('arHealBtn').textContent = `💖 회복 (${arState.healLeft})`;
     arSetTurnUI(true);
     document.body.classList.add('arena-fs');
+    const stBtn = document.getElementById('arStartBtn');
+    if (stBtn) stBtn.textContent = '🔄 같은 팀으로 재도전!';
     document.getElementById('arLog').textContent = `⚔️ 3 vs 3 팀 배틀 시작! 1번 ${arState.myP.name} vs ${arState.enemyP.name}!`;
   }
   function arEnemyTurn() {
@@ -6080,6 +6082,8 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         }
         arState.active = false;
         arSetTurnUI(false);
+        const stBtnL = document.getElementById('arStartBtn');
+        if (stBtnL) stBtnL.textContent = '👥 팀 다시 골라 새 배틀!';
         log.textContent = `💦 3마리 모두 쓰러졌어요! 레벨업하거나 조합을 바꿔 도전해요!`;
         beep([[240,0.15,0,'sawtooth'],[170,0.22,0.14,'sawtooth']]);
         arBusy = false;
@@ -6172,6 +6176,8 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         }
         arState.active = false;
         arSetTurnUI(false);
+        const stBtnW = document.getElementById('arStartBtn');
+        if (stBtnW) stBtnW.textContent = '👥 팀 다시 골라 새 배틀!';
         const wins = getNum('pkc_battle_wins', 0) + 1;
         setNum('pkc_battle_wins', wins);
         document.getElementById('arenaWinBadge').textContent = `🏆 누적 승리 ${wins}회`;
@@ -6260,9 +6266,20 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
   document.getElementById('arSpBtn')?.addEventListener('click', () => arTurn('sp'));
   document.getElementById('arDefBtn')?.addEventListener('click', () => arTurn('def'));
   document.getElementById('arHealBtn')?.addEventListener('click', () => arTurn('heal'));
-  document.getElementById('arStartBtn')?.addEventListener('click', startArenaBattle);
+  document.getElementById('arStartBtn')?.addEventListener('click', () => {
+    if (arState && !arState.active && document.body.classList.contains('arena-fs')) {
+      document.body.classList.remove('arena-fs');
+      const stBtn = document.getElementById('arStartBtn');
+      if (stBtn) stBtn.textContent = '⚔️ 새 배틀 시작!';
+      renderArena();
+      return;
+    }
+    startArenaBattle();
+  });
   document.getElementById('arExitBtn')?.addEventListener('click', () => {
     document.body.classList.remove('arena-fs');
+    const stBtn = document.getElementById('arStartBtn');
+    if (stBtn) stBtn.textContent = '⚔️ 새 배틀 시작!';
     renderArena();
   });
 
