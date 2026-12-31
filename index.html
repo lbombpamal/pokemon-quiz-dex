@@ -1966,7 +1966,7 @@
     return Math.floor(10 + Math.random() * 1391);
   }
   function getCatchPct(ballId, cp) {
-    if (ballId === 'master') return 100;
+    if (ballId === 'master') return 70;
     const lerp = (a, b, t) => Math.round(a + (b - a) * Math.max(0, Math.min(1, t)));
     if (cp <= 500) {
       const t = cp / 500;
