@@ -8365,7 +8365,15 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       arSetBar(document.getElementById('arMyHpBar'), document.getElementById('arMyHpTxt'), curMe.hp, curMe.maxHp);
       document.getElementById('arHealBtn').textContent = `💖 회복 (${arState.healLeft})`;
       arSpawnDmg('arMySpriteWrap', `+${healAmt} 💖`, '#4ADE80');
-      log.textContent = `${curMe.p.name}이(가) HP를 ${healAmt} 회복했어요!`;
+      // Opponent recovers 50% of the amount our team healed!
+      const enHeal = Math.max(1, Math.round(healAmt * 0.50));
+      if (curEn && curEn.hp > 0) {
+        curEn.hp = Math.min(curEn.maxHp, curEn.hp + enHeal);
+        arState.enemyHp = curEn.hp;
+        arSetBar(document.getElementById('arEnemyHpBar'), document.getElementById('arEnemyHpTxt'), curEn.hp, curEn.maxHp);
+        arSpawnDmg('arEnemySpriteWrap', `+${enHeal} 💖`, '#86EFAC');
+      }
+      log.textContent = `${curMe.p.name}이(가) HP +${healAmt} 회복! (상대도 50%인 +${enHeal} 같이 회복!)`;
       beep([[523.25,0.08,0,'sine'],[783.99,0.12,0.07,'sine']]);
       setTimeout(arEnemyTurn, 620);
       return;
