@@ -1256,8 +1256,28 @@
     }
 
 /* === Epic Mega Evolution Effect === */
+.mega-awakened-img, .mega-awakened-wrap img {
+  filter: drop-shadow(0 0 8px rgba(236,72,153,0.92)) drop-shadow(0 0 16px rgba(168,85,247,0.85)) saturate(1.28) contrast(1.08) !important;
+  transform: scale(1.1);
+  animation: megaAuraFloat 2.2s ease-in-out infinite;
+}
+@keyframes megaAuraFloat {
+  0%, 100% { filter: drop-shadow(0 0 8px rgba(236,72,153,0.9)) drop-shadow(0 0 14px rgba(168,85,247,0.8)) saturate(1.25); }
+  50% { filter: drop-shadow(0 0 14px rgba(250,204,21,0.95)) drop-shadow(0 0 22px rgba(56,189,248,0.9)) saturate(1.38); }
+}
+.mega-fx-before-img {
+  position: absolute; width: 170px; height: 170px; object-fit: contain; z-index: 3;
+  animation: megaBeforeMorph 0.9s ease-in both;
+  filter: drop-shadow(0 0 18px #FFF);
+}
+@keyframes megaBeforeMorph {
+  0% { transform: scale(1); opacity: 1; filter: brightness(1) drop-shadow(0 0 10px #A855F7); }
+  55% { transform: scale(1.18); opacity: 1; filter: brightness(2.6) drop-shadow(0 0 32px #F472B6); }
+  85% { transform: scale(0.45); opacity: 0.9; filter: brightness(8) drop-shadow(0 0 50px #FFF); }
+  100% { transform: scale(0.15); opacity: 0; }
+}
 .mega-fx-overlay {
-  position: fixed; inset: 0; z-index: 9999;
+  position: fixed; inset: 0; z-index: 999999;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   background: radial-gradient(circle at 50% 45%, #581C87 0%, #1E1B4B 48%, #090418 100%);
   overflow: hidden; animation: megaBgIn 0.28s ease-out both;
@@ -1341,10 +1361,9 @@
 }
 .mega-fx-title {
   position: relative; z-index: 5; margin-top: 18px;
-  font-family: 'Black Han Sans', 'Jua', sans-serif; font-size: clamp(26px, 7vw, 38px);
-  background: linear-gradient(90deg, #FDE047, #F472B6, #38BDF8, #FDE047);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 3px 12px rgba(236,72,153,0.7));
+  font-family: 'Black Han Sans', 'Jua', sans-serif; font-size: clamp(28px, 7vw, 40px);
+  color: #FDE047;
+  text-shadow: 0 0 16px rgba(236,72,153,0.95), 0 0 32px rgba(168,85,247,0.9), 0 3px 0 #4C1D95;
   animation: megaTextIn 0.55s 0.9s cubic-bezier(0.2, 1.35, 0.4, 1) both;
 }
 .mega-fx-sub {
@@ -4662,6 +4681,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       const primalBadge = p.primal ? `<span class="dex-shiny-tag" style="background:linear-gradient(135deg,${p.id === 10077 ? '#0284C7,#2563EB' : '#DC2626,#EA580C'});color:#FFF;left:auto;right:4px;top:auto;bottom:4px;">원시</span>` : '';
       const formBadge = p.form ? `<span class="dex-shiny-tag" style="background:linear-gradient(135deg,#6366F1,#A855F7);color:#FFF;left:auto;right:4px;top:auto;bottom:4px;">폼</span>` : '';
       slot.innerHTML = `${showAsShiny ? '<span class="dex-shiny-tag">✨이로치</span>' : ''}${cardSt ? `<span style="position:absolute;left:4px;bottom:4px;font-size:${cardSt.perfect ? '14px' : '10px'};letter-spacing:-1px;color:${cardSt.col};background:${cardSt.perfect ? 'linear-gradient(135deg,#FEF08A,#FDE047)' : 'rgba(255,255,255,0.9)'};${cardSt.perfect ? 'border:1.5px solid #D97706;box-shadow:0 0 8px rgba(250,204,21,0.9);' : ''}border-radius:6px;padding:0 3px;font-weight:900;z-index:2;">${cardSt.txt}</span>` : ''}${primalBadge}${formBadge}${(e && e.megaAwakened) ? '<span class="dex-shiny-tag" style="background:linear-gradient(135deg,#7C3AED,#EC4899);color:#FFF;left:auto;right:4px;top:4px;">🧬메가</span>' : ''}${p.gmax ? '<span class="dex-shiny-tag" style="background:linear-gradient(135deg,#DB2777,#7E22CE);color:#FFF;left:auto;right:4px;top:auto;bottom:4px;">거다이</span>' : ''}${p.fused ? '<span class="dex-shiny-tag" style="background:linear-gradient(135deg,#F97316,#EC4899);color:#FFF;left:auto;right:4px;top:auto;bottom:4px;">합체</span>' : ''}${p.legend && !p.fused && !p.gmax && !p.primal ? '<span class="dex-crown">👑</span>' : ''}${caught ? `<span class="dex-badge">Lv.${e.lv || 1} ×${e.count}</span>` : ''}`;
+      if (e && e.megaAwakened) thumb.classList.add('mega-awakened-wrap');
       slot.appendChild(thumb);
       const num = document.createElement('div'); num.className = 'dex-num'; num.textContent = `No.${String(p.id).padStart(4,'0')}`;
       const nm = document.createElement('div'); nm.className = 'dex-name'; nm.textContent = (showAsShiny ? '✨ ' : '') + (forceShiny ? '이로치 ' : '') + p.name;
@@ -4739,7 +4759,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     const e = getDexEntry(p.id);
     const caught = !!(e && e.count > 0);
     const modalShiny = !!(forceShiny || (e && e.shiny));
-    document.getElementById('modalImg').innerHTML = pokemonVisualHTML(p, modalShiny);
+    const _mImgEl = document.getElementById('modalImg'); _mImgEl.innerHTML = pokemonVisualHTML(p, modalShiny); _mImgEl.classList.toggle('mega-awakened-wrap', !!(e && e.megaAwakened));
     document.getElementById('modalNum').textContent = `No.${String(p.id).padStart(4,'0')} · ${p.gen}세대`;
     document.getElementById('modalName').textContent = (forceShiny ? '✨ 이로치 ' : '') + p.name;
     document.getElementById('modalTags').innerHTML =
@@ -4869,7 +4889,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
           document.getElementById('modalBg').classList.remove('open');
           updateHud();
           renderDex();
-          playEvolutionPopup(p, target);
+          if (target.mega || target.primal) { playMegaAwakenPopup(p, te.shiny, target); } else { playEvolutionPopup(p, target); }
         });
         act.appendChild(eBtn);
 
@@ -4893,13 +4913,14 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
           document.getElementById('modalBg').classList.remove('open');
           updateHud();
           renderDex();
-          playEvolutionPopup(p, target);
+          if (target.mega || target.primal) { playMegaAwakenPopup(p, te.shiny, target); } else { playEvolutionPopup(p, target); }
         });
         act.appendChild(sBtn);
       });
 
       // Universal Mega Evolution for ALL Pokemon!
-      if (!p.mega && !(e && e.megaAwakened)) {
+      const hasOfficialMega = (typeof MEGA_DATA !== 'undefined') && MEGA_DATA.some(m => m.evoFrom === p.id);
+      if (!p.mega && !p.primal && !hasOfficialMega && !(e && e.megaAwakened)) {
         const doUniversalMega = (costKind) => {
           if (costKind === 'stone') {
             if (getStones() < 1) { mStoneBtn.textContent = `진화의 돌이 없어요! (레벨업하면 +1개)`; return; }
@@ -5165,12 +5186,24 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
   applyAccUI();
 
 
-  function playMegaAwakenPopup(poke, forceShiny) {
+  function playMegaAwakenPopup(poke, forceShiny, toPoke) {
     const old = document.getElementById('megaFxOverlay');
     if (old) old.remove();
-    const e = getDexEntry(poke.id);
-    const useShiny = !!(forceShiny || (e && e.shiny));
-    const imgUrl = useShiny ? getShinySpriteUrl(poke) : poke.img;
+    const isRealForm = !!(toPoke && toPoke.id !== poke.id);
+    const e = getDexEntry(isRealForm ? toPoke.id : poke.id);
+    const fe = getDexEntry(poke.id);
+    const useShiny = !!(forceShiny || (e && e.shiny) || (fe && fe.shiny));
+    const beforeImg = (fe && fe.shiny) ? getShinySpriteUrl(poke) : poke.img;
+    const afterPoke = isRealForm ? toPoke : poke;
+    const afterImg = useShiny ? getShinySpriteUrl(afterPoke) : afterPoke.img;
+    const isPrimal = !!(isRealForm && toPoke.primal);
+    const titleText = isPrimal ? '🌊 원시회귀 각성!' : '🧬 메가진화 각성!';
+    const subText = isRealForm
+      ? `${useShiny ? '✨ 이로치 ' : ''}${poke.name} → <b>${toPoke.name}</b>`
+      : `${useShiny ? '✨ 이로치 ' : ''}${poke.name} → <b>메가 ${poke.name}</b>`;
+    const statText = isRealForm
+      ? (isPrimal ? '원시 파워 해방! 최상위 스탯 적용' : '공식 메가 폼 변신 완료! 최강 파워 적용')
+      : '메가 오라 변신! CP +1,200 · HP +90 · 공격 +28 · 방어 +22';
     const ov = document.createElement('div');
     ov.id = 'megaFxOverlay';
     ov.className = 'mega-fx-overlay mega-fx-shake';
@@ -5188,13 +5221,14 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       <div class="mega-fx-ring r2"></div>
       <div class="mega-fx-flash"></div>
       <div class="mega-fx-core">
-        <div class="mega-fx-symbol">🧬</div>
+        <div class="mega-fx-symbol">${isPrimal ? '💎' : '🧬'}</div>
         ${sparksHTML}
-        <img class="mega-fx-img${useShiny ? ' shiny' : ''}" src="${imgUrl}" alt="${poke.name}">
+        <img class="mega-fx-before-img" src="${beforeImg}" alt="${poke.name}">
+        <img class="mega-fx-img${useShiny ? ' shiny' : ''}${isRealForm ? '' : ' mega-awakened-img'}" src="${afterImg}" alt="${afterPoke.name}">
       </div>
-      <div class="mega-fx-title">🧬 메가진화 각성!</div>
-      <div class="mega-fx-sub">${useShiny ? '✨ 이로치 ' : ''}${poke.name} → <b>메가 ${poke.name}</b></div>
-      <div class="mega-fx-stats">CP +1,200 · HP +90 · 공격 +28 · 방어 +22</div>
+      <div class="mega-fx-title">${titleText}</div>
+      <div class="mega-fx-sub">${subText}</div>
+      <div class="mega-fx-stats">${statText}</div>
       <button type="button" class="mega-fx-btn">최고예요! ✦</button>
     `;
     const close = () => ov.remove();
@@ -5336,7 +5370,8 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     });
     const megaCandidates = DEX.filter(p => {
       const e = getDexEntry(p.id);
-      return !!(e && e.count >= 1 && !p.mega && !e.megaAwakened);
+      const hasOffMega = (typeof MEGA_DATA !== 'undefined') && MEGA_DATA.some(m => m.evoFrom === p.id);
+      return !!(e && e.count >= 1 && !p.mega && !p.primal && !hasOffMega && !e.megaAwakened);
     }).slice(0, 24);
     const megaCardsHTML = megaCandidates.map(p => `
       <div style="background:linear-gradient(135deg,#FAF5FF,#FDF2F8);border:2.5px solid #9333EA;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px;align-items:center;">
@@ -5413,8 +5448,8 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
           setCoins(getCoins() + evoCoin);
           addXP(evoXp);
           msgEl.textContent = `✨ ${target.primal ? '원시회귀' : '진화'} 대성공! ${te.shiny ? '✨이로치 ' : ''}${target.name} 등록! (+${evoXp}XP · 🪙+${evoCoin}${!target.legend ? ' 2배 보너스!' : ''})`;
-          updateHud(); renderShop();
-          playEvolutionPopup(fromPoke, target);
+          updateHud(); renderShop(); renderDex();
+          if (target.mega || target.primal) { playMegaAwakenPopup(fromPoke, te.shiny, target); } else { playEvolutionPopup(fromPoke, target); }
         });
       });
       evoList.querySelectorAll('[data-evo-candy]').forEach(btn => {
@@ -5433,8 +5468,8 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
           setDexEntry(tid, te);
           setPartnerId(tid); addXP(60);
           msgEl.textContent = `✨ 사탕 ${target.primal ? '원시회귀' : '진화'} 대성공! ${te.shiny ? '✨이로치 ' : ''}${target.name}이(가) 도감에 등록됐어요! (+60XP)`;
-          updateHud(); renderShop();
-          playEvolutionPopup(fromPoke, target);
+          updateHud(); renderShop(); renderDex();
+          if (target.mega || target.primal) { playMegaAwakenPopup(fromPoke, te.shiny, target); } else { playEvolutionPopup(fromPoke, target); }
         });
       });
     }
