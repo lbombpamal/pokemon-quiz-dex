@@ -1692,13 +1692,27 @@
 
     <input class="search-input" id="dexSearch" type="text" placeholder="포켓몬 이름이나 번호 검색 (예: 피카츄, 25, 뮤츠)">
 
+    <div class="selector-row" id="dexRegionBar" style="margin-bottom:6px;gap:5px;">
+      <button class="seg-btn active" data-region="all" type="button" style="border-color:#0F172A;">🌍 전체</button>
+      <button class="seg-btn" data-region="1" type="button">관동</button>
+      <button class="seg-btn" data-region="2" type="button">성도</button>
+      <button class="seg-btn" data-region="3" type="button">호연</button>
+      <button class="seg-btn" data-region="4" type="button">신오</button>
+      <button class="seg-btn" data-region="5" type="button">하나</button>
+      <button class="seg-btn" data-region="6" type="button">칼로스</button>
+      <button class="seg-btn" data-region="7" type="button">알로라</button>
+      <button class="seg-btn" data-region="8" type="button">가라르</button>
+      <button class="seg-btn" data-region="hisui" type="button" style="border-color:#0D9488;color:#115E59;">🏔️ 히스이</button>
+      <button class="seg-btn" data-region="9" type="button">팔데아</button>
+      <button class="seg-btn" id="dexShowShinyPairsBtn" type="button" style="border-color:#CA8A04;background:#FEF9C3;color:#854D0E;">✨ 이로치 같이: OFF</button>
+    </div>
     <div class="selector-row" id="dexTypeFilter">
       <button class="seg-btn active" data-type="all" type="button">전체</button>
       <button class="seg-btn" data-type="shiny" id="dexShinyTabBtn" type="button" style="border-color:#CA8A04;background:#FEF9C3;color:#854D0E;">✨ 이로치 (0)</button>
       <button class="seg-btn" data-type="fused" id="dexFusedTabBtn" type="button" style="border-color:#EA580C;background:#FFEDD5;color:#9A3412;">🔥 합체 (0/6)</button>
       <button class="seg-btn" data-type="gmax" id="dexGmaxTabBtn" type="button" style="border-color:#DB2777;background:#FCE7F3;color:#9D174D;">🌋 거다이맥스 (0/34)</button>
       <button class="seg-btn" data-type="primal" id="dexPrimalTabBtn" type="button" style="border-color:#0284C7;background:linear-gradient(135deg,#E0F2FE,#FEE2E2);color:#0C4A6E;">🌊 원시 (0/2)</button>
-      <button class="seg-btn" data-type="form" id="dexFormTabBtn" type="button" style="border-color:#6366F1;background:linear-gradient(135deg,#EEF2FF,#F5D0FE);color:#312E81;">🌀 폼 (0/80)</button>
+      <button class="seg-btn" data-type="form" id="dexFormTabBtn" type="button" style="border-color:#6366F1;background:linear-gradient(135deg,#EEF2FF,#F5D0FE);color:#312E81;">🌀 폼 (0/82)</button>
       <button class="seg-btn" data-type="mega" type="button">🧬 메가진화 (48)</button>
       <button class="seg-btn" data-type="caught" type="button">잡은 것만</button>
       <button class="seg-btn" data-type="legend" type="button">전설·환상</button>
@@ -1918,7 +1932,8 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
 
   // Regional & Alternate Forms (80 verified PokeAPI official + shiny artwork)
   const FORM_DATA = [
-    [10091, "알로라 레트라", 7, "악", "노말", 0, false],
+    [10091, "알로라 꼬렛", 7, "악", "노말", 0, false],
+    [10092, "알로라 레트라", 7, "악", "노말", 10091, false],
     [10100, "알로라 라이츄", 7, "전기", "에스퍼", 0, false],
     [10101, "알로라 모래두지", 7, "얼음", "강철", 0, false],
     [10102, "알로라 고지", 7, "얼음", "강철", 10101, false],
@@ -1952,6 +1967,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     [10175, "가라르 직구리", 8, "악", "노말", 10174, false],
     [10176, "가라르 달막화", 8, "얼음", "", 0, false],
     [10177, "가라르 불비달마", 8, "얼음", "", 10176, false],
+    [10178, "가라르 불비달마(달마모드)", 8, "얼음", "불꽃", 10176, false],
     [10179, "가라르 데스마스", 8, "땅", "강철", 0, false],
     [10180, "가라르 메더", 8, "땅", "강철", 0, false],
     [10229, "히스이 가디", 8, "불꽃", "바위", 0, false],
@@ -2003,7 +2019,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     DEX.push({
       id: a[0], name: a[1], gen: a[2],
       type1: a[3], type2: a[4], evoFrom: a[5],
-      legend: !!a[6], mega: false, fused: false, gmax: false, primal: false, form: true,
+      legend: !!a[6], mega: false, fused: false, gmax: false, primal: false, form: true, hisui: a[1].startsWith('히스이'),
       localImg: false,
       img: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${a[0]}.png`
     });
@@ -4326,6 +4342,8 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
 
   // ===== POKEDEX TAB (Queue-loaded so all 1,025 official images fill cleanly with zero blanks!) =====
   let dexFilter = 'all';
+  let dexRegionFilter = 'all';
+  let dexShowShinyPairs = false;
   let dexLimit = 60;
   let dexGenToken = 0;
 
@@ -4413,7 +4431,30 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       formBtn.textContent = `🌀 폼 (${formCaught}/${FORM_DATA.length})`;
     }
 
+
+    const regionMatches = (x, rv) => {
+      if (rv === 'all') return true;
+      if (rv === 'hisui') return !!x.hisui;
+      if (rv === '8') return x.gen === 8 && !x.hisui;
+      return String(x.gen) === rv;
+    };
+    const REGION_LABELS = { all:'🌍 전체', '1':'관동', '2':'성도', '3':'호연', '4':'신오', '5':'하나', '6':'칼로스', '7':'알로라', '8':'가라르', hisui:'🏔️ 히스이', '9':'팔데아' };
+    document.querySelectorAll('#dexRegionBar .seg-btn[data-region]').forEach(rb => {
+      const rv = rb.dataset.region;
+      const list = DEX.filter(x => regionMatches(x, rv));
+      const got = list.filter(x => (getDexEntry(x.id)?.count || 0) > 0).length;
+      rb.textContent = `${REGION_LABELS[rv] || rv} (${got}/${list.length})`;
+      rb.classList.toggle('active', dexRegionFilter === rv);
+    });
+    const shinyPairBtn = document.getElementById('dexShowShinyPairsBtn');
+    if (shinyPairBtn) {
+      shinyPairBtn.textContent = dexShowShinyPairs ? '✨ 이로치 같이: ON' : '✨ 이로치 같이: OFF';
+      shinyPairBtn.style.background = dexShowShinyPairs ? 'linear-gradient(135deg,#FDE047,#F59E0B)' : '#FEF9C3';
+      shinyPairBtn.style.color = dexShowShinyPairs ? '#78350F' : '#854D0E';
+    }
+
     const filtered = DEX.filter(p => {
+      if (!regionMatches(p, dexRegionFilter)) return false;
       if (q && !p.name.toLowerCase().includes(q) && !String(p.id).includes(q)) return false;
       const e = getDexEntry(p.id);
       if (dexFilter === 'shiny') return !!(e && e.shiny);
@@ -4450,6 +4491,14 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       if (allFormItems.length > visibleItems.length) {
         slotMoreCount = allFormItems.length - visibleItems.length;
       }
+    } else if (dexShowShinyPairs) {
+      const allPairItems = [];
+      filtered.forEach(p => {
+        allPairItems.push({ p, forceShiny: false });
+        allPairItems.push({ p, forceShiny: true });
+      });
+      allPairItems.slice(0, dexLimit).forEach(it => visibleItems.push(it));
+      if (allPairItems.length > visibleItems.length) slotMoreCount = allPairItems.length - visibleItems.length;
     } else {
       filtered.slice(0, dexLimit).forEach(p => visibleItems.push({ p, forceShiny: false }));
     }
@@ -4484,7 +4533,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       const cardSt = caught ? getStatStars(getPokemonStats(p, e.lv || 1, e.bestCP || 0, e), e) : null;
       const primalBadge = p.primal ? `<span class="dex-shiny-tag" style="background:linear-gradient(135deg,${p.id === 10077 ? '#0284C7,#2563EB' : '#DC2626,#EA580C'});color:#FFF;left:auto;right:4px;top:auto;bottom:4px;">원시</span>` : '';
       const formBadge = p.form ? `<span class="dex-shiny-tag" style="background:linear-gradient(135deg,#6366F1,#A855F7);color:#FFF;left:auto;right:4px;top:auto;bottom:4px;">폼</span>` : '';
-      slot.innerHTML = `${showAsShiny ? '<span class="dex-shiny-tag">✨이로치</span>' : ''}${cardSt ? `<span style="position:absolute;left:4px;bottom:4px;font-size:${cardSt.perfect ? '14px' : '10px'};letter-spacing:-1px;color:${cardSt.col};background:${cardSt.perfect ? 'linear-gradient(135deg,#FEF08A,#FDE047)' : 'rgba(255,255,255,0.9)'};${cardSt.perfect ? 'border:1.5px solid #D97706;box-shadow:0 0 8px rgba(250,204,21,0.9);' : ''}border-radius:6px;padding:0 3px;font-weight:900;z-index:2;">${cardSt.txt}</span>` : ''}${primalBadge}${formBadge}${p.gmax ? '<span class="dex-shiny-tag" style="background:linear-gradient(135deg,#DB2777,#7E22CE);color:#FFF;left:auto;right:4px;top:auto;bottom:4px;">거다이</span>' : ''}${p.fused ? '<span class="dex-shiny-tag" style="background:linear-gradient(135deg,#F97316,#EC4899);color:#FFF;left:auto;right:4px;top:auto;bottom:4px;">합체</span>' : ''}${p.legend && !p.fused && !p.gmax && !p.primal ? '<span class="dex-crown">👑</span>' : ''}${caught ? `<span class="dex-badge">Lv.${e.lv || 1} ×${e.count}</span>` : ''}`;
+      slot.innerHTML = `${showAsShiny ? '<span class="dex-shiny-tag">✨이로치</span>' : ''}${cardSt ? `<span style="position:absolute;left:4px;bottom:4px;font-size:${cardSt.perfect ? '14px' : '10px'};letter-spacing:-1px;color:${cardSt.col};background:${cardSt.perfect ? 'linear-gradient(135deg,#FEF08A,#FDE047)' : 'rgba(255,255,255,0.9)'};${cardSt.perfect ? 'border:1.5px solid #D97706;box-shadow:0 0 8px rgba(250,204,21,0.9);' : ''}border-radius:6px;padding:0 3px;font-weight:900;z-index:2;">${cardSt.txt}</span>` : ''}${primalBadge}${formBadge}${(e && e.megaAwakened) ? '<span class="dex-shiny-tag" style="background:linear-gradient(135deg,#7C3AED,#EC4899);color:#FFF;left:auto;right:4px;top:4px;">🧬메가</span>' : ''}${p.gmax ? '<span class="dex-shiny-tag" style="background:linear-gradient(135deg,#DB2777,#7E22CE);color:#FFF;left:auto;right:4px;top:auto;bottom:4px;">거다이</span>' : ''}${p.fused ? '<span class="dex-shiny-tag" style="background:linear-gradient(135deg,#F97316,#EC4899);color:#FFF;left:auto;right:4px;top:auto;bottom:4px;">합체</span>' : ''}${p.legend && !p.fused && !p.gmax && !p.primal ? '<span class="dex-crown">👑</span>' : ''}${caught ? `<span class="dex-badge">Lv.${e.lv || 1} ×${e.count}</span>` : ''}`;
       slot.appendChild(thumb);
       const num = document.createElement('div'); num.className = 'dex-num'; num.textContent = `No.${String(p.id).padStart(4,'0')}`;
       const nm = document.createElement('div'); nm.className = 'dex-name'; nm.textContent = (showAsShiny ? '✨ ' : '') + (forceShiny ? '이로치 ' : '') + p.name;
@@ -4493,7 +4542,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       grid.appendChild(slot);
     });
 
-    if (dexFilter !== 'primal' && (dexFilter === 'form' ? slotMoreCount > 0 : filtered.length > visibleItems.length)) {
+    if (dexFilter !== 'primal' && ((dexFilter === 'form' || dexShowShinyPairs) ? slotMoreCount > 0 : filtered.length > visibleItems.length)) {
       const moreBtn = document.createElement('button');
       moreBtn.type = 'button';
       moreBtn.className = 'action-btn ghost';
@@ -4520,7 +4569,8 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     const L = Math.max(1, lv || 1);
     const C = Math.max(200, cp || (p.primal ? 5600 : (p.fused ? 5200 : (p.gmax ? 4600 : (p.mega ? 4200 : (p.legend ? 4000 : (p.evoFrom ? 1600 : 750)))))));
     const seed = ((p.id || 1) * 37) % 19;
-    const tierBonus = p.primal ? 48 : (p.fused ? 45 : (p.gmax ? 40 : (p.mega ? 35 : (p.legend ? 28 : (p.evoFrom ? 10 : 0)))));
+    const baseTierBonus = p.primal ? 48 : (p.fused ? 45 : (p.gmax ? 40 : (p.mega ? 35 : (p.legend ? 28 : (p.evoFrom ? 10 : 0)))));
+    const tierBonus = baseTierBonus + ((entry && entry.megaAwakened) ? 42 : 0);
     const hpB = (entry && entry.hpB) || 0;
     const atkB = (entry && entry.atkB) || 0;
     const defB = (entry && entry.defB) || 0;
@@ -4719,6 +4769,50 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         });
         act.appendChild(sBtn);
       });
+
+      // Universal Mega Evolution for ALL Pokemon!
+      if (!p.mega && !(e && e.megaAwakened)) {
+        const doUniversalMega = (costKind) => {
+          if (costKind === 'stone') {
+            if (getStones() < 1) { alert('진화의 돌이 없어요! 레벨업하거나 상점에서 사 주세요.'); return; }
+            setStones(getStones() - 1);
+          } else {
+            if (getCandy() < 5) { alert('사탕이 부족해요! (필요 5개)'); return; }
+            setCandy(getCandy() - 5);
+          }
+          const cur = getDexEntry(p.id) || { count: 1, shiny: false };
+          cur.megaAwakened = true;
+          cur.bestCP = (cur.bestCP || 800) + 1200;
+          cur.hpB = (cur.hpB || 0) + 90;
+          cur.atkB = (cur.atkB || 0) + 28;
+          cur.defB = (cur.defB || 0) + 22;
+          setDexEntry(p.id, cur);
+          addXP(80);
+          beep([[523.25,0.08,0],[659.25,0.08,0.06],[783.99,0.12,0.13],[1046.5,0.22,0.2]]);
+          try { if (navigator.vibrate) navigator.vibrate([70, 40, 100]); } catch (err) {}
+          updateHud(); renderDex(); openModal(p, forceShiny);
+          const metaEl = document.getElementById('modalMeta');
+          if (metaEl) metaEl.insertAdjacentHTML('afterbegin', `<div style="background:linear-gradient(135deg,#F3E8FF,#FCE7F3);color:#6B21A8;border:2px solid #9333EA;border-radius:10px;padding:5px 8px;margin-bottom:6px;font-weight:900;font-size:12px;">🧬 메가진화 각성 완료! CP +1,200 · HP +90 · 공격 +28 · 방어 +22!</div>`);
+        };
+        const mStoneBtn = document.createElement('button');
+        mStoneBtn.className = 'btn-evo';
+        mStoneBtn.style.background = 'linear-gradient(135deg,#7C3AED,#EC4899)';
+        mStoneBtn.textContent = `🧬 ${p.name} 메가진화! (돌 1개 · CP +1,200 · 보유 ${getStones()}개)`;
+        mStoneBtn.addEventListener('click', () => doUniversalMega('stone'));
+        act.appendChild(mStoneBtn);
+
+        const mCandyBtn = document.createElement('button');
+        mCandyBtn.className = 'btn-evo';
+        mCandyBtn.style.background = 'linear-gradient(135deg,#A855F7,#6366F1)';
+        mCandyBtn.textContent = `🍬 사탕 5개로 ${p.name} 메가진화! (보유 ${getCandy()}개)`;
+        mCandyBtn.addEventListener('click', () => doUniversalMega('candy'));
+        act.appendChild(mCandyBtn);
+      } else if (e && e.megaAwakened) {
+        const mDone = document.createElement('div');
+        mDone.style.cssText = 'text-align:center;font-family:"Jua",sans-serif;font-size:14px;color:#6B21A8;background:linear-gradient(135deg,#F3E8FF,#FCE7F3);border:2px solid #9333EA;border-radius:12px;padding:7px;';
+        mDone.textContent = '🧬 메가진화 각성 완료! (최강 파워 적용 중)';
+        act.appendChild(mDone);
+      }
     }
 
     const cBtn = document.createElement('button');
@@ -5071,7 +5165,25 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         if (t && !getDexEntry(tid)) evolvables.push({ from: p, to: t });
       });
     });
-    if (!evolvables.length) {
+    const megaCandidates = DEX.filter(p => {
+      const e = getDexEntry(p.id);
+      return !!(e && e.count >= 1 && !p.mega && !e.megaAwakened);
+    }).slice(0, 24);
+    const megaCardsHTML = megaCandidates.map(p => `
+      <div style="background:linear-gradient(135deg,#FAF5FF,#FDF2F8);border:2.5px solid #9333EA;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px;align-items:center;">
+        <div style="display:flex;align-items:center;gap:6px;">
+          <img src="${(getDexEntry(p.id)?.shiny) ? getShinySpriteUrl(p) : p.img}" style="width:62px;height:62px;object-fit:contain;">
+          <div style="text-align:left;">
+            <div style="font-size:13px;font-weight:900;color:#6B21A8;">🧬 ${p.name}</div>
+            <div style="font-size:11px;font-weight:700;color:#9333EA;">메가진화 · CP +1,200</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;width:100%;">
+          <button type="button" data-umega-stone="${p.id}" style="flex:1;min-height:36px;border:2px solid #1E293B;border-radius:10px;background:linear-gradient(135deg,#7C3AED,#EC4899);color:#FFF;font-family:'Jua',sans-serif;font-size:12px;cursor:pointer;">💎 돌 1개</button>
+          <button type="button" data-umega-candy="${p.id}" style="flex:1;min-height:36px;border:2px solid #1E293B;border-radius:10px;background:#E9D5FF;color:#4C1D95;font-family:'Jua',sans-serif;font-size:12px;cursor:pointer;">🍬 사탕 5개</button>
+        </div>
+      </div>`).join('');
+    if (!evolvables.length && !megaCandidates.length) {
       evoList.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:18px;color:#64748B;font-weight:700;">지금 진화할 수 있는 포켓몬이 없어요!<br>이미 진화한 포켓몬은 숨겨져요. 새 포켓몬을 잡아 오면 여기에 나타나요!</div>`;
     } else {
       evoList.innerHTML = evolvables.map(({ from, to }) => `
@@ -5085,7 +5197,33 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
             <button type="button" data-evo-stone="${to.id}" data-evo-from="${from.id}" style="flex:1;min-height:36px;border:2px solid #1E293B;border-radius:10px;background:linear-gradient(135deg,#7C3AED,#DB2777);color:#FFF;font-family:'Jua',sans-serif;font-size:12px;cursor:pointer;">💎 돌 1개</button>
             <button type="button" data-evo-candy="${to.id}" data-evo-from="${from.id}" style="flex:1;min-height:36px;border:2px solid #1E293B;border-radius:10px;background:#FDE047;color:#0F172A;font-family:'Jua',sans-serif;font-size:12px;cursor:pointer;">🍬 사탕 3개</button>
           </div>
-        </div>`).join('');
+        </div>`).join('') + megaCardsHTML;
+      evoList.querySelectorAll('[data-umega-stone],[data-umega-candy]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const isStone = btn.hasAttribute('data-umega-stone');
+          const pid = Number(isStone ? btn.dataset.umegaStone : btn.dataset.umegaCandy);
+          const target = DEX_MAP[pid];
+          if (!target) return;
+          if (isStone) {
+            if (getStones() < 1) { msgEl.textContent = '진화의 돌이 없어요! 상점에서 사거나 레벨업으로 받으세요!'; beep([[210,0.08,0,'sawtooth']]); return; }
+            setStones(getStones() - 1);
+          } else {
+            if (getCandy() < 5) { msgEl.textContent = '사탕이 부족해요! (필요 5개)'; beep([[210,0.08,0,'sawtooth']]); return; }
+            setCandy(getCandy() - 5);
+          }
+          const cur = getDexEntry(pid) || { count: 1, shiny: false };
+          cur.megaAwakened = true;
+          cur.bestCP = (cur.bestCP || 800) + 1200;
+          cur.hpB = (cur.hpB || 0) + 90;
+          cur.atkB = (cur.atkB || 0) + 28;
+          cur.defB = (cur.defB || 0) + 22;
+          setDexEntry(pid, cur);
+          addXP(80);
+          beep([[523.25,0.08,0],[659.25,0.08,0.06],[783.99,0.12,0.13],[1046.5,0.22,0.2]]);
+          msgEl.textContent = `🧬 ${target.name} 메가진화 각성 성공! CP +1,200 · +80XP!`;
+          updateHud(); renderShop(); renderDex();
+        });
+      });
       evoList.querySelectorAll('[data-evo-stone]').forEach(btn => {
         btn.addEventListener('click', () => {
           const tid = Number(btn.dataset.evoStone);
@@ -5239,6 +5377,19 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     });
   });
 
+  document.querySelectorAll('#dexRegionBar .seg-btn[data-region]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      dexRegionFilter = btn.dataset.region;
+      renderDex();
+    });
+  });
+  const _dexPairBtn = document.getElementById('dexShowShinyPairsBtn');
+  if (_dexPairBtn) {
+    _dexPairBtn.addEventListener('click', () => {
+      dexShowShinyPairs = !dexShowShinyPairs;
+      renderDex();
+    });
+  }
   document.querySelectorAll('#dexTypeFilter .seg-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       dexFilter = btn.dataset.type;
