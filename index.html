@@ -3155,14 +3155,21 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     const pObj = DEX_MAP[pid];
     const pAv = document.getElementById('partnerAvatar');
     if (pObj) {
-      if (pObj.img) {
-        pAv.innerHTML = `<img src="${pObj.img}" alt="${pObj.name}">`;
+      const pe = getDexEntry(pObj.id) || {};
+      const pCustomMega = (pe.megaAwakened && getCustomMegaArt(pObj)) ? getCustomMegaArt(pObj) : '';
+      const pSrc = pCustomMega || (pe.shiny ? getShinySpriteUrl(pObj) : pObj.img);
+      const pCls = (pCustomMega && pe.shiny) ? 'custom-mega-shiny' : '';
+      const pStyle = (pCustomMega && pe.shiny) ? `--cm-shiny:${customMegaShinyFilter(pObj.id)};` : '';
+      const pLabel = (pCustomMega ? (pObj.name.startsWith('메가 ') ? `🧬 ${pObj.name}` : `🧬 메가 ${pObj.name}`) : (pObj.mega ? `🧬 ${pObj.name}` : pObj.name));
+      const pDisplay = pe.shiny ? `✨ ${pLabel}` : pLabel;
+      if (pSrc) {
+        pAv.innerHTML = `<img src="${pSrc}" alt="${pDisplay}" class="${pCls}" style="${pStyle}">`;
       } else {
         pAv.style.background = TYPE_COLOR[pObj.type1] || '#64748B';
         pAv.textContent = pObj.name.slice(0, 2);
       }
       const cheers = ['같이 퀴즈 풀자! 파이팅!', '넌 정말 똑똑해!', '오늘도 멋진 모험이야!', '우와, 집중 잘하네!'];
-      document.getElementById('partnerName').textContent = `파트너 · ${pObj.name}`;
+      document.getElementById('partnerName').textContent = `파트너 · ${pDisplay}`;
       document.getElementById('partnerMsg').textContent = cheers[Math.floor(Math.random() * cheers.length)];
     } else {
       pAv.innerHTML = '?';
@@ -5315,9 +5322,15 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
           const on = p.id === curPid;
           const e = getDexEntry(p.id) || {};
           const cp = e.bestCP || 0;
+          const cmArt = (e.megaAwakened && getCustomMegaArt(p)) ? getCustomMegaArt(p) : '';
+          const pSrc = cmArt || (e.shiny ? getShinySpriteUrl(p) : (p.img || ''));
+          const cmCls = (cmArt && e.shiny) ? 'custom-mega-shiny' : '';
+          const cmStyle = (cmArt && e.shiny) ? `--cm-shiny:${customMegaShinyFilter(p.id)};` : '';
+          const pLabel = cmArt ? (p.name.startsWith('메가 ') ? `🧬 ${p.name}` : `🧬 메가 ${p.name}`) : (p.mega ? `🧬 ${p.name}` : p.name);
+          const pDisplay = e.shiny ? `✨ ${pLabel}` : pLabel;
           return `<button type="button" data-pick-partner="${p.id}" style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border:${on ? '3px solid #16A34A' : '2px solid #CBD5E1'};border-radius:14px;background:${on ? '#DCFCE7' : '#FFF'};font-family:'Jua',sans-serif;font-size:12px;color:#0F172A;cursor:pointer;box-shadow:${on ? '0 3px 0 #15803D' : '0 2px 0 #CBD5E1'};">
-            <img src="${p.img || ''}" loading="lazy" style="width:56px;height:56px;object-fit:contain;">
-            <span style="line-height:1.1;text-align:center;">${p.name}</span>
+            <img src="${pSrc}" class="${cmCls}" loading="lazy" style="width:56px;height:56px;object-fit:contain;${cmStyle}">
+            <span style="line-height:1.1;text-align:center;">${pDisplay}</span>
             ${cp ? `<span style="font-size:10px;color:${on ? '#166534' : '#64748B'};">⚡${cp.toLocaleString()}</span>` : ''}
             ${on ? `<span style="font-size:10px;background:#16A34A;color:#FFF;padding:1px 6px;border-radius:999px;">파트너 ✓</span>` : ''}
           </button>`;
@@ -6368,9 +6381,15 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     const pid = getPartnerId();
     const p = pid ? DEX_MAP[pid] : null;
     if (!p || !p.img) { fp.style.display = 'none'; return; }
-    fpi.src = p.img;
+    const pe = getDexEntry(p.id) || {};
+    const customArt = (pe.megaAwakened && getCustomMegaArt(p)) ? getCustomMegaArt(p) : '';
+    const nextSrc = customArt || (pe.shiny ? getShinySpriteUrl(p) : p.img);
+    if (fpi.getAttribute('src') !== nextSrc) fpi.src = nextSrc;
+    applyCustomMegaShinyClass(fpi, p.id, !!(customArt && pe.shiny));
+    const pLabel = customArt ? (p.name.startsWith('메가 ') ? `🧬 ${p.name}` : `🧬 메가 ${p.name}`) : (p.mega ? `🧬 ${p.name}` : p.name);
+    const pDisplay = pe.shiny ? `✨ ${pLabel}` : pLabel;
     const fpl = document.getElementById('forestPartnerLabel');
-    if (fpl) fpl.textContent = `👑 파트너 · ${p.name}`;
+    if (fpl) fpl.textContent = `👑 파트너 · ${pDisplay}`;
     fp.style.display = 'block';
     fp.style.transition = 'none';
   }
