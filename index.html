@@ -8558,10 +8558,20 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     const isEnemySp = Math.random() < (arState.isRaid ? 0.34 : 0.30);
     const curMePre = arState.myTeam[arState.myIdx];
     const curEnPre = arState.enemyTeam[arState.enemyIdx];
-    log.textContent = `🔴 ${arFighterLabel(curEnPre)}의 ${isEnemySp ? `${arSkillName(curEnPre, 2)}!` : `${arSkillName(curEnPre, 1)}!`}`;
-    eImg.style.transform = 'translateX(-26px) scale(1.1)';
-    setTimeout(() => { eImg.style.transform = ''; }, 240);
-    arPlayFX('enemy', curEnPre.p.type1, isEnemySp, () => {
+    let isBossMax = false;
+    if (arState.isRaid) {
+      arState.bossMaxGauge = (arState.bossMaxGauge || 0) + 25;
+      if (arState.bossMaxGauge >= 100) {
+        isBossMax = true;
+        arState.bossMaxGauge = 0;
+      }
+    }
+    log.textContent = isBossMax
+      ? `🌋 ${arFighterLabel(curEnPre)}의 맥스기술 폭발!!`
+      : `🔴 ${arFighterLabel(curEnPre)}의 ${isEnemySp ? `${arSkillName(curEnPre, 2)}!` : `${arSkillName(curEnPre, 1)}!`}`;
+    eImg.style.transform = isBossMax ? 'translateX(-30px) scale(1.26)' : 'translateX(-26px) scale(1.1)';
+    setTimeout(() => { eImg.style.transform = ''; }, isBossMax ? 540 : 240);
+    arPlayFX('enemy', curEnPre.p.type1, isEnemySp || isBossMax, () => {
       if (!arState || !arState.active) return;
       const curMe = arState.myTeam[arState.myIdx];
       const defFactor = 100 / (100 + (curMe.def || 40) * 0.45);
@@ -8569,14 +8579,6 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       const myT2 = (curMe.isDitto && curMe.tPoke) ? curMe.tPoke.type2 : curMe.p.type2;
       const eTypeMult = arTypeMult(curEnPre.p.type1, myT1, myT2);
       const isEnemyCrit = arState.isFromMapTower && Math.random() < 0.12;
-      let isBossMax = false;
-      if (arState.isRaid) {
-        arState.bossMaxGauge = (arState.bossMaxGauge || 0) + 25;
-        if (arState.bossMaxGauge >= 100) {
-          isBossMax = true;
-          arState.bossMaxGauge = 0;
-        }
-      }
       const bossMaxMult = isBossMax ? 1.95 : (isEnemySp ? 1.25 : 1);
       let rawDmg = Math.round(curEnPre.atk * defFactor * eTypeMult * 0.78 * bossMaxMult * (isEnemyCrit ? 1.45 : 1) * (0.86 + Math.random() * 0.28));
       if (arState.guarding) {
@@ -8656,7 +8658,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
           arBusy = false;
         }, 380);
       }
-    });
+    }, arIsMega(curEnPre), isBossMax);
   }
   function arTurn(move) {
     if (!arState || !arState.active || arBusy) return;
