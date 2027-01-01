@@ -1697,6 +1697,7 @@
       <button class="seg-btn" data-type="shiny" id="dexShinyTabBtn" type="button" style="border-color:#CA8A04;background:#FEF9C3;color:#854D0E;">✨ 이로치 (0)</button>
       <button class="seg-btn" data-type="fused" id="dexFusedTabBtn" type="button" style="border-color:#EA580C;background:#FFEDD5;color:#9A3412;">🔥 합체 (0/6)</button>
       <button class="seg-btn" data-type="gmax" id="dexGmaxTabBtn" type="button" style="border-color:#DB2777;background:#FCE7F3;color:#9D174D;">🌋 거다이맥스 (0/34)</button>
+      <button class="seg-btn" data-type="primal" id="dexPrimalTabBtn" type="button" style="border-color:#0284C7;background:linear-gradient(135deg,#E0F2FE,#FEE2E2);color:#0C4A6E;">🌊 원시 (0/2)</button>
       <button class="seg-btn" data-type="mega" type="button">🧬 메가진화 (48)</button>
       <button class="seg-btn" data-type="caught" type="button">잡은 것만</button>
       <button class="seg-btn" data-type="legend" type="button">전설·환상</button>
@@ -1893,7 +1894,22 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     DEX.push({
       id: a[0], name: a[1], gen: a[2],
       type1: a[3], type2: a[4], evoFrom: 0,
-      legend: true, mega: false, fused: false, gmax: true,
+      legend: true, mega: false, fused: false, gmax: true, primal: false,
+      localImg: false,
+      img: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${a[0]}.png`
+    });
+  });
+
+  // Primal Reversion Forms (PokeAPI 10077 Primal Kyogre, 10078 Primal Groudon)
+  const PRIMAL_DATA = [
+    [10077, '원시 가이오가', 3, '물', '', 382],
+    [10078, '원시 그란돈', 3, '땅', '불꽃', 383]
+  ];
+  PRIMAL_DATA.forEach(a => {
+    DEX.push({
+      id: a[0], name: a[1], gen: a[2],
+      type1: a[3], type2: a[4], evoFrom: a[5],
+      legend: true, mega: false, fused: false, gmax: false, primal: true,
       localImg: false,
       img: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${a[0]}.png`
     });
@@ -4029,7 +4045,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
           }
           // Normal Pokemon catch rewards (motivates kids to catch every normal ball!)
           let normalBonusMsg = '';
-          const isNormalMon = !poke.legend && !poke.mega && !poke.fused && !poke.gmax;
+          const isNormalMon = !poke.legend && !poke.mega && !poke.fused && !poke.gmax && !poke.primal;
           if (isNormalMon) {
             // 1) Duplicate normal catch => 35% chance Level-Up Potion!
             if ((prev.count || 0) >= 2 && Math.random() < 0.35) {
@@ -4292,6 +4308,11 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       const gmaxCaught = DEX.filter(x => x.gmax && (getDexEntry(x.id)?.count || 0) > 0).length;
       gmaxBtn.textContent = `🌋 거다이맥스 (${gmaxCaught}/${GMAX_DATA.length})`;
     }
+    const primalBtn = document.getElementById('dexPrimalTabBtn');
+    if (primalBtn) {
+      const primalCaught = DEX.filter(x => x.primal && (getDexEntry(x.id)?.count || 0) > 0).length;
+      primalBtn.textContent = `🌊 원시 (${primalCaught}/${PRIMAL_DATA.length})`;
+    }
 
     const filtered = DEX.filter(p => {
       if (q && !p.name.toLowerCase().includes(q) && !String(p.id).includes(q)) return false;
@@ -4299,6 +4320,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       if (dexFilter === 'shiny') return !!(e && e.shiny);
       if (dexFilter === 'fused') return !!p.fused;
       if (dexFilter === 'gmax') return !!p.gmax;
+      if (dexFilter === 'primal') return !!p.primal;
       if (dexFilter === 'mega') return !!p.mega;
       if (dexFilter === 'caught') return !!(e && e.count > 0);
       if (dexFilter === 'legend') return p.legend;
@@ -4312,14 +4334,21 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       return;
     }
 
-    const visible = filtered.slice(0, dexLimit);
-    visible.forEach(p => {
+    // In the 원시 tab, show both normal and official shiny Primal forms!
+    const visibleItems = [];
+    if (dexFilter === 'primal') {
+      filtered.forEach(p => visibleItems.push({ p, forceShiny: false }));
+      filtered.forEach(p => visibleItems.push({ p, forceShiny: true }));
+    } else {
+      filtered.slice(0, dexLimit).forEach(p => visibleItems.push({ p, forceShiny: false }));
+    }
+    visibleItems.forEach(({ p, forceShiny }) => {
       const e = getDexEntry(p.id);
       const caught = !!(e && e.count > 0);
       const hasShiny = !!(e && e.shiny);
-      const showAsShiny = hasShiny && (dexFilter === 'shiny' || true);
+      const showAsShiny = forceShiny || hasShiny;
       const slot = document.createElement('div');
-      slot.className = 'dex-slot' + (caught ? ' caught' : ' locked') + (p.legend ? ' legend' : '') + (hasShiny ? ' shiny-card' : '') + (p.id === partnerId ? ' partner' : '');
+      slot.className = 'dex-slot' + (caught ? ' caught' : ' locked') + (p.legend ? ' legend' : '') + (showAsShiny ? ' shiny-card' : '') + (p.id === partnerId ? ' partner' : '');
       const thumb = document.createElement('div');
       thumb.className = 'dex-thumb';
       const bg = TYPE_COLOR[p.type1] || '#64748B';
@@ -4342,16 +4371,17 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         enqueueSprite(img, p.img, bg, p.type1, myToken);
       }
       const cardSt = caught ? getStatStars(getPokemonStats(p, e.lv || 1, e.bestCP || 0, e), e) : null;
-      slot.innerHTML = `${hasShiny ? '<span class="dex-shiny-tag">✨이로치</span>' : ''}${cardSt ? `<span style="position:absolute;left:4px;bottom:4px;font-size:${cardSt.perfect ? '14px' : '10px'};letter-spacing:-1px;color:${cardSt.col};background:${cardSt.perfect ? 'linear-gradient(135deg,#FEF08A,#FDE047)' : 'rgba(255,255,255,0.9)'};${cardSt.perfect ? 'border:1.5px solid #D97706;box-shadow:0 0 8px rgba(250,204,21,0.9);' : ''}border-radius:6px;padding:0 3px;font-weight:900;z-index:2;">${cardSt.txt}</span>` : ''}${p.gmax ? '<span class="dex-shiny-tag" style="background:linear-gradient(135deg,#DB2777,#7E22CE);color:#FFF;left:auto;right:4px;top:auto;bottom:4px;">거다이</span>' : ''}${p.fused ? '<span class="dex-shiny-tag" style="background:linear-gradient(135deg,#F97316,#EC4899);color:#FFF;left:auto;right:4px;top:auto;bottom:4px;">합체</span>' : ''}${p.legend && !p.fused && !p.gmax ? '<span class="dex-crown">👑</span>' : ''}${caught ? `<span class="dex-badge">Lv.${e.lv || 1} ×${e.count}</span>` : ''}`;
+      const primalBadge = p.primal ? `<span class="dex-shiny-tag" style="background:linear-gradient(135deg,${p.id === 10077 ? '#0284C7,#2563EB' : '#DC2626,#EA580C'});color:#FFF;left:auto;right:4px;top:auto;bottom:4px;">원시</span>` : '';
+      slot.innerHTML = `${showAsShiny ? '<span class="dex-shiny-tag">✨이로치</span>' : ''}${cardSt ? `<span style="position:absolute;left:4px;bottom:4px;font-size:${cardSt.perfect ? '14px' : '10px'};letter-spacing:-1px;color:${cardSt.col};background:${cardSt.perfect ? 'linear-gradient(135deg,#FEF08A,#FDE047)' : 'rgba(255,255,255,0.9)'};${cardSt.perfect ? 'border:1.5px solid #D97706;box-shadow:0 0 8px rgba(250,204,21,0.9);' : ''}border-radius:6px;padding:0 3px;font-weight:900;z-index:2;">${cardSt.txt}</span>` : ''}${primalBadge}${p.gmax ? '<span class="dex-shiny-tag" style="background:linear-gradient(135deg,#DB2777,#7E22CE);color:#FFF;left:auto;right:4px;top:auto;bottom:4px;">거다이</span>' : ''}${p.fused ? '<span class="dex-shiny-tag" style="background:linear-gradient(135deg,#F97316,#EC4899);color:#FFF;left:auto;right:4px;top:auto;bottom:4px;">합체</span>' : ''}${p.legend && !p.fused && !p.gmax && !p.primal ? '<span class="dex-crown">👑</span>' : ''}${caught ? `<span class="dex-badge">Lv.${e.lv || 1} ×${e.count}</span>` : ''}`;
       slot.appendChild(thumb);
       const num = document.createElement('div'); num.className = 'dex-num'; num.textContent = `No.${String(p.id).padStart(4,'0')}`;
-      const nm = document.createElement('div'); nm.className = 'dex-name'; nm.textContent = (hasShiny ? '✨ ' : '') + p.name;
+      const nm = document.createElement('div'); nm.className = 'dex-name'; nm.textContent = (showAsShiny ? '✨ ' : '') + (forceShiny ? '이로치 ' : '') + p.name;
       slot.appendChild(num); slot.appendChild(nm);
-      slot.addEventListener('click', () => openModal(p));
+      slot.addEventListener('click', () => openModal(p, forceShiny));
       grid.appendChild(slot);
     });
 
-    if (filtered.length > visible.length) {
+    if (dexFilter !== 'primal' && filtered.length > visibleItems.length) {
       const moreBtn = document.createElement('button');
       moreBtn.type = 'button';
       moreBtn.className = 'action-btn ghost';
@@ -4376,9 +4406,9 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
   };
   function getPokemonStats(p, lv, cp, entry) {
     const L = Math.max(1, lv || 1);
-    const C = Math.max(200, cp || (p.fused ? 5200 : (p.gmax ? 4600 : (p.mega ? 4200 : (p.legend ? 4000 : (p.evoFrom ? 1600 : 750))))));
+    const C = Math.max(200, cp || (p.primal ? 5600 : (p.fused ? 5200 : (p.gmax ? 4600 : (p.mega ? 4200 : (p.legend ? 4000 : (p.evoFrom ? 1600 : 750)))))));
     const seed = ((p.id || 1) * 37) % 19;
-    const tierBonus = p.fused ? 45 : (p.gmax ? 40 : (p.mega ? 35 : (p.legend ? 28 : (p.evoFrom ? 10 : 0))));
+    const tierBonus = p.primal ? 48 : (p.fused ? 45 : (p.gmax ? 40 : (p.mega ? 35 : (p.legend ? 28 : (p.evoFrom ? 10 : 0)))));
     const hpB = (entry && entry.hpB) || 0;
     const atkB = (entry && entry.atkB) || 0;
     const defB = (entry && entry.defB) || 0;
@@ -4415,19 +4445,21 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
   }
 
   // Modal: Detail / Evolve / Partner
-  function openModal(p) {
+  function openModal(p, forceShiny) {
     const e = getDexEntry(p.id);
     const caught = !!(e && e.count > 0);
-    document.getElementById('modalImg').innerHTML = pokemonVisualHTML(p, !!(e && e.shiny));
+    const modalShiny = !!(forceShiny || (e && e.shiny));
+    document.getElementById('modalImg').innerHTML = pokemonVisualHTML(p, modalShiny);
     document.getElementById('modalNum').textContent = `No.${String(p.id).padStart(4,'0')} · ${p.gen}세대`;
-    document.getElementById('modalName').textContent = p.name;
+    document.getElementById('modalName').textContent = (forceShiny ? '✨ 이로치 ' : '') + p.name;
     document.getElementById('modalTags').innerHTML =
       `<span class="type-tag" style="background:${TYPE_COLOR[p.type1] || '#64748B'}">${p.type1}</span> ` +
       (p.type2 ? `<span class="type-tag" style="background:${TYPE_COLOR[p.type2] || '#64748B'}">${p.type2}</span> ` : '') +
+      (p.primal ? `<span class="legend-tag" style="background:linear-gradient(135deg,${p.id === 10077 ? '#0284C7,#2563EB' : '#DC2626,#EA580C'});">${p.id === 10077 ? '🌊' : '🌋'} 원시회귀</span> ` : '') +
       (p.fused ? `<span class="legend-tag" style="background:#EA580C;">🔥 합체</span> ` : '') +
       (p.gmax ? `<span class="legend-tag" style="background:#DB2777;">🌋 거다이맥스</span> ` : '') +
       (p.mega ? `<span class="legend-tag" style="background:#7C3AED;">🧬 메가진화</span> ` : '') +
-      (p.legend && !p.fused && !p.gmax ? `<span class="legend-tag">전설·환상</span>` : '');
+      (p.legend && !p.fused && !p.gmax && !p.primal ? `<span class="legend-tag">전설·환상</span>` : '');
     const st = getPokemonStats(p, e?.lv || 1, e?.bestCP || 0, e);
     const starInfo = getStatStars(st, e);
     const statBar = (lbl, val, maxV, col) =>
@@ -4539,6 +4571,8 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
           setCandy(getCandy() - 3);
           const te = getDexEntry(target.id) || { count: 0, shiny: false };
           te.count += 1;
+          if (e && e.shiny) te.shiny = true;
+          if (target.primal && Math.random() < 0.15) te.shiny = true;
           setDexEntry(target.id, te);
           setPartnerId(target.id);
           addXP(60);
@@ -4552,7 +4586,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         const sBtn = document.createElement('button');
         sBtn.className = 'btn-evo';
         sBtn.style.background = 'linear-gradient(135deg,#7C3AED,#DB2777)';
-        sBtn.textContent = `💎 진화의 돌 1개로 ${target.name} 진화! (보유 ${getStones()}개)`;
+        sBtn.textContent = `💎 진화의 돌 1개로 ${target.name} ${target.primal ? '원시회귀' : '진화'}! (보유 ${getStones()}개)`;
         sBtn.addEventListener('click', () => {
           if (getStones() < 1) {
             sBtn.textContent = `진화의 돌이 없어요! (레벨업하면 +1개)`;
@@ -4561,6 +4595,8 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
           setStones(getStones() - 1);
           const te = getDexEntry(target.id) || { count: 0, shiny: false };
           te.count += 1;
+          if (e && e.shiny) te.shiny = true;
+          if (target.primal && Math.random() < 0.15) te.shiny = true;
           setDexEntry(target.id, te);
           setPartnerId(target.id);
           addXP(60);
@@ -4947,13 +4983,17 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
           if (!target) return;
           if (getStones() < 1) { msgEl.textContent = '진화의 돌이 없어요! 위 상점에서 사거나 레벨업으로 받으세요!'; beep([[210,0.08,0,'sawtooth']]); return; }
           setStones(getStones() - 1);
-          const te = getDexEntry(tid) || { count: 0, shiny: false }; te.count += 1; setDexEntry(tid, te);
+          const fe = getDexEntry(fid);
+          const te = getDexEntry(tid) || { count: 0, shiny: false }; te.count += 1;
+          if (fe && fe.shiny) te.shiny = true;
+          if (target.primal && Math.random() < 0.15) te.shiny = true;
+          setDexEntry(tid, te);
           setPartnerId(tid);
           const evoCoin = target.legend ? 60 : 150;
           const evoXp = target.legend ? 60 : 120;
           setCoins(getCoins() + evoCoin);
           addXP(evoXp);
-          msgEl.textContent = `✨ 진화 대성공! ${target.name} 등록! (+${evoXp}XP · 🪙+${evoCoin}${!target.legend ? ' 2배 보너스!' : ''})`;
+          msgEl.textContent = `✨ ${target.primal ? '원시회귀' : '진화'} 대성공! ${te.shiny ? '✨이로치 ' : ''}${target.name} 등록! (+${evoXp}XP · 🪙+${evoCoin}${!target.legend ? ' 2배 보너스!' : ''})`;
           updateHud(); renderShop();
           playEvolutionPopup(fromPoke, target);
         });
@@ -4967,9 +5007,13 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
           if (!target) return;
           if (getCandy() < 3) { msgEl.textContent = '이상한사탕이 부족해요! (필요 3개)'; beep([[210,0.08,0,'sawtooth']]); return; }
           setCandy(getCandy() - 3);
-          const te = getDexEntry(tid) || { count: 0, shiny: false }; te.count += 1; setDexEntry(tid, te);
+          const fe = getDexEntry(fid);
+          const te = getDexEntry(tid) || { count: 0, shiny: false }; te.count += 1;
+          if (fe && fe.shiny) te.shiny = true;
+          if (target.primal && Math.random() < 0.15) te.shiny = true;
+          setDexEntry(tid, te);
           setPartnerId(tid); addXP(60);
-          msgEl.textContent = `✨ 사탕 진화 대성공! ${target.name}이(가) 도감에 등록됐어요! (+60XP)`;
+          msgEl.textContent = `✨ 사탕 ${target.primal ? '원시회귀' : '진화'} 대성공! ${te.shiny ? '✨이로치 ' : ''}${target.name}이(가) 도감에 등록됐어요! (+60XP)`;
           updateHud(); renderShop();
           playEvolutionPopup(fromPoke, target);
         });
@@ -6693,7 +6737,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     const avgCP = myTeam.reduce((s, f) => s + f.cp, 0) / myTeam.length;
     const avgLv = myTeam.reduce((s, f) => s + f.lv, 0) / myTeam.length;
 
-    const rarePool = DEX.filter(p => p.legend || p.mega || p.fused || p.gmax);
+    const rarePool = DEX.filter(p => p.legend || p.mega || p.fused || p.gmax || p.primal);
     const enemyTeam = [];
     if (arTier === 'raid') {
       const bossP = rarePool[Math.floor(Math.random() * rarePool.length)] || DEX[0];
