@@ -8210,10 +8210,37 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     const selEl = document.getElementById('arTeamSelected');
     if (selEl && battleLocked) selEl.textContent = '🔒 배틀 진행 중! 끝나면 팀·난이도를 바꿀 수 있어요.';
   }
-  function arPlayFX(fromSide, typeKo, isSp, onHit, isMega) {
+  function arPlayFX(fromSide, typeKo, isSp, onHit, isMega, isMax) {
     const stage = document.getElementById('arenaStage');
     const [emoji, col] = ARENA_TYPE_FX[typeKo] || ['💥', '#FDE047'];
     const megaFx = !!isMega;
+    const maxFx = !!isMax;
+    if (maxFx) {
+      // 🌋 MAX MOVE CINEMATIC: dark cut-in flash + giant Sky Pillar Beam crashing onto target!
+      const dim = document.createElement('div');
+      dim.style.cssText = 'position:absolute;inset:0;background:radial-gradient(circle at center,rgba(236,72,153,0.18),rgba(15,23,42,0.72));z-index:16;pointer-events:none;opacity:1;transition:opacity 0.65s ease;';
+      stage.appendChild(dim);
+      setTimeout(() => { dim.style.opacity = '0'; setTimeout(() => dim.remove(), 300); }, 420);
+      const txP = fromSide === 'me' ? '74%' : '26%';
+      const pillar = document.createElement('div');
+      pillar.style.cssText = `position:absolute;left:${txP};top:0;width:96px;height:100%;transform:translateX(-50%) scaleX(0.2);background:linear-gradient(90deg,transparent,${col} 22%,#FFFFFF 50%,#F472B6 78%,transparent);box-shadow:0 0 42px ${col},0 0 64px #EC4899;z-index:20;pointer-events:none;transition:transform 0.16s ease-out,opacity 0.35s ease;`;
+      stage.appendChild(pillar);
+      requestAnimationFrame(() => { pillar.style.transform = 'translateX(-50%) scaleX(1.35)'; });
+      setTimeout(() => { pillar.style.opacity = '0'; setTimeout(() => pillar.remove(), 360); }, 340);
+      const maxTxt = document.createElement('div');
+      maxTxt.style.cssText = 'position:absolute;left:50%;top:26%;transform:translate(-50%,-50%) scale(0.5);z-index:28;pointer-events:none;font-family:"Jua",sans-serif;font-size:30px;color:#FEF08A;text-shadow:0 4px 0 #831843,0 0 24px #EC4899,0 0 40px #A855F7;white-space:nowrap;transition:transform 0.22s cubic-bezier(0.34,1.56,0.64,1),opacity 0.35s ease;';
+      maxTxt.textContent = `🌋 ${typeKo} MAX IMPACT!`;
+      stage.appendChild(maxTxt);
+      requestAnimationFrame(() => { maxTxt.style.transform = 'translate(-50%,-50%) scale(1.12)'; });
+      setTimeout(() => { maxTxt.style.opacity = '0'; setTimeout(() => maxTxt.remove(), 360); }, 640);
+    } else if (isSp && !megaFx) {
+      // 🔥 SPECIAL: crisp elemental flash streak across the arena
+      const streak = document.createElement('div');
+      streak.style.cssText = `position:absolute;left:18%;right:18%;top:52%;height:14px;border-radius:999px;background:linear-gradient(90deg,transparent,${col},#FFFFFF,${col},transparent);box-shadow:0 0 20px ${col};z-index:18;pointer-events:none;opacity:0.95;transition:opacity 0.38s ease,transform 0.38s ease;`;
+      stage.appendChild(streak);
+      requestAnimationFrame(() => { streak.style.transform = 'scaleY(2.2)'; streak.style.opacity = '0'; });
+      setTimeout(() => streak.remove(), 400);
+    }
     if (megaFx) {
       // 🧬 메가 파워: 보라·핑크·골드 빛줄기 세 갈래를 부채조로 퍼뜨린다
       const baseRot = fromSide === 'me' ? 0 : 180;
@@ -8268,30 +8295,30 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       const ty = fromSide === 'me' ? '50%' : '56%';
       const ringCount = megaFx ? 4 : (isSp ? 2 : 1);
       const megaCols = ['#A855F7', '#EC4899', '#FDE047', '#FFFFFF'];
-      for (let r = 0; r < ringCount; r++) {
+      for (let r = 0; r < (maxFx ? 4 : ringCount); r++) {
         setTimeout(() => {
           const shock = document.createElement('div');
-          shock.className = 'ar-shock-fx' + (megaFx ? ' ar-shock-mega' : '');
-          shock.style.setProperty('--fx-col', megaFx ? megaCols[r % megaCols.length] : (r === 1 ? '#FFFFFF' : col));
+          shock.className = 'ar-shock-fx' + ((megaFx || maxFx) ? ' ar-shock-mega' : '');
+          shock.style.setProperty('--fx-col', (megaFx || maxFx) ? megaCols[r % megaCols.length] : (r === 1 ? '#FFFFFF' : col));
           shock.style.left = tx;
           shock.style.top = ty;
-          shock.style.width = megaFx ? '230px' : (isSp ? '155px' : '120px');
-          shock.style.height = megaFx ? '230px' : (isSp ? '155px' : '120px');
+          shock.style.width = maxFx ? '290px' : (megaFx ? '230px' : (isSp ? '175px' : '120px'));
+          shock.style.height = maxFx ? '290px' : (megaFx ? '230px' : (isSp ? '175px' : '120px'));
           stage.appendChild(shock);
-          setTimeout(() => shock.remove(), 460);
-        }, r * 95);
+          setTimeout(() => shock.remove(), 500);
+        }, r * 85);
       }
-      if (isSp || megaFx) {
-        const sparkN = megaFx ? 9 : 5;
+      if (isSp || megaFx || maxFx) {
+        const sparkN = maxFx ? 16 : (megaFx ? 10 : 6);
         for (let b = 0; b < sparkN; b++) {
           const spark = document.createElement('div');
-          spark.textContent = megaFx ? (b % 3 === 0 ? '✨' : (b % 3 === 1 ? '💥' : emoji)) : (b % 2 === 0 ? '💥' : emoji);
-          spark.style.cssText = `position:absolute;left:${tx};top:${ty};font-size:${megaFx ? '38px' : '30px'};pointer-events:none;z-index:22;transform:translate(-50%,-50%);transition:transform 0.6s ease-out,opacity 0.6s ease-out;`;
+          spark.textContent = (maxFx || megaFx) ? (b % 3 === 0 ? '✨' : (b % 3 === 1 ? '💥' : emoji)) : (b % 2 === 0 ? '💥' : emoji);
+          spark.style.cssText = `position:absolute;left:${tx};top:${ty};font-size:${maxFx ? '44px' : (megaFx ? '38px' : '32px')};pointer-events:none;z-index:22;transform:translate(-50%,-50%);transition:transform 0.65s ease-out,opacity 0.65s ease-out;`;
           stage.appendChild(spark);
           const ang = (Math.PI * 2 * b) / sparkN;
-          const dist = (megaFx ? 86 : 54) + Math.random() * (megaFx ? 40 : 24);
+          const dist = (maxFx ? 115 : (megaFx ? 86 : 62)) + Math.random() * (maxFx ? 50 : 32);
           requestAnimationFrame(() => {
-            spark.style.transform = `translate(calc(-50% + ${Math.round(Math.cos(ang)*dist)}px), calc(-50% + ${Math.round(Math.sin(ang)*dist)}px)) scale(${megaFx ? '1.55' : '1.35'})`;
+            spark.style.transform = `translate(calc(-50% + ${Math.round(Math.cos(ang)*dist)}px), calc(-50% + ${Math.round(Math.sin(ang)*dist)}px)) scale(${maxFx ? '1.75' : (megaFx ? '1.55' : '1.35')})`;
             spark.style.opacity = '0';
           });
           setTimeout(() => spark.remove(), megaFx ? 640 : 580);
@@ -8792,7 +8819,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         return;
       }
       setTimeout(arEnemyTurn, 620);
-    }, arIsMega(curMe));
+    }, arIsMega(curMe), isMax);
   }
   function renderArena() {
     document.getElementById('arenaWinBadge').textContent = `🏆 누적 승리 ${getNum('pkc_battle_wins', 0)}회`;
