@@ -676,6 +676,10 @@
   .cs-start-btn:active { transform: translateY(3px); box-shadow: 0 3px 0 #991B1B; }
 
   /* Forest Overworld (Full-width landscape + obstacles + fleeing mini balls!) */
+  @keyframes crowdCheer { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+  @keyframes maxBtnGlow { 0%,100% { box-shadow: 0 3px 0 #1E293B, 0 0 10px rgba(236,72,153,0.7); } 50% { box-shadow: 0 3px 0 #1E293B, 0 0 24px rgba(253,224,71,1); } }
+  .ar-giant-max { transform: scale(1.26) !important; transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1); filter: drop-shadow(0 0 22px #EC4899) drop-shadow(0 0 36px #A855F7) !important; }
+  .ar-max-ready { animation: maxBtnGlow 0.9s ease-in-out infinite !important; border-color: #FDE047 !important; }
   @keyframes raidBossFloat {
     0%, 100% { transform: translateY(0px) scale(1); }
     50% { transform: translateY(-9px) scale(1.05); }
@@ -1759,6 +1763,38 @@ img.custom-mega-shiny, .mega-awakened-wrap > img.custom-mega-shiny {
     <div id="arenaStage" style="position:relative;background:linear-gradient(180deg,#0F172A 0%,#1E3A8A 22%,#0284C7 42%,#15803D 44%,#22C55E 64%,#166534 100%);border:4px solid #1E293B;border-radius:20px;padding:12px 14px 14px;min-height:288px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;box-shadow:0 7px 0 #1E293B;">
       <!-- Pokémon Stadium Decor (SVG turf lines, center Pokéball circle, spotlights, crowd silhouette) -->
       <svg viewBox="0 0 800 320" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;">
+        <!-- Animated Stadium Crowd Silhouettes & Waving Lightsticks -->
+        <g opacity="0.92">
+          <rect x="0" y="72" width="800" height="72" fill="#0F172A" opacity="0.58"/>
+          <g style="animation:crowdCheer 1.3s ease-in-out infinite;transform-origin:center;">
+            <circle cx="38" cy="108" r="9" fill="#FDE047"/><rect x="30" y="117" width="16" height="18" rx="6" fill="#EAB308"/>
+            <circle cx="72" cy="104" r="9" fill="#F472B6"/><rect x="64" y="113" width="16" height="20" rx="6" fill="#DB2777"/>
+            <circle cx="108" cy="110" r="9" fill="#38BDF8"/><rect x="100" y="119" width="16" height="18" rx="6" fill="#0284C7"/>
+            <circle cx="144" cy="102" r="9" fill="#4ADE80"/><rect x="136" y="111" width="16" height="22" rx="6" fill="#16A34A"/>
+            <circle cx="182" cy="109" r="9" fill="#FB923C"/><rect x="174" y="118" width="16" height="18" rx="6" fill="#EA580C"/>
+            <circle cx="220" cy="105" r="9" fill="#C084FC"/><rect x="212" y="114" width="16" height="20" rx="6" fill="#9333EA"/>
+            <circle cx="262" cy="109" r="9" fill="#F87171"/><rect x="254" y="118" width="16" height="18" rx="6" fill="#DC2626"/>
+            <circle cx="304" cy="103" r="9" fill="#FDE047"/><rect x="296" y="112" width="16" height="21" rx="6" fill="#CA8A04"/>
+            <circle cx="496" cy="103" r="9" fill="#38BDF8"/><rect x="488" y="112" width="16" height="21" rx="6" fill="#0284C7"/>
+            <circle cx="538" cy="109" r="9" fill="#F472B6"/><rect x="530" y="118" width="16" height="18" rx="6" fill="#BE185D"/>
+            <circle cx="578" cy="104" r="9" fill="#4ADE80"/><rect x="570" y="113" width="16" height="20" rx="6" fill="#15803D"/>
+            <circle cx="618" cy="108" r="9" fill="#FDE047"/><rect x="610" y="117" width="16" height="18" rx="6" fill="#EAB308"/>
+            <circle cx="656" cy="102" r="9" fill="#C084FC"/><rect x="648" y="111" width="16" height="22" rx="6" fill="#7E22CE"/>
+            <circle cx="696" cy="108" r="9" fill="#FB923C"/><rect x="688" y="117" width="16" height="18" rx="6" fill="#EA580C"/>
+            <circle cx="734" cy="104" r="9" fill="#38BDF8"/><rect x="726" y="113" width="16" height="20" rx="6" fill="#0369A1"/>
+            <circle cx="770" cy="109" r="9" fill="#F87171"/><rect x="762" y="118" width="16" height="18" rx="6" fill="#DC2626"/>
+            <line x1="28" y1="116" x2="22" y2="96" stroke="#FEF08A" stroke-width="4" stroke-linecap="round"/>
+            <line x1="84" y1="112" x2="90" y2="92" stroke="#F9A8D4" stroke-width="4" stroke-linecap="round"/>
+            <line x1="156" y1="110" x2="162" y2="90" stroke="#7DD3FC" stroke-width="4" stroke-linecap="round"/>
+            <line x1="232" y1="112" x2="240" y2="92" stroke="#FDE047" stroke-width="4" stroke-linecap="round"/>
+            <line x1="508" y1="112" x2="500" y2="92" stroke="#F9A8D4" stroke-width="4" stroke-linecap="round"/>
+            <line x1="590" y1="112" x2="598" y2="92" stroke="#86EFAC" stroke-width="4" stroke-linecap="round"/>
+            <line x1="668" y1="110" x2="676" y2="90" stroke="#FDE047" stroke-width="4" stroke-linecap="round"/>
+            <line x1="744" y1="112" x2="752" y2="92" stroke="#F0ABFC" stroke-width="4" stroke-linecap="round"/>
+          </g>
+          <rect x="0" y="131" width="800" height="10" fill="#1E293B"/>
+          <line x1="0" y1="133" x2="800" y2="133" stroke="#FDE047" stroke-width="2" opacity="0.65"/>
+        </g>
         <!-- Stadium Spotlights -->
         <polygon points="80,0 165,0 320,250 180,250" fill="rgba(255,255,255,0.09)"/>
         <polygon points="635,0 720,0 620,250 480,250" fill="rgba(255,255,255,0.09)"/>
@@ -1832,7 +1868,14 @@ img.custom-mega-shiny, .mega-awakened-wrap > img.custom-mega-shiny {
       <div id="arLog" style="text-align:center;font-family:'Jua',sans-serif;font-size:clamp(16px,2.7vw,20px);color:#FFF;background:rgba(15,23,42,0.68);border:2px solid rgba(255,255,255,0.45);border-radius:12px;padding:6px 10px;min-height:36px;margin-top:4px;z-index:4;">출전할 내 포켓몬을 고르고 배틀을 시작하세요!</div>
     </div>
 
-    <div id="arControls" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:10px;">
+    <div id="arMaxGaugeWrap" style="margin-top:8px;background:#1E1B4B;border:2.5px solid #DB2777;border-radius:12px;padding:4px 8px;display:flex;align-items:center;gap:8px;box-shadow:0 3px 0 #0F172A;">
+      <span style="font-family:'Jua',sans-serif;font-size:12px;color:#F9A8D4;white-space:nowrap;">🌋 맥스 게이지</span>
+      <div style="flex:1;height:12px;background:#312E81;border-radius:999px;overflow:hidden;border:1px solid #4C1D95;">
+        <div id="arMaxGaugeBar" style="height:100%;width:0%;background:linear-gradient(90deg,#EC4899,#A855F7,#FDE047);border-radius:999px;transition:width 0.35s ease;"></div>
+      </div>
+      <span id="arMaxGaugeTxt" style="font-family:'Jua',sans-serif;font-size:12px;color:#FDE047;min-width:44px;text-align:right;">0%</span>
+    </div>
+    <div id="arControls" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:7px;">
       <button id="arAtkBtn" type="button" style="min-height:52px;border:3px solid #1E293B;border-radius:14px;background:#38BDF8;color:#0F172A;font-family:'Jua',sans-serif;font-size:13px;cursor:pointer;box-shadow:0 3px 0 #1E293B;">⚡ 공격</button>
       <button id="arSpBtn" type="button" style="min-height:52px;border:3px solid #1E293B;border-radius:14px;background:linear-gradient(135deg,#F97316,#EF4444);color:#FFF;font-family:'Jua',sans-serif;font-size:13px;cursor:pointer;box-shadow:0 3px 0 #1E293B;">🔥 필살기 (3)</button>
       <button id="arMaxBtn" type="button" style="min-height:52px;border:3px solid #1E293B;border-radius:14px;background:linear-gradient(135deg,#DB2777,#7E22CE);color:#FFF;font-family:'Jua',sans-serif;font-size:13px;cursor:pointer;box-shadow:0 3px 0 #1E293B;">🌋 맥스 (1)</button>
@@ -8089,6 +8132,22 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     if (md) md.textContent = arState.myTeam.map(f => f.hp > 0 ? '🔴' : '⚪').join('');
     if (ed) ed.textContent = arState.enemyTeam.map(f => f.hp > 0 ? '🔴' : '⚪').join('');
   }
+  function arUpdateMaxGauge(delta) {
+    if (!arState) return;
+    arState.maxGauge = Math.max(0, Math.min(100, (arState.maxGauge || 0) + (delta || 0)));
+    const bar = document.getElementById('arMaxGaugeBar');
+    const txt = document.getElementById('arMaxGaugeTxt');
+    const mb = document.getElementById('arMaxBtn');
+    const mImg = document.getElementById('arMyImg');
+    const ready = arState.maxGauge >= 100;
+    if (bar) bar.style.width = arState.maxGauge + '%';
+    if (txt) txt.textContent = ready ? 'MAX!' : `${arState.maxGauge}%`;
+    if (mb) {
+      mb.textContent = ready ? '🌋 맥스 발사!!' : `🌋 맥스 (${arState.maxGauge}%)`;
+      mb.classList.toggle('ar-max-ready', ready);
+    }
+    if (mImg) mImg.classList.toggle('ar-giant-max', ready);
+  }
   function arSyncFightersUI() {
     if (!arState) return;
     const me = arState.myTeam[arState.myIdx];
@@ -8364,7 +8423,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
 
     arState = {
       myTeam, myIdx: 0, enemyTeam, enemyIdx: 0,
-      spLeft: 3, maxLeft: 1, defLeft: 2, healLeft: 1, atkCharge: 0,
+      spLeft: 3, maxLeft: 1, maxGauge: 0, defLeft: 2, healLeft: 1, atkCharge: 0,
       turn: 1, guarding: false, active: true, isRaid: arTier === 'raid', isFromMapTower, isGmaxTower, towerRegion
     };
     arBusy = false;
@@ -8374,7 +8433,8 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
 
     document.getElementById('arAtkBtn').textContent = `⚡ ${arSkillName(arState.myTeam[0], 1)} (0/3)`;
     document.getElementById('arSpBtn').textContent = `🔥 ${arSkillName(arState.myTeam[0], 2)} (${arState.spLeft})`;
-    const mb = document.getElementById('arMaxBtn'); if (mb) mb.textContent = `🌋 맥스 (${arState.maxLeft})`;
+    const mb = document.getElementById('arMaxBtn'); if (mb) mb.textContent = '🌋 맥스 (0%)';
+    arUpdateMaxGauge(0);
     document.getElementById('arDefBtn').textContent = `🛡️ 방어 (${arState.defLeft})`;
     document.getElementById('arHealBtn').textContent = `💖 회복 (${arState.healLeft})`;
     arSetTurnUI(true);
@@ -8424,6 +8484,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         : 'brightness(2.8) drop-shadow(0 0 18px #EF4444)';
       setTimeout(() => { myImg.style.filter = arDefaultImgFilter(curMe); }, isEnemyCrit ? 320 : 240);
       arSetBar(document.getElementById('arMyHpBar'), document.getElementById('arMyHpTxt'), curMe.hp, curMe.maxHp);
+      arUpdateMaxGauge(15);
       const eEffTag = eTypeMult >= 1.5 ? ' 🔥약점×2!' : (eTypeMult <= 0.6 ? ' 🛡️반감!' : '');
       arSpawnDmg('arMySpriteWrap', `-${eDmg}${isEnemyCrit ? ' ⚠️급소!' : ''}${eEffTag}`, isEnemyCrit ? '#FDE047' : (eTypeMult >= 1.5 ? '#FB923C' : (eTypeMult <= 0.6 ? '#93C5FD' : '#FCA5A5')));
       if (isEnemyCrit && log) log.textContent = `⚠️ 보스 급소 공격! ${eDmg} 데미지!${eTypeMult >= 1.5 ? ' (효과가 굉장했다!)' : (eTypeMult <= 0.6 ? ' (효과가 별로였다!)' : '')}`;
@@ -8482,7 +8543,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
   function arTurn(move) {
     if (!arState || !arState.active || arBusy) return;
     if (move === 'sp' && arState.spLeft <= 0) { document.getElementById('arLog').textContent = `필살기를 다 썼어요! 일반 스킬을 ${3 - (arState.atkCharge || 0)}번 더 쓰면 +3 충전돼요!`; return; }
-    if (move === 'max' && arState.maxLeft <= 0) { document.getElementById('arLog').textContent = '🌋 맥스기술은 배틀당 1번 쓸 수 있어요!'; return; }
+    if (move === 'max' && (arState.maxGauge || 0) < 100) { document.getElementById('arLog').textContent = `🌋 맥스 게이지를 100% 채워 주세요! (현재 ${arState.maxGauge || 0}%)`; return; }
     if (move === 'def' && arState.defLeft <= 0) { document.getElementById('arLog').textContent = '방어(2회)를 다 썼어요! 공격하거나 회복을 써 보세요.'; return; }
     if (move === 'heal' && arState.healLeft <= 0) { document.getElementById('arLog').textContent = '회복(1회)을 이미 썼어요!'; return; }
     arBusy = true;
@@ -8538,17 +8599,19 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     const megaBoost = isMegaTurn ? 1.35 : 1;
     const myAtkType = (curMe.isDitto && curMe.tPoke) ? curMe.tPoke.type1 : curMe.p.type1;
     const tMult = arTypeMult(myAtkType, curEn.p.type1, curEn.p.type2);
-    const mult = (isMax ? 2.25 * tMult : (move === 'sp' ? 1.58 * tMult : tMult)) * megaBoost;
+    const mult = (isMax ? 2.80 * tMult : (move === 'sp' ? 1.58 * tMult : tMult)) * megaBoost;
     let chargedNow = false;
     if (isMax) {
-      arState.maxLeft -= 1;
-      const mb = document.getElementById('arMaxBtn'); if (mb) mb.textContent = `🌋 맥스 (${arState.maxLeft})`;
-      myImg.style.filter = isMegaTurn ? 'drop-shadow(0 0 30px #EC4899) drop-shadow(0 0 46px #A855F7) drop-shadow(0 0 20px #FDE047)' : 'drop-shadow(0 0 24px #DB2777) drop-shadow(0 0 12px #FDE047)';
-      setTimeout(() => { myImg.style.filter = arDefaultImgFilter(curMe); }, 620);
+      arState.maxGauge = 0;
+      arUpdateMaxGauge(0);
+      myImg.style.filter = isMegaTurn ? 'drop-shadow(0 0 34px #EC4899) drop-shadow(0 0 50px #A855F7) drop-shadow(0 0 22px #FDE047)' : 'drop-shadow(0 0 28px #DB2777) drop-shadow(0 0 16px #FDE047)';
+      setTimeout(() => { myImg.style.filter = arDefaultImgFilter(curMe); }, 700);
     } else if (move === 'sp') {
+      arUpdateMaxGauge(25);
       arState.spLeft -= 1;
       document.getElementById('arSpBtn').textContent = `🔥 ${arSkillName(curMe, 2)} (${arState.spLeft})`;
     } else {
+      arUpdateMaxGauge(25);
       arState.atkCharge = (arState.atkCharge || 0) + 1;
       if (arState.atkCharge >= 3) {
         arState.atkCharge = 0;
