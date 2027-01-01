@@ -8508,7 +8508,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
 
     arState = {
       myTeam, myIdx: 0, enemyTeam, enemyIdx: 0,
-      spLeft: 3, maxLeft: 1, maxGauge: 0, bossMaxGauge: 0, defLeft: 2, healLeft: 1, atkCharge: 0,
+      spLeft: 3, maxLeft: 1, maxGauge: 0, bossMaxGauge: 0, bossEnraged: false, defLeft: 2, healLeft: 1, atkCharge: 0,
       turn: 1, guarding: false, active: true, isRaid: arTier === 'raid', isFromMapTower, isGmaxTower, towerRegion
     };
     arBusy = false;
@@ -8740,8 +8740,34 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       eImg.style.filter = isCrit
         ? 'brightness(3.8) drop-shadow(0 0 28px #F59E0B) drop-shadow(0 0 12px #EF4444)'
         : 'brightness(3) drop-shadow(0 0 20px #FDE047)';
-      setTimeout(() => { eImg.style.filter = 'drop-shadow(0 10px 10px rgba(0,0,0,0.35))'; }, isCrit ? 340 : 240);
+      setTimeout(() => { eImg.style.filter = (arState && arState.bossEnraged) ? 'drop-shadow(0 0 24px #DC2626) drop-shadow(0 0 38px #F97316)' : 'drop-shadow(0 10px 10px rgba(0,0,0,0.35))'; }, isCrit ? 340 : 240);
       arSetBar(document.getElementById('arEnemyHpBar'), document.getElementById('arEnemyHpTxt'), curEn.hp, curEn.maxHp);
+      if (arState.isRaid && !arState.bossEnraged && curEn.hp > 0 && curEn.hp <= curEn.maxHp * 0.30) {
+        arState.bossEnraged = true;
+        curEn.atk = Math.round(curEn.atk * 1.32);
+        arState.enemyAtk = curEn.atk;
+        eImg.style.filter = 'drop-shadow(0 0 26px #DC2626) drop-shadow(0 0 42px #F97316)';
+        const enNm = document.getElementById('arEnemyName');
+        if (enNm && !enNm.textContent.includes('[🔥광폭]')) enNm.textContent += ' [🔥광폭]';
+        const stg = document.getElementById('arenaStage');
+        if (stg) {
+          const rf = document.createElement('div');
+          rf.style.cssText = 'position:absolute;inset:0;background:radial-gradient(circle at 74% 55%,rgba(220,38,38,0.45),rgba(15,23,42,0.55));z-index:21;pointer-events:none;transition:opacity 0.7s ease;';
+          stg.appendChild(rf);
+          setTimeout(() => { rf.style.opacity = '0'; setTimeout(() => rf.remove(), 350); }, 420);
+          const rb = document.createElement('div');
+          rb.style.cssText = 'position:absolute;left:50%;top:22%;transform:translate(-50%,-50%) scale(0.7);z-index:30;pointer-events:none;font-family:"Jua",sans-serif;font-size:28px;color:#FEF08A;text-shadow:0 3px 0 #7F1D1D,0 0 24px #DC2626;white-space:nowrap;transition:transform 0.22s cubic-bezier(0.34,1.56,0.64,1),opacity 0.4s ease;';
+          rb.textContent = '🔥 보스 광폭화!! 공격력 ×1.32!!';
+          stg.appendChild(rb);
+          requestAnimationFrame(() => { rb.style.transform = 'translate(-50%,-50%) scale(1.14)'; });
+          setTimeout(() => { rb.style.opacity = '0'; setTimeout(() => rb.remove(), 400); }, 950);
+          stg.classList.remove('ar-shaking', 'ar-shaking-hard');
+          void stg.offsetWidth;
+          stg.classList.add('ar-shaking-hard');
+        }
+        if (typeof beep === 'function') beep([[220,0.12,0,'sawtooth'],[196,0.14,0.1,'sawtooth'],[165,0.22,0.22,'square']]);
+        if (navigator.vibrate) try { navigator.vibrate([90,50,110]); } catch (e) {}
+      }
       const superHit = mult >= 2;
       if (isCrit) {
         arSpawnCritBurst('arEnemySpriteWrap', '💥 CRITICAL!');
