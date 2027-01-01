@@ -1263,19 +1263,7 @@
   justify-content: center;
   isolation: isolate;
 }
-.mega-awakened-wrap::before {
-  content: "";
-  position: absolute;
-  inset: -14%;
-  border-radius: 50%;
-  background: conic-gradient(from 0deg, var(--mg1,#EC4899), var(--mg2,#A855F7), var(--mg3,#38BDF8), #FDE047, var(--mg1,#EC4899));
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
-  mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
-  animation: megaHaloSpin 4.5s linear infinite;
-  opacity: 0.92;
-  z-index: 0;
-  pointer-events: none;
-}
+.mega-awakened-wrap::before { content: none; display: none; }
 .mega-awakened-wrap::after {
   content: "";
   position: absolute;
@@ -5305,9 +5293,17 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
 
   const CUSTOM_MEGA_ART = {
     25: 'img/m_25.jpg',
+    39: 'img/m_39.jpg',
+    131: 'img/m_131.jpg',
     133: 'img/m_133.jpg',
     143: 'img/m_143.jpg',
-    493: 'img/m_493.jpg'
+    149: 'img/m_149.jpg',
+    151: 'img/m_151.jpg',
+    483: 'img/m_483.jpg',
+    484: 'img/m_484.jpg',
+    487: 'img/m_487.jpg',
+    493: 'img/m_493.jpg',
+    658: 'img/m_658.jpg'
   };
   function getCustomMegaArt(poke) {
     return (poke && CUSTOM_MEGA_ART[poke.id]) ? CUSTOM_MEGA_ART[poke.id] : '';
@@ -5380,9 +5376,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     el.style.setProperty('--mg2', th.c2);
     el.style.setProperty('--mg3', th.c3);
     el.style.setProperty('--mg-glow', th.g);
-    if (!el.querySelector('.mega-wings-svg')) {
-      el.insertAdjacentHTML('afterbegin', megaWingsSVG(poke) + megaCrownSVG(poke));
-    }
+    // Clean look: no fake wings/crown/magic circle overlay!
   }
 
   function playMegaAwakenPopup(poke, forceShiny, toPoke) {
@@ -5424,7 +5418,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         <div class="mega-fx-symbol">${isPrimal ? '💎' : '🧬'}</div>
         ${sparksHTML}
         <img class="mega-fx-before-img" src="${beforeImg}" alt="${poke.name}">
-        ${(isRealForm || customArt) ? '' : megaWingsSVG(afterPoke) + megaCrownSVG(afterPoke)}
+        
         <img class="mega-fx-img${useShiny ? ' shiny' : ''}${isRealForm ? '' : ' mega-awakened-img'}" src="${afterImg}" alt="${afterPoke.name}">
       </div>
       <div class="mega-fx-title">${titleText}</div>
