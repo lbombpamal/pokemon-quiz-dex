@@ -2427,7 +2427,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
   // Daily 300-question pre-picked unique deck + strict persistent no-repeat tracker (up to 2,000)
   const USED_QS_KEY = 'pkc_used_qs';
   const DAILY_DATE_KEY = 'pkc_daily_quiz_date';
-  const DAILY_DECK_KEY = 'pkc_daily_deck_300';
+  const DAILY_DECK_KEY = 'pkc_daily_deck_300_v2';
   const DAILY_DECK_SIZE = 300;
   function getTodayQuizKey() {
     const d = new Date();
@@ -2498,6 +2498,16 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       const olderStatic = shuffle([...byQ.values()].filter(x => usedQKeys.has(x.q)));
       const deck = [];
       const seenDeck = new Set();
+      // 0) Guarantee 32 fresh unique 구구단 (2~9단) questions in every daily 300 deck!
+      let gGuard = 0;
+      while (deck.length < 32 && gGuard < 300) {
+        gGuard++;
+        const gq = genGugudanQ();
+        if (gq && gq.q && !seenDeck.has(gq.q) && !usedQKeys.has(gq.q)) {
+          seenDeck.add(gq.q);
+          deck.push(gq);
+        }
+      }
       for (const item of freshStatic) {
         if (deck.length >= DAILY_DECK_SIZE) break;
         if (!seenDeck.has(item.q)) { seenDeck.add(item.q); deck.push(item); }
@@ -2556,6 +2566,21 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     return { opts: arr.map(v => `${v}${unit}`), a: arr.indexOf(ans) };
   }
 
+  function genGugudanQ() {
+    const x = genRandInt(2, 9), y = genRandInt(2, 9), ans = x * y;
+    const o = makeUniqueOpts(ans, 5);
+    const kind = genRandInt(0, 2);
+    if (kind === 0) {
+      return { lv:'elem', kind:'study', cat:'수학 · 구구단', q:`구구단! ${x} × ${y} = ?`, opts:o.opts, a:o.a, hint:`${x}단을 천천히 외워 보세요! (${x}씩 ${y}번)`, exp:`${x} × ${y} = ${ans}예요! 훌륭해요!` };
+    } else if (kind === 1) {
+      const oo = makeUniqueOpts(ans, 5, '개');
+      return { lv:'elem', kind:'study', cat:'수학 · 구구단', q:`포켓볼이 ${x}상자에 ${y}개씩 들어 있어요. 모두 몇 개일까요?`, opts:oo.opts, a:oo.a, hint:`${x} × ${y} 구구단을 해 보세요!`, exp:`${x} × ${y} = ${ans}개예요!` };
+    } else {
+      const oo = makeUniqueOpts(y, 2);
+      return { lv:'elem', kind:'study', cat:'수학 · 구구단', q:`${x} × □ = ${ans} ! 네모 안에 들어갈 숫자는?`, opts:oo.opts, a:oo.a, hint:`${x}단에서 답이 ${ans}가 되는 숫자를 찾아요!`, exp:`${x} × ${y} = ${ans}니까 답은 ${y}예요!` };
+    }
+  }
+
   function genDynamicStudy(lv) {
     if (lv === 'easy') {
       const t = genRandInt(0, 2);
@@ -2584,9 +2609,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         const o = makeUniqueOpts(ans, 4);
         return { lv:'elem', kind:'study', cat:'저학년 · 뺄셈', q:`${x} - ${y} = ?`, opts:o.opts, a:o.a, hint:'십의 자리부터 빼고 일의 자리를 정리해 보세요!', exp:`${x} - ${y} = ${ans}예요!` };
       } else if (t === 2) {
-        const x = genRandInt(2, 9), y = genRandInt(2, 9), ans = x * y;
-        const o = makeUniqueOpts(ans, 5);
-        return { lv:'elem', kind:'study', cat:'저학년 · 구구단', q:`${x} × ${y} = ?`, opts:o.opts, a:o.a, hint:`${x}단 구구단을 떠올려 보세요!`, exp:`${x} × ${y} = ${ans}예요!` };
+        return genGugudanQ();
       } else {
         const eng = [
           ['사과','Apple','Banana','Grape','Peach'],
