@@ -1874,6 +1874,7 @@ img.custom-mega-shiny, .mega-awakened-wrap > img.custom-mega-shiny {
     <div style="display:flex;gap:8px;margin-top:8px;">
       <button id="arStartBtn" type="button" style="flex:1;min-height:48px;border:3px solid #1E293B;border-radius:14px;background:#FDE047;color:#0F172A;font-family:'Jua',sans-serif;font-size:18px;cursor:pointer;box-shadow:0 3px 0 #1E293B;">⚔️ 새 배틀 시작!</button>
       <button id="arForfeitBtn" type="button" style="display:none;min-height:48px;padding:0 16px;border:3px solid #1E293B;border-radius:14px;background:#EF4444;color:#FFF;font-family:'Jua',sans-serif;font-size:16px;cursor:pointer;box-shadow:0 3px 0 #1E293B;">🏳️ 포기</button>
+      <button id="arAutoBtn" type="button" style="display:none;min-height:48px;padding:0 16px;border:3px solid #1E293B;border-radius:14px;background:#334155;color:#FDE047;font-family:'Jua',sans-serif;font-size:16px;cursor:pointer;box-shadow:0 3px 0 #1E293B;">🤖 자동: OFF</button>
     </div>
 
     <div class="quiz-box" style="margin-top:12px;">
@@ -8248,6 +8249,17 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     document.querySelectorAll('#arTeamGrid button, #arenaTierRow .seg-btn').forEach(b => { b.disabled = battleLocked; });
     const selEl = document.getElementById('arTeamSelected');
     if (selEl && battleLocked) selEl.textContent = '🔒 배틀 진행 중! 끝나면 팀·난이도를 바꿀 수 있어요.';
+    if (isMine && arState && arState.active && typeof arAutoOn !== 'undefined' && arAutoOn) {
+      if (arAutoTimer) clearTimeout(arAutoTimer);
+      arAutoTimer = setTimeout(() => {
+        if (!arAutoOn || !arState || !arState.active || arState.turnOwner !== 'me') return;
+        const me = arState.myTeam[arState.myIdx];
+        if (me && me.hp <= me.maxHp * 0.42 && arState.healLeft > 0) arTurn('heal');
+        else if ((arState.maxGauge || 0) >= 100 && arState.maxLeft > 0) arTurn('max');
+        else if (arState.spLeft > 0) arTurn('sp');
+        else arTurn('atk');
+      }, 420);
+    }
   }
   function arPlayFX(fromSide, typeKo, isSp, onHit, isMega, isMax) {
     const stage = document.getElementById('arenaStage');
@@ -8528,6 +8540,8 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     if (stBtn) stBtn.style.display = 'none';
     const ffBtn = document.getElementById('arForfeitBtn');
     if (ffBtn) ffBtn.style.display = '';
+    const abBtn = document.getElementById('arAutoBtn');
+    if (abBtn) { abBtn.style.display = ''; arSyncAutoBtn(); }
     const megaLeadMsg = arIsMega(arState.myTeam[0]) ? ' 🧬 메가진화 파워 ON! (메가 스킬 ×1.35!)' : '';
     const moodTxt = (arState.isRaid && arState.enemyTeam[0] && arState.enemyTeam[0].mood) ? ` [${arState.enemyTeam[0].mood}]` : '';
     document.getElementById('arLog').textContent = (arState.isRaid
@@ -8617,6 +8631,9 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         arSetTurnUI(false);
         const ffBtnL = document.getElementById('arForfeitBtn');
         if (ffBtnL) ffBtnL.style.display = 'none';
+        const abBtnL = document.getElementById('arAutoBtn');
+        if (abBtnL) abBtnL.style.display = 'none';
+        arAutoOn = false;
         const stBtnL = document.getElementById('arStartBtn');
         if (stBtnL) { stBtnL.style.display = ''; stBtnL.textContent = '⚔️ 새 배틀 시작!'; }
         addXP(20);
@@ -8812,6 +8829,9 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         arSetTurnUI(false);
         const ffBtnW = document.getElementById('arForfeitBtn');
         if (ffBtnW) ffBtnW.style.display = 'none';
+        const abBtnW = document.getElementById('arAutoBtn');
+        if (abBtnW) abBtnW.style.display = 'none';
+        arAutoOn = false;
         const stBtnW = document.getElementById('arStartBtn');
         if (stBtnW) { stBtnW.style.display = ''; stBtnW.textContent = '⚔️ 새 배틀 시작!'; }
         const wins = getNum('pkc_battle_wins', 0) + 1;
@@ -8995,6 +9015,21 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
   document.getElementById('arSpBtn')?.addEventListener('click', () => arTurn('sp'));
   document.getElementById('arMaxBtn')?.addEventListener('click', () => arTurn('max'));
   document.getElementById('arDefBtn')?.addEventListener('click', () => arTurn('def'));
+  let arAutoOn = false, arAutoTimer = null;
+  function arSyncAutoBtn() {
+    const b = document.getElementById('arAutoBtn');
+    if (!b) return;
+    b.textContent = arAutoOn ? '🤖 자동: ON' : '🤖 자동: OFF';
+    b.style.background = arAutoOn ? 'linear-gradient(135deg,#10B981,#059669)' : '#334155';
+    b.style.color = arAutoOn ? '#FFFFFF' : '#FDE047';
+  }
+  document.getElementById('arAutoBtn')?.addEventListener('click', () => {
+    arAutoOn = !arAutoOn;
+    arSyncAutoBtn();
+    if (arAutoOn && arState && arState.active && arState.turnOwner === 'me') {
+      arSetTurnUI(true);
+    }
+  });
   document.getElementById('arHealBtn')?.addEventListener('click', () => arTurn('heal'));
   document.getElementById('arForfeitBtn')?.addEventListener('click', () => {
     if (!arState || !arState.active) return;
@@ -9003,6 +9038,10 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     document.body.classList.remove('arena-fs');
     const ffBtn = document.getElementById('arForfeitBtn');
     if (ffBtn) ffBtn.style.display = 'none';
+    const abBtn = document.getElementById('arAutoBtn');
+    if (abBtn) abBtn.style.display = 'none';
+    arAutoOn = false;
+    if (arAutoTimer) clearTimeout(arAutoTimer);
     const sh = document.getElementById('arMyShield');
     if (sh) sh.style.display = 'none';
     arSetTurnUI(false);
