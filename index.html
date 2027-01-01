@@ -6934,6 +6934,79 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
   const RAID_BOSS_POOL = [10035, 10036, 10078, 10079, 644, 487, 646, 250, 493, 249, 643, 658, 149, 131, 151, 25, 143, 791, 792, 888, 889];
   const RAID_COOLDOWN_MS = 10 * 60 * 1000;
   const RAID_STATE_KEY = 'pkc_raid_towers_v1';
+  const GMAX_STATE_KEY = 'pkc_gmax_towers_v1';
+  const REGION_GMAX_BOSS = {
+    forest:  10195, // 거다이맥스 이상해꽃
+    beach:   10197, // 거다이맥스 거북왕
+    volcano: 10196, // 거다이맥스 리자몽
+    thunder: 10199, // 거다이맥스 피카츄
+    ruins:   10203, // 거다이맥스 팬텀
+    snow:    10204, // 거다이맥스 라프라스
+    desert:  10206, // 거다이맥스 잠만보
+    sakura:  10205, // 거다이맥스 이브이
+    rainbow: 10202  // 거다이맥스 킹크랩/또는 랜덤
+  };
+  function getGmaxBossPool() {
+    if (typeof GMAX_DATA !== 'undefined' && Array.isArray(GMAX_DATA) && GMAX_DATA.length) {
+      return GMAX_DATA.map(a => a[0]);
+    }
+    return [10195, 10196, 10197, 10198, 10199, 10200, 10201, 10202, 10203, 10204, 10205, 10206];
+  }
+  function loadGmaxTowers() {
+    try { return JSON.parse(localStorage.getItem(GMAX_STATE_KEY) || '{}') || {}; } catch { return {}; }
+  }
+  function saveGmaxTowers(obj) {
+    try { localStorage.setItem(GMAX_STATE_KEY, JSON.stringify(obj)); } catch {}
+  }
+  function getGmaxTowerState(reg) {
+    const all = loadGmaxTowers();
+    const cur = all[reg];
+    if (cur && cur.bossId) {
+      if (cur.nextAt && Date.now() >= cur.nextAt) {
+        cur.nextAt = 0;
+        all[reg] = cur;
+        saveGmaxTowers(all);
+      }
+      return cur;
+    }
+    const init = { bossId: REGION_GMAX_BOSS[reg] || 10196, nextAt: 0, announcedAt: 0 };
+    all[reg] = init;
+    saveGmaxTowers(all);
+    return init;
+  }
+  function pickNextGmaxBossId(prevId) {
+    const pool = getGmaxBossPool();
+    const cands = pool.filter(id => id !== prevId && DEX_MAP[id]);
+    return cands.length ? cands[Math.floor(Math.random() * cands.length)] : 10196;
+  }
+  function rotateGmaxTowerAfterWin(reg) {
+    const all = loadGmaxTowers();
+    const cur = all[reg] || { bossId: REGION_GMAX_BOSS[reg] || 10196, nextAt: 0, announcedAt: 0 };
+    const nextBossId = pickNextGmaxBossId(cur.bossId);
+    const nextAt = Date.now() + RAID_COOLDOWN_MS;
+    all[reg] = { bossId: nextBossId, nextAt, announcedAt: 0 };
+    saveGmaxTowers(all);
+    const nextBossObj = DEX_MAP[nextBossId];
+    const rName = (typeof REGION_LABEL !== 'undefined' && REGION_LABEL[reg]) || reg;
+    showRaidNotice(`📢 [${rName}] 거다이 승리! 10분 뒤 🌋 ${nextBossObj ? nextBossObj.name : '거다이맥스'} 등장 예정!`);
+    if (typeof spawnBuildingsAndFriends === 'function' && forestView && forestView.style.display !== 'none') {
+      spawnBuildingsAndFriends();
+    }
+  }
+  let gmaxTowerLaunch = false;
+  function openMapGmaxTower(bossId, reg) {
+    const now = Date.now();
+    if (now - _lastTowerTapAt < 450) return;
+    _lastTowerTapAt = now;
+    const st = getGmaxTowerState(reg || currentRegion);
+    if (st.nextAt && st.nextAt > now) {
+      const bObj = DEX_MAP[st.bossId];
+      showRaidNotice(`⏳ ${formatRaidMMSS(st.nextAt - now)} 뒤에 🌋 ${bObj ? bObj.name : '거다이맥스'}가 나타나요!`);
+      return;
+    }
+    gmaxTowerLaunch = true;
+    openMapRaidTower(st.bossId, reg);
+  }
 
   function loadRaidTowers() {
     try { return JSON.parse(localStorage.getItem(RAID_STATE_KEY) || '{}') || {}; } catch { return {}; }
@@ -7010,6 +7083,28 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         }
       }
     });
+    const gLbl = document.getElementById('mapGmaxTowerLabel');
+    const gAll = loadGmaxTowers();
+    let gChanged = false;
+    Object.keys(gAll).forEach(reg => {
+      const gst = gAll[reg];
+      if (gst && gst.nextAt > 0 && now >= gst.nextAt && !gst.announcedAt) {
+        gst.nextAt = 0;
+        gst.announcedAt = now;
+        gChanged = true;
+        const gb = DEX_MAP[gst.bossId];
+        const rn = (typeof REGION_LABEL !== 'undefined' && REGION_LABEL[reg]) || reg;
+        showRaidNotice(`📢 [${rn}] 🌋 ${gb ? gb.name : '거다이맥스'} 보스 등장!`);
+        if (reg === currentRegion && typeof spawnBuildingsAndFriends === 'function' && forestView && forestView.style.display !== 'none') {
+          spawnBuildingsAndFriends();
+        }
+      }
+    });
+    if (gChanged) saveGmaxTowers(gAll);
+    if (gLbl && gAll[currentRegion] && gAll[currentRegion].nextAt > now) {
+      const gb = DEX_MAP[gAll[currentRegion].bossId];
+      gLbl.textContent = `⏳ ${formatRaidMMSS(gAll[currentRegion].nextAt - now)} 후 🌋 ${gb ? gb.name : '거다이맥스'}`;
+    }
     if (changed) saveRaidTowers(all);
     const lbl = document.getElementById('mapRaidTowerLabel');
     if (lbl) {
@@ -7080,7 +7175,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       const tower = document.createElement('div');
       tower.className = 'map-raid-tower';
       tower.title = isCooling ? `다음 보스 준비 중 (${formatRaidMMSS(rState.nextAt - Date.now())})` : `${bossTitle} 레이드 도전!`;
-      tower.style.cssText = 'position:absolute;left:50%;top:26%;transform:translate(-50%,-50%);z-index:35;pointer-events:auto;cursor:pointer;display:flex;flex-direction:column;align-items:center;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;';
+      tower.style.cssText = 'position:absolute;left:31%;top:26%;transform:translate(-50%,-50%);z-index:35;pointer-events:auto;cursor:pointer;display:flex;flex-direction:column;align-items:center;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;';
       const pillBg = isCooling ? 'linear-gradient(135deg,#334155,#1E293B)' : 'linear-gradient(135deg,#DC2626,#7C3AED)';
       const pillTxt = isCooling ? `⏳ ${formatRaidMMSS(rState.nextAt - Date.now())} 후 🧬 ${bossTitle}` : `🧬 ${bossTitle} 레이드!`;
       const imgFilter = isCooling
@@ -7110,6 +7205,45 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       tower.addEventListener('touchend', goRaid, { passive: false });
       tower.addEventListener('click', goRaid);
       forestView.appendChild(tower);
+    }
+    // Twin Tower: Gigantamax Raid Tower (right side, identical rules & 10-min rotation!)
+    const gState = getGmaxTowerState(currentRegion);
+    const gBossObj = DEX_MAP[gState.bossId];
+    if (gBossObj) {
+      const gCooling = !!(gState.nextAt && gState.nextAt > Date.now());
+      const gTower = document.createElement('div');
+      gTower.className = 'map-raid-tower map-gmax-tower';
+      gTower.title = gCooling ? `다음 거다이맥스 준비 중 (${formatRaidMMSS(gState.nextAt - Date.now())})` : `${gBossObj.name} 거다이맥스 레이드 도전!`;
+      gTower.style.cssText = 'position:absolute;left:69%;top:26%;transform:translate(-50%,-50%);z-index:35;pointer-events:auto;cursor:pointer;display:flex;flex-direction:column;align-items:center;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;';
+      const gPillBg = gCooling ? 'linear-gradient(135deg,#334155,#1E293B)' : 'linear-gradient(135deg,#DB2777,#9333EA)';
+      const gPillTxt = gCooling ? `⏳ ${formatRaidMMSS(gState.nextAt - Date.now())} 후 🌋 ${gBossObj.name}` : `🌋 ${gBossObj.name}`;
+      const gFilter = gCooling
+        ? 'grayscale(1) brightness(0.45) opacity(0.75) drop-shadow(0 0 8px rgba(148,163,184,0.5))'
+        : 'drop-shadow(0 0 11px rgba(236,72,153,0.92)) drop-shadow(0 6px 8px rgba(0,0,0,0.44))';
+      gTower.innerHTML = `
+        <div style="position:relative;width:92px;height:82px;display:flex;align-items:center;justify-content:center;animation:raidBossFloat 2.5s ease-in-out infinite;z-index:2;margin-bottom:-18px;">
+          <div style="position:absolute;left:50%;top:55%;width:76px;height:76px;border-radius:50%;background:${gCooling ? 'radial-gradient(circle,rgba(148,163,184,0.35),transparent 75%)' : 'radial-gradient(circle,rgba(219,39,119,0.55),rgba(147,51,234,0.28) 55%,transparent 75%)'};animation:raidRingPulse 1.7s ease-in-out infinite;"></div>
+          <img src="${gBossObj.img || ''}" alt="${gBossObj.name}" style="position:relative;width:86px;height:86px;object-fit:contain;filter:${gFilter};">
+        </div>
+        <div style="position:relative;display:flex;flex-direction:column;align-items:center;z-index:1;">
+          <div style="width:26px;height:8px;border-radius:999px;background:linear-gradient(135deg,#F472B6,#DB2777);border:2px solid #831843;box-shadow:0 0 10px rgba(236,72,153,0.9);"></div>
+          <div style="width:20px;height:22px;background:linear-gradient(180deg,#EC4899,#9D174D 65%,#500724);border:2px solid #500724;border-top:none;box-shadow:inset 0 0 8px rgba(255,255,255,0.35);"></div>
+          <div style="width:48px;height:14px;border-radius:10px 10px 6px 6px;background:linear-gradient(180deg,#E879F9,#7E22CE);border:2px solid #0F172A;box-shadow:0 4px 10px rgba(15,23,42,0.45);display:flex;align-items:center;justify-content:center;">
+            <span style="width:24px;height:4px;border-radius:999px;background:#FDE047;box-shadow:0 0 6px #FDE047;"></span>
+          </div>
+          <span id="mapGmaxTowerLabel" style="margin-top:2px;padding:2px 9px;border-radius:999px;background:${gPillBg};border:2px solid #F9A8D4;font-family:'Jua',sans-serif;font-size:11px;color:#FFF;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,0.35);">${gPillTxt}</span>
+        </div>`;
+      const goGmax = (ev) => {
+        ev.stopPropagation();
+        if (ev.cancelable) ev.preventDefault();
+        openMapGmaxTower(gState.bossId, currentRegion);
+      };
+      gTower.addEventListener('pointerdown', (ev) => ev.stopPropagation());
+      gTower.addEventListener('touchstart', (ev) => ev.stopPropagation(), { passive: true });
+      gTower.addEventListener('pointerup', goGmax);
+      gTower.addEventListener('touchend', goGmax, { passive: false });
+      gTower.addEventListener('click', goGmax);
+      forestView.appendChild(gTower);
     }
     // 3 strolling Chiikawa friends (excluding the player's own avatar!)
     friendList = [];
@@ -8184,10 +8318,12 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     const rarePool = DEX.filter(p => p.legend || p.mega || p.fused || p.gmax || p.primal);
     const enemyTeam = [];
     let isFromMapTower = false;
+    let isGmaxTower = false;
     let towerRegion = '';
     if (arTier === 'raid') {
       let bossP = (arForcedRaidBossId && DEX_MAP[arForcedRaidBossId]) ? DEX_MAP[arForcedRaidBossId] : null;
-      if (bossP) { isFromMapTower = true; towerRegion = arForcedRaidRegion || currentRegion; }
+      if (bossP) { isFromMapTower = true; isGmaxTower = !!gmaxTowerLaunch; towerRegion = arForcedRaidRegion || currentRegion; }
+      gmaxTowerLaunch = false;
       arForcedRaidBossId = 0;
       arForcedRaidRegion = '';
       if (!bossP) bossP = rarePool[Math.floor(Math.random() * rarePool.length)] || DEX[0];
@@ -8228,7 +8364,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     arState = {
       myTeam, myIdx: 0, enemyTeam, enemyIdx: 0,
       spLeft: 3, maxLeft: 1, defLeft: 2, healLeft: 1, atkCharge: 0,
-      turn: 1, guarding: false, active: true, isRaid: arTier === 'raid', isFromMapTower, towerRegion
+      turn: 1, guarding: false, active: true, isRaid: arTier === 'raid', isFromMapTower, isGmaxTower, towerRegion
     };
     arBusy = false;
     const sh = document.getElementById('arMyShield');
@@ -8521,8 +8657,12 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         setTimeout(() => {
           document.body.classList.remove('arena-fs');
           if (defeatedBoss) {
-            if (arState.towerRegion && typeof rotateRaidTowerAfterWin === 'function') {
-              rotateRaidTowerAfterWin(arState.towerRegion);
+            if (arState.towerRegion) {
+              if (arState.isGmaxTower && typeof rotateGmaxTowerAfterWin === 'function') {
+                rotateGmaxTowerAfterWin(arState.towerRegion);
+              } else if (typeof rotateRaidTowerAfterWin === 'function') {
+                rotateRaidTowerAfterWin(arState.towerRegion);
+              }
             }
             if (defeatedBoss.p && typeof getCustomMegaArt === 'function' && getCustomMegaArt(defeatedBoss.p)) {
               const curB = getDexEntry(defeatedBoss.p.id) || { count: 0, lv: 1, bestCP: 500 };
