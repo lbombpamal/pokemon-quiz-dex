@@ -2353,7 +2353,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     { lv:'easy', kind:'study', cat:'수학', q:'사과가 3개 있었는데 2개를 더 받았어요. 모두 몇 개일까요?', opts:['4개','5개','6개','7개'], a:1, hint:'손가락 3개에 2개를 더 펴 보세요!', exp:'3 + 2 = 5개예요!' },
     { lv:'easy', kind:'study', cat:'수학', q:'귤이 7개 있었는데 3개를 먹었어요. 몇 개 남았을까요?', opts:['3개','4개','5개','6개'], a:1, hint:'7에서 뒤로 3번 세어 보세요.', exp:'7 - 3 = 4개가 남아요!' },
     { lv:'easy', kind:'study', cat:'수학', q:'4 + 5 는 얼마일까요?', opts:['7','8','9','10'], a:2, hint:'5에서 4만큼 더 올라가요.', exp:'4 + 5 = 9예요!' },
-    { lv:'easy', kind:'study', cat:'수학', q:'10 - 6 은 얼마일까요?', opts:['3','4','5','6'], a:1, hint:'6에 몇을 더하면 10이 될까요?', exp:'6 + 4 = 10이니까 답은 4예요!' },
+    { lv:'easy', kind:'study', cat:'수학', q:'8 - 3 은 얼마일까요?', opts:['4','5','6','7'], a:1, hint:'3에 몇을 더하면 8이 될까요?', exp:'3 + 5 = 8이니까 답은 5예요!' },
     { lv:'easy', kind:'study', cat:'수학', q:'세모(삼각형)의 변은 모두 몇 개일까요?', opts:['2개','3개','4개','5개'], a:1, hint:'“삼”은 숫자 3을 뜻해요!', exp:'삼각형은 변도 3개, 꼭짓점도 3개예요!' },
     { lv:'easy', kind:'study', cat:'수학', q:'동그라미(원)의 꼭짓점은 몇 개일까요?', opts:['0개','1개','3개','4개'], a:0, hint:'뾰족한 부분이 있나요?', exp:'동그라미는 뾰족한 꼭짓점이 없어요(0개)!' },
     { lv:'easy', kind:'study', cat:'수학', q:'오리 두 마리의 다리를 모두 세면 몇 개일까요?', opts:['2개','3개','4개','6개'], a:2, hint:'오리 한 마리는 다리가 2개예요.', exp:'2 + 2 = 4개예요!' },
@@ -2684,11 +2684,11 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     if (lv === 'easy') {
       const t = genRandInt(0, 2);
       if (t === 0) {
-        const x = genRandInt(1, 4), y = genRandInt(1, 4), ans = x + y;
+        const x = genRandInt(1, 5), y = genRandInt(1, 4), ans = x + y;
         const o = makeUniqueOpts(ans, 2, '개');
         return { lv:'easy', kind:'study', cat:'유치원 · 덧셈', q:`사과 ${x}개 + ${y}개는 모두 몇 개일까요?`, opts:o.opts, a:o.a, hint:`손가락 ${x}개를 펴고 ${y}개를 더 펴 봐요!`, exp:`${x} + ${y} = ${ans}개예요! 잘했어요!` };
       } else if (t === 1) {
-        const x = genRandInt(3, 6), y = genRandInt(1, 2), ans = x - y;
+        const x = genRandInt(3, 9), y = genRandInt(1, Math.min(4, x - 1)), ans = x - y;
         const o = makeUniqueOpts(ans, 2, '개');
         return { lv:'easy', kind:'study', cat:'유치원 · 뺄셈', q:`사탕 ${x}개 중 ${y}개를 먹으면 몇 개 남아요?`, opts:o.opts, a:o.a, hint:`손가락 ${x}개에서 ${y}개를 접어 봐요!`, exp:`${x} - ${y} = ${ans}개가 남아요!` };
       } else {
@@ -3093,10 +3093,11 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       return [...out4, { kind: 'trace', word: traceWord, cat: '✍️ 한글 따라쓰기', q: `${traceWord} 이름을 따라 써 보세요!` }];
     }
     const useLv = lv === 'all' ? ['easy','elem'][genRandInt(0, 1)] : (lv === 'high' ? 'elem' : lv);
-    // EXACT ratio: 국어·속담 30% (3) · 수학 25% (2~3) · 한자8급 25% (2~3) · 그외 20% (2)
-    const koreanPool = [...QUIZ_BANK, ...WORLD_STUDY_BANK].filter(q => q.kind === 'study' && q.cat && (q.cat.includes('국어') || q.cat.includes('속담')));
-    const hanjaPool = WORLD_STUDY_BANK.filter(q => q.cat && q.cat.includes('한자'));
-    const worldPool = WORLD_STUDY_BANK.filter(q => !q.cat || (!q.cat.includes('국어') && !q.cat.includes('속담') && !q.cat.includes('한자')));
+    const extraFive = (typeof ELEM_FIVE_PILLAR_BANK !== 'undefined' ? ELEM_FIVE_PILLAR_BANK : []);
+    // EXACT ratio: 국어·속담 30% (3) · 수학 25% (2~3) · 한자8급 25% (2~3) · 상식·도덕 20% (2)
+    const koreanPool = [...QUIZ_BANK, ...WORLD_STUDY_BANK, ...extraFive].filter(q => q.kind === 'study' && q.cat && (q.cat.includes('국어') || q.cat.includes('속담')));
+    const hanjaPool = [...WORLD_STUDY_BANK, ...extraFive].filter(q => q.cat && q.cat.includes('한자'));
+    const worldPool = [...WORLD_STUDY_BANK, ...extraFive].filter(q => !q.cat || (!q.cat.includes('국어') && !q.cat.includes('속담') && !q.cat.includes('한자')));
     const funOnePool = [...QUIZ_BANK.filter(q => q.kind === 'fun'), ...EXTRA_FUN];
     const mathGetsExtra = Math.random() < 0.5;
     const list = [
