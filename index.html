@@ -1698,6 +1698,7 @@
       <button class="seg-btn" data-type="fused" id="dexFusedTabBtn" type="button" style="border-color:#EA580C;background:#FFEDD5;color:#9A3412;">🔥 합체 (0/6)</button>
       <button class="seg-btn" data-type="gmax" id="dexGmaxTabBtn" type="button" style="border-color:#DB2777;background:#FCE7F3;color:#9D174D;">🌋 거다이맥스 (0/34)</button>
       <button class="seg-btn" data-type="primal" id="dexPrimalTabBtn" type="button" style="border-color:#0284C7;background:linear-gradient(135deg,#E0F2FE,#FEE2E2);color:#0C4A6E;">🌊 원시 (0/2)</button>
+      <button class="seg-btn" data-type="form" id="dexFormTabBtn" type="button" style="border-color:#6366F1;background:linear-gradient(135deg,#EEF2FF,#F5D0FE);color:#312E81;">🌀 폼 (0/80)</button>
       <button class="seg-btn" data-type="mega" type="button">🧬 메가진화 (48)</button>
       <button class="seg-btn" data-type="caught" type="button">잡은 것만</button>
       <button class="seg-btn" data-type="legend" type="button">전설·환상</button>
@@ -1910,6 +1911,99 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       id: a[0], name: a[1], gen: a[2],
       type1: a[3], type2: a[4], evoFrom: a[5],
       legend: true, mega: false, fused: false, gmax: false, primal: true,
+      localImg: false,
+      img: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${a[0]}.png`
+    });
+  });
+
+  // Regional & Alternate Forms (80 verified PokeAPI official + shiny artwork)
+  const FORM_DATA = [
+    [10091, "알로라 레트라", 7, "악", "노말", 0, false],
+    [10100, "알로라 라이츄", 7, "전기", "에스퍼", 0, false],
+    [10101, "알로라 모래두지", 7, "얼음", "강철", 0, false],
+    [10102, "알로라 고지", 7, "얼음", "강철", 10101, false],
+    [10103, "알로라 식스테일", 7, "얼음", "", 0, false],
+    [10104, "알로라 나인테일", 7, "얼음", "페어리", 10103, false],
+    [10105, "알로라 디그다", 7, "땅", "강철", 0, false],
+    [10106, "알로라 닥트리오", 7, "땅", "강철", 10105, false],
+    [10107, "알로라 나옹", 7, "악", "", 0, false],
+    [10108, "알로라 페르시온", 7, "악", "", 10107, false],
+    [10109, "알로라 꼬마돌", 7, "바위", "전기", 0, false],
+    [10110, "알로라 데구리", 7, "바위", "전기", 10109, false],
+    [10111, "알로라 딱구리", 7, "바위", "전기", 10110, false],
+    [10112, "알로라 질퍽이", 7, "독", "악", 0, false],
+    [10113, "알로라 질뻐기", 7, "독", "악", 10112, false],
+    [10114, "알로라 나시", 7, "풀", "드래곤", 102, false],
+    [10115, "알로라 텅구리", 7, "불꽃", "고스트", 104, false],
+    [10161, "가라르 나옹", 8, "강철", "", 0, false],
+    [10162, "가라르 포니타", 8, "에스퍼", "", 0, false],
+    [10163, "가라르 날쌩마", 8, "에스퍼", "페어리", 10162, false],
+    [10164, "가라르 야돈", 8, "에스퍼", "", 0, false],
+    [10165, "가라르 야도란", 8, "독", "에스퍼", 10164, false],
+    [10166, "가라르 파오리", 8, "격투", "", 0, false],
+    [10167, "가라르 또도가스", 8, "독", "페어리", 109, false],
+    [10168, "가라르 마임맨", 8, "얼음", "에스퍼", 439, false],
+    [10169, "가라르 프리져", 8, "에스퍼", "비행", 0, true],
+    [10170, "가라르 썬더", 8, "격투", "비행", 0, true],
+    [10171, "가라르 파이어", 8, "악", "비행", 0, true],
+    [10172, "가라르 야도킹", 8, "독", "에스퍼", 10164, false],
+    [10173, "가라르 코산호", 8, "고스트", "", 0, false],
+    [10174, "가라르 지그제구리", 8, "악", "노말", 0, false],
+    [10175, "가라르 직구리", 8, "악", "노말", 10174, false],
+    [10176, "가라르 달막화", 8, "얼음", "", 0, false],
+    [10177, "가라르 불비달마", 8, "얼음", "", 10176, false],
+    [10179, "가라르 데스마스", 8, "땅", "강철", 0, false],
+    [10180, "가라르 메더", 8, "땅", "강철", 0, false],
+    [10229, "히스이 가디", 8, "불꽃", "바위", 0, false],
+    [10230, "히스이 윈디", 8, "불꽃", "바위", 10229, false],
+    [10231, "히스이 찌리리공", 8, "전기", "풀", 0, false],
+    [10232, "히스이 붐볼", 8, "전기", "풀", 10231, false],
+    [10233, "히스이 블레이범", 8, "불꽃", "고스트", 156, false],
+    [10234, "히스이 침바루", 8, "악", "독", 0, false],
+    [10235, "히스이 포푸니", 8, "격투", "독", 0, false],
+    [10236, "히스이 대검귀", 8, "물", "악", 502, false],
+    [10237, "히스이 드레디어", 8, "풀", "격투", 548, false],
+    [10238, "히스이 조로아", 8, "노말", "고스트", 0, false],
+    [10239, "히스이 조로아크", 8, "노말", "고스트", 10238, false],
+    [10240, "히스이 워글", 8, "에스퍼", "비행", 627, false],
+    [10241, "히스이 미끄네일", 8, "강철", "드래곤", 704, false],
+    [10242, "히스이 미끄래곤", 8, "강철", "드래곤", 10241, false],
+    [10243, "히스이 크레베이스", 8, "얼음", "바위", 712, false],
+    [10244, "히스이 모크나이퍼", 8, "풀", "격투", 723, false],
+    [10250, "팔데아 켄타로스(컴뱃)", 9, "격투", "", 0, false],
+    [10251, "팔데아 켄타로스(블레이즈)", 9, "격투", "불꽃", 0, false],
+    [10252, "팔데아 켄타로스(아쿠아)", 9, "격투", "물", 0, false],
+    [10253, "팔데아 우파", 9, "독", "땅", 0, false],
+    [10001, "테오키스(어택)", 3, "에스퍼", "", 0, true],
+    [10002, "테오키스(디펜스)", 3, "에스퍼", "", 0, true],
+    [10003, "테오키스(스피드)", 3, "에스퍼", "", 0, true],
+    [10006, "쉐이미(스카이)", 4, "풀", "비행", 0, true],
+    [10007, "기라티나(오리진)", 4, "고스트", "드래곤", 0, true],
+    [10008, "로토무(히트)", 4, "전기", "불꽃", 0, false],
+    [10009, "로토무(워시)", 4, "전기", "물", 0, false],
+    [10010, "로토무(프로스트)", 4, "전기", "얼음", 0, false],
+    [10011, "로토무(스핀)", 4, "전기", "비행", 0, false],
+    [10012, "로토무(커트)", 4, "전기", "풀", 0, false],
+    [10019, "토네로스(영물)", 5, "비행", "", 0, true],
+    [10020, "볼트로스(영물)", 5, "전기", "비행", 0, true],
+    [10021, "랜드로스(영물)", 5, "땅", "비행", 0, true],
+    [10024, "메로엣타(스텝)", 5, "노말", "격투", 0, true],
+    [10026, "지우개굴닌자", 6, "물", "악", 657, false],
+    [10086, "후파(굴레를 벗어난)", 6, "에스퍼", "악", 0, true],
+    [10157, "울트라 네크로즈마", 7, "에스퍼", "드래곤", 0, true],
+    [10188, "자시안(검왕)", 8, "페어리", "강철", 0, true],
+    [10189, "자마젠타(방패왕)", 8, "격투", "강철", 0, true],
+    [10191, "우라오스(연격)", 8, "격투", "물", 0, true],
+    [10245, "디아루가(오리진)", 4, "강철", "드래곤", 0, true],
+    [10246, "펄기아(오리진)", 4, "물", "드래곤", 0, true],
+    [10248, "배쓰나이(백근)", 8, "물", "", 0, false],
+    [10249, "러브로스(영물)", 8, "페어리", "비행", 0, true]
+  ];
+  FORM_DATA.forEach(a => {
+    DEX.push({
+      id: a[0], name: a[1], gen: a[2],
+      type1: a[3], type2: a[4], evoFrom: a[5],
+      legend: !!a[6], mega: false, fused: false, gmax: false, primal: false, form: true,
       localImg: false,
       img: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${a[0]}.png`
     });
@@ -2955,9 +3049,9 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     const tEl = document.getElementById('pokeType');
     tEl.textContent = `${currentPoke.type1}${currentPoke.type2 ? '·' + currentPoke.type2 : ''} · ⚡CP ${currentCP}${isShiny ? ' · ✨이로치!' : ''}`;
     tEl.style.background = isShiny ? 'linear-gradient(135deg,#D97706,#EAB308)' : (TYPE_COLOR[currentPoke.type1] || '#64748B');
-    document.getElementById('legendTag').style.display = (currentPoke.legend || currentPoke.mega) ? 'inline-block' : 'none';
-    document.getElementById('legendTag').textContent = currentPoke.mega ? '🧬 메가진화' : '전설·환상';
-    document.getElementById('legendTag').style.background = currentPoke.mega ? '#7C3AED' : '#D97706';
+    document.getElementById('legendTag').style.display = (currentPoke.legend || currentPoke.mega || currentPoke.form) ? 'inline-block' : 'none';
+    document.getElementById('legendTag').textContent = currentPoke.mega ? '🧬 메가진화' : (currentPoke.form ? '🌀 리전·폼체인지' : '전설·환상');
+    document.getElementById('legendTag').style.background = currentPoke.mega ? '#7C3AED' : (currentPoke.form ? '#4F46E5' : '#D97706');
 
     const sp = document.getElementById('stagePoke');
     sp.classList.remove('hidden', 'enter', 'shiny');
@@ -4313,6 +4407,11 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       const primalCaught = DEX.filter(x => x.primal && (getDexEntry(x.id)?.count || 0) > 0).length;
       primalBtn.textContent = `🌊 원시 (${primalCaught}/${PRIMAL_DATA.length})`;
     }
+    const formBtn = document.getElementById('dexFormTabBtn');
+    if (formBtn) {
+      const formCaught = DEX.filter(x => x.form && (getDexEntry(x.id)?.count || 0) > 0).length;
+      formBtn.textContent = `🌀 폼 (${formCaught}/${FORM_DATA.length})`;
+    }
 
     const filtered = DEX.filter(p => {
       if (q && !p.name.toLowerCase().includes(q) && !String(p.id).includes(q)) return false;
@@ -4321,6 +4420,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       if (dexFilter === 'fused') return !!p.fused;
       if (dexFilter === 'gmax') return !!p.gmax;
       if (dexFilter === 'primal') return !!p.primal;
+      if (dexFilter === 'form') return !!p.form;
       if (dexFilter === 'mega') return !!p.mega;
       if (dexFilter === 'caught') return !!(e && e.count > 0);
       if (dexFilter === 'legend') return p.legend;
@@ -4336,9 +4436,20 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
 
     // In the 원시 tab, show both normal and official shiny Primal forms!
     const visibleItems = [];
+    let slotMoreCount = 0;
     if (dexFilter === 'primal') {
       filtered.forEach(p => visibleItems.push({ p, forceShiny: false }));
       filtered.forEach(p => visibleItems.push({ p, forceShiny: true }));
+    } else if (dexFilter === 'form') {
+      const allFormItems = [];
+      filtered.forEach(p => {
+        allFormItems.push({ p, forceShiny: false });
+        allFormItems.push({ p, forceShiny: true });
+      });
+      allFormItems.slice(0, dexLimit).forEach(it => visibleItems.push(it));
+      if (allFormItems.length > visibleItems.length) {
+        slotMoreCount = allFormItems.length - visibleItems.length;
+      }
     } else {
       filtered.slice(0, dexLimit).forEach(p => visibleItems.push({ p, forceShiny: false }));
     }
@@ -4372,7 +4483,8 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       }
       const cardSt = caught ? getStatStars(getPokemonStats(p, e.lv || 1, e.bestCP || 0, e), e) : null;
       const primalBadge = p.primal ? `<span class="dex-shiny-tag" style="background:linear-gradient(135deg,${p.id === 10077 ? '#0284C7,#2563EB' : '#DC2626,#EA580C'});color:#FFF;left:auto;right:4px;top:auto;bottom:4px;">원시</span>` : '';
-      slot.innerHTML = `${showAsShiny ? '<span class="dex-shiny-tag">✨이로치</span>' : ''}${cardSt ? `<span style="position:absolute;left:4px;bottom:4px;font-size:${cardSt.perfect ? '14px' : '10px'};letter-spacing:-1px;color:${cardSt.col};background:${cardSt.perfect ? 'linear-gradient(135deg,#FEF08A,#FDE047)' : 'rgba(255,255,255,0.9)'};${cardSt.perfect ? 'border:1.5px solid #D97706;box-shadow:0 0 8px rgba(250,204,21,0.9);' : ''}border-radius:6px;padding:0 3px;font-weight:900;z-index:2;">${cardSt.txt}</span>` : ''}${primalBadge}${p.gmax ? '<span class="dex-shiny-tag" style="background:linear-gradient(135deg,#DB2777,#7E22CE);color:#FFF;left:auto;right:4px;top:auto;bottom:4px;">거다이</span>' : ''}${p.fused ? '<span class="dex-shiny-tag" style="background:linear-gradient(135deg,#F97316,#EC4899);color:#FFF;left:auto;right:4px;top:auto;bottom:4px;">합체</span>' : ''}${p.legend && !p.fused && !p.gmax && !p.primal ? '<span class="dex-crown">👑</span>' : ''}${caught ? `<span class="dex-badge">Lv.${e.lv || 1} ×${e.count}</span>` : ''}`;
+      const formBadge = p.form ? `<span class="dex-shiny-tag" style="background:linear-gradient(135deg,#6366F1,#A855F7);color:#FFF;left:auto;right:4px;top:auto;bottom:4px;">폼</span>` : '';
+      slot.innerHTML = `${showAsShiny ? '<span class="dex-shiny-tag">✨이로치</span>' : ''}${cardSt ? `<span style="position:absolute;left:4px;bottom:4px;font-size:${cardSt.perfect ? '14px' : '10px'};letter-spacing:-1px;color:${cardSt.col};background:${cardSt.perfect ? 'linear-gradient(135deg,#FEF08A,#FDE047)' : 'rgba(255,255,255,0.9)'};${cardSt.perfect ? 'border:1.5px solid #D97706;box-shadow:0 0 8px rgba(250,204,21,0.9);' : ''}border-radius:6px;padding:0 3px;font-weight:900;z-index:2;">${cardSt.txt}</span>` : ''}${primalBadge}${formBadge}${p.gmax ? '<span class="dex-shiny-tag" style="background:linear-gradient(135deg,#DB2777,#7E22CE);color:#FFF;left:auto;right:4px;top:auto;bottom:4px;">거다이</span>' : ''}${p.fused ? '<span class="dex-shiny-tag" style="background:linear-gradient(135deg,#F97316,#EC4899);color:#FFF;left:auto;right:4px;top:auto;bottom:4px;">합체</span>' : ''}${p.legend && !p.fused && !p.gmax && !p.primal ? '<span class="dex-crown">👑</span>' : ''}${caught ? `<span class="dex-badge">Lv.${e.lv || 1} ×${e.count}</span>` : ''}`;
       slot.appendChild(thumb);
       const num = document.createElement('div'); num.className = 'dex-num'; num.textContent = `No.${String(p.id).padStart(4,'0')}`;
       const nm = document.createElement('div'); nm.className = 'dex-name'; nm.textContent = (showAsShiny ? '✨ ' : '') + (forceShiny ? '이로치 ' : '') + p.name;
@@ -4381,7 +4493,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       grid.appendChild(slot);
     });
 
-    if (dexFilter !== 'primal' && filtered.length > visibleItems.length) {
+    if (dexFilter !== 'primal' && (dexFilter === 'form' ? slotMoreCount > 0 : filtered.length > visibleItems.length)) {
       const moreBtn = document.createElement('button');
       moreBtn.type = 'button';
       moreBtn.className = 'action-btn ghost';
