@@ -676,6 +676,20 @@
   .cs-start-btn:active { transform: translateY(3px); box-shadow: 0 3px 0 #991B1B; }
 
   /* Forest Overworld (Full-width landscape + obstacles + fleeing mini balls!) */
+  @keyframes raidBossFloat {
+    0%, 100% { transform: translateY(0px) scale(1); }
+    50% { transform: translateY(-9px) scale(1.05); }
+  }
+  @keyframes raidRingPulse {
+    0%, 100% { transform: translate(-50%, -50%) scale(0.92); opacity: 0.72; }
+    50% { transform: translate(-50%, -50%) scale(1.18); opacity: 0.25; }
+  }
+  .map-raid-tower {
+    transition: transform 0.14s ease;
+  }
+  .map-raid-tower:active {
+    transform: translate(-50%, -50%) scale(0.94) !important;
+  }
   .forest-wrap {
     position: relative; width: 100%; height: clamp(460px, 74vh, 680px); border-radius: 22px;
     border: 4px solid #1E293B; overflow: hidden; cursor: pointer;
@@ -6759,8 +6773,35 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
   let friendList = [];
   let friendTimer = null;
 
+  // Unique Mega-Evolved Raid Boss per map (Pokémon GO Raid Gym Tower!)
+  const REGION_RAID_BOSS = {
+    forest:  10035, // 메가 리자몽 Y (공식 메가)
+    beach:   10036, // 메가 거북왕 (공식 메가)
+    volcano: 10078, // 원시 그란돈 (원시회귀)
+    thunder: 644,   // 메가 제크로무 (커스텀 메가 PNG)
+    hill:    644,   // 메가 제크로무 (커스텀 메가 PNG)
+    ruin:    487,   // 메가 기라티나 (커스텀 메가 PNG)
+    snow:    646,   // 메가 큐레무 (커스텀 메가 PNG)
+    desert:  10079, // 메가 레쿠쟈 (공식 메가)
+    sakura:  250,   // 메가 칠색조 (커스텀 메가 PNG)
+    rainbow: 493    // 메가 아르세우스 (커스텀 메가 PNG)
+  };
+  let arForcedRaidBossId = 0;
+
+  function openMapRaidTower(bossId) {
+    if (!bossId || !DEX_MAP[bossId]) return;
+    arForcedRaidBossId = bossId;
+    arTier = 'raid';
+    document.querySelectorAll('#arenaTierRow .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.tier === 'raid'));
+    const arenaTabBtn = document.querySelector('.main-tab[data-tab="arena"]');
+    if (arenaTabBtn) arenaTabBtn.click();
+    setTimeout(() => {
+      if (typeof startArenaBattle === 'function') startArenaBattle();
+    }, 60);
+  }
+
   function spawnBuildingsAndFriends() {
-    forestView.querySelectorAll('.map-building, .map-chii-friend').forEach(el => el.remove());
+    forestView.querySelectorAll('.map-building, .map-chii-friend, .map-raid-tower').forEach(el => el.remove());
     // Landmark buildings
     (REGION_BUILDINGS[currentRegion] || REGION_BUILDINGS.forest).forEach(b => {
       const el = document.createElement('div');
@@ -6769,6 +6810,41 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       el.innerHTML = `<span style="font-size:44px;line-height:1;">${b.e}</span><span style="margin-top:1px;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,0.92);border:1.5px solid #1E293B;font-family:'Jua',sans-serif;font-size:10.5px;color:#0F172A;white-space:nowrap;">${b.lbl}</span>`;
       forestView.appendChild(el);
     });
+    // Pokemon GO-style Raid Tower (1 per map, unique floating Mega boss!)
+    const raidBossId = REGION_RAID_BOSS[currentRegion] || 10035;
+    const bossObj = DEX_MAP[raidBossId] || DEX_MAP[10035] || DEX_MAP[150];
+    if (bossObj) {
+      const hasCustomMega = !!(typeof getCustomMegaArt === 'function' && getCustomMegaArt(bossObj));
+      const bossSrc = hasCustomMega ? getCustomMegaArt(bossObj) : (bossObj.img || '');
+      const bossTitle = hasCustomMega
+        ? (bossObj.name.startsWith('메가 ') ? bossObj.name : `메가 ${bossObj.name}`)
+        : bossObj.name;
+      const tower = document.createElement('div');
+      tower.className = 'map-raid-tower';
+      tower.title = `${bossTitle} 레이드 도전!`;
+      tower.style.cssText = 'position:absolute;left:50%;top:26%;transform:translate(-50%,-50%);z-index:6;pointer-events:auto;cursor:pointer;display:flex;flex-direction:column;align-items:center;user-select:none;';
+      tower.innerHTML = `
+        <div style="position:relative;width:92px;height:82px;display:flex;align-items:center;justify-content:center;animation:raidBossFloat 2.3s ease-in-out infinite;z-index:2;margin-bottom:-18px;">
+          <div style="position:absolute;left:50%;top:55%;width:76px;height:76px;border-radius:50%;background:radial-gradient(circle,rgba(236,72,153,0.48),rgba(124,58,237,0.24) 55%,transparent 75%);animation:raidRingPulse 1.9s ease-in-out infinite;"></div>
+          <img src="${bossSrc}" alt="${bossTitle}" style="position:relative;width:86px;height:86px;object-fit:contain;filter:drop-shadow(0 0 10px rgba(250,204,21,0.88)) drop-shadow(0 6px 8px rgba(0,0,0,0.44));">
+        </div>
+        <div style="position:relative;display:flex;flex-direction:column;align-items:center;z-index:1;">
+          <div style="width:26px;height:8px;border-radius:999px;background:linear-gradient(135deg,#FDE047,#F59E0B);border:2px solid #78350F;box-shadow:0 0 10px rgba(250,204,21,0.9);"></div>
+          <div style="width:20px;height:22px;background:linear-gradient(180deg,#A855F7,#6D28D9 65%,#312E81);border:2px solid #1E1B4B;border-top:none;box-shadow:inset 0 0 8px rgba(255,255,255,0.35);"></div>
+          <div style="width:48px;height:14px;border-radius:10px 10px 6px 6px;background:linear-gradient(180deg,#38BDF8,#1D4ED8);border:2px solid #0F172A;box-shadow:0 4px 10px rgba(15,23,42,0.45);display:flex;align-items:center;justify-content:center;">
+            <span style="width:24px;height:4px;border-radius:999px;background:#FDE047;box-shadow:0 0 6px #FDE047;"></span>
+          </div>
+          <span style="margin-top:2px;padding:2px 9px;border-radius:999px;background:linear-gradient(135deg,#DC2626,#7C3AED);border:2px solid #FEF08A;font-family:'Jua',sans-serif;font-size:11px;color:#FFF;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,0.35);">🧬 ${bossTitle} 레이드!</span>
+        </div>`;
+      const goRaid = (ev) => {
+        ev.stopPropagation();
+        ev.preventDefault();
+        openMapRaidTower(raidBossId);
+      };
+      tower.addEventListener('pointerdown', (ev) => ev.stopPropagation());
+      tower.addEventListener('click', goRaid);
+      forestView.appendChild(tower);
+    }
     // 3 strolling Chiikawa friends (excluding the player's own avatar!)
     friendList = [];
     const others = ALL_CHII_FRIENDS.filter(f => !trainerImgSrc.endsWith(f.src.slice(-10))).sort(() => Math.random() - 0.5).slice(0, 3);
@@ -7780,10 +7856,13 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     const rarePool = DEX.filter(p => p.legend || p.mega || p.fused || p.gmax || p.primal);
     const enemyTeam = [];
     if (arTier === 'raid') {
-      const bossP = rarePool[Math.floor(Math.random() * rarePool.length)] || DEX[0];
+      let bossP = (arForcedRaidBossId && DEX_MAP[arForcedRaidBossId]) ? DEX_MAP[arForcedRaidBossId] : null;
+      arForcedRaidBossId = 0;
+      if (!bossP) bossP = rarePool[Math.floor(Math.random() * rarePool.length)] || DEX[0];
       const bossCP = Math.max(4200, Math.round(avgCP * 1.25));
       const bossLv = Math.min(30, Math.max(4, Math.round(avgLv + 3)));
       const boss = arBuildFighter(bossP, bossLv, bossCP, false, null);
+      if (typeof getCustomMegaArt === 'function' && getCustomMegaArt(bossP)) boss.mega = true;
       boss.maxHp = Math.round(boss.maxHp * 3.1);
       boss.hp = boss.maxHp;
       boss.atk = Math.round(boss.atk * 1.20);
@@ -8066,6 +8145,12 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         setTimeout(() => {
           document.body.classList.remove('arena-fs');
           if (defeatedBoss) {
+            if (defeatedBoss.p && typeof getCustomMegaArt === 'function' && getCustomMegaArt(defeatedBoss.p)) {
+              const curB = getDexEntry(defeatedBoss.p.id) || { count: 0, lv: 1, bestCP: 500 };
+              curB.megaAwakened = true;
+              curB.megaUnlocked = true;
+              setDexEntry(defeatedBoss.p.id, curB);
+            }
             document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
             document.getElementById('view-play')?.classList.add('active');
             document.body.classList.add('lock-scroll');
