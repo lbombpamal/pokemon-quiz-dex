@@ -8119,17 +8119,36 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
 
     arPlayFX('me', curMe.p.type1, isSp, () => {
       const defFactor = 100 / (100 + (curEn.def || 40) * 0.45);
-      const dmg = Math.max(10, Math.round(curMe.atk * defFactor * mult * (0.88 + Math.random() * 0.25)));
+      const isCrit = Math.random() < 0.15;
+      const critMult = isCrit ? 1.55 : 1;
+      const dmg = Math.max(10, Math.round(curMe.atk * defFactor * mult * critMult * (0.88 + Math.random() * 0.25)));
       curEn.hp = Math.max(0, curEn.hp - dmg);
       arState.enemyHp = curEn.hp;
-      eImg.style.filter = 'brightness(3) drop-shadow(0 0 20px #FDE047)';
-      setTimeout(() => { eImg.style.filter = 'drop-shadow(0 10px 10px rgba(0,0,0,0.35))'; }, 240);
+      eImg.style.filter = isCrit
+        ? 'brightness(3.8) drop-shadow(0 0 28px #F59E0B) drop-shadow(0 0 12px #EF4444)'
+        : 'brightness(3) drop-shadow(0 0 20px #FDE047)';
+      setTimeout(() => { eImg.style.filter = 'drop-shadow(0 10px 10px rgba(0,0,0,0.35))'; }, isCrit ? 340 : 240);
       arSetBar(document.getElementById('arEnemyHpBar'), document.getElementById('arEnemyHpTxt'), curEn.hp, curEn.maxHp);
       const superHit = mult >= 2;
-      arSpawnDmg('arEnemySpriteWrap', `-${dmg}${superHit ? ' 💥!' : ''}${isMegaTurn ? ' 🧬' : ''}`, isMegaTurn ? '#F0ABFC' : (superHit ? '#FDE047' : '#FFF'));
-      log.textContent = `${dmg} 데미지!${superHit ? ' 효과가 굉장했다!!' : ''}${isMegaTurn ? ' 🧬 메가 파워 폭발!' : ''}`;
-      beep(isSp ? [[220,0.08,0,'sawtooth'],[440,0.1,0.05,'sawtooth'],[110,0.16,0.1,'square']] : [[320,0.07,0,'triangle'],[160,0.09,0.05,'sawtooth']]);
-      try { if (navigator.vibrate) navigator.vibrate(isSp ? [65, 35, 110] : [45]); } catch {}
+      if (isCrit) {
+        const stg = document.getElementById('arenaStage');
+        if (stg) {
+          const cb = document.createElement('div');
+          cb.style.cssText = 'position:absolute;left:50%;top:36%;transform:translate(-50%,-50%) scale(1.1);z-index:28;pointer-events:none;font-family:"Jua",sans-serif;font-size:28px;color:#FEF08A;text-shadow:0 3px 0 #991B1B,0 0 18px #F59E0B;white-space:nowrap;animation:megaTextPop 0.9s ease forwards;';
+          cb.textContent = '💥 급소에 맞았다!! CRITICAL ×1.55';
+          stg.appendChild(cb);
+          setTimeout(() => cb.remove(), 950);
+          stg.classList.remove('ar-shaking', 'ar-shaking-hard');
+          void stg.offsetWidth;
+          stg.classList.add('ar-shaking-hard');
+        }
+      }
+      arSpawnDmg('arEnemySpriteWrap', `-${dmg}${isCrit ? ' ★크리!' : ''}${superHit ? ' 💥!' : ''}${isMegaTurn ? ' 🧬' : ''}`, isCrit ? '#FDE047' : (isMegaTurn ? '#F0ABFC' : (superHit ? '#FDE047' : '#FFF')));
+      log.textContent = `${dmg} 데미지!${isCrit ? ' 💥 급소에 맞았다!! (크리티컬 ×1.55!)' : ''}${superHit ? ' 효과가 굉장했다!!' : ''}${isMegaTurn ? ' 🧬 메가 파워 폭발!' : ''}`;
+      beep(isCrit
+        ? [[523.25,0.06,0,'sawtooth'],[783.99,0.08,0.04,'square'],[1046.5,0.14,0.09,'sawtooth']]
+        : (isSp ? [[220,0.08,0,'sawtooth'],[440,0.1,0.05,'sawtooth'],[110,0.16,0.1,'square']] : [[320,0.07,0,'triangle'],[160,0.09,0.05,'sawtooth']]));
+      try { if (navigator.vibrate) navigator.vibrate(isCrit ? [90, 40, 140] : (isSp ? [65, 35, 110] : [45])); } catch {}
 
       if (curEn.hp <= 0) {
         arUpdateDots();
