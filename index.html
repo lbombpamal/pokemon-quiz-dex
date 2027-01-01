@@ -8097,13 +8097,33 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       if (onHit) onHit();
     }, isSp ? 390 : 340);
   }
+  // Full official 18-type Pokémon matchup chart (dual-type multiplicative!)
+  const POKE_TYPE_CHART = {
+    '노말':   { '바위':0.5, '고스트':0.25, '강철':0.5 },
+    '불꽃':   { '불꽃':0.5, '물':0.5, '풀':2, '얼음':2, '벌레':2, '바위':0.5, '드래곤':0.5, '강철':2 },
+    '물':     { '불꽃':2, '물':0.5, '풀':0.5, '땅':2, '바위':2, '드래곤':0.5 },
+    '전기':   { '물':2, '전기':0.5, '풀':0.5, '땅':0.25, '비행':2, '드래곤':0.5 },
+    '풀':     { '불꽃':0.5, '물':2, '풀':0.5, '독':0.5, '땅':2, '비행':0.5, '벌레':0.5, '바위':2, '드래곤':0.5, '강철':0.5 },
+    '얼음':   { '불꽃':0.5, '물':0.5, '풀':2, '얼음':0.5, '땅':2, '비행':2, '드래곤':2, '강철':0.5 },
+    '격투':   { '노말':2, '얼음':2, '독':0.5, '비행':0.5, '에스퍼':0.5, '벌레':0.5, '바위':2, '고스트':0.25, '악':2, '강철':2, '페어리':0.5 },
+    '독':     { '풀':2, '독':0.5, '땅':0.5, '바위':0.5, '고스트':0.5, '강철':0.25, '페어리':2 },
+    '땅':     { '불꽃':2, '전기':2, '풀':0.5, '독':2, '비행':0.25, '벌레':0.5, '바위':2, '강철':2 },
+    '비행':   { '전기':0.5, '풀':2, '격투':2, '벌레':2, '바위':0.5, '강철':0.5 },
+    '에스퍼': { '격투':2, '독':2, '에스퍼':0.5, '악':0.25, '강철':0.5 },
+    '벌레':   { '불꽃':0.5, '풀':2, '격투':0.5, '독':0.5, '비행':0.5, '에스퍼':2, '고스트':0.5, '악':2, '강철':0.5, '페어리':0.5 },
+    '바위':   { '불꽃':2, '얼음':2, '격투':0.5, '땅':0.5, '비행':2, '벌레':2, '강철':0.5 },
+    '고스트': { '노말':0.25, '에스퍼':2, '고스트':2, '악':0.5 },
+    '드래곤': { '드래곤':2, '강철':0.5, '페어리':0.25 },
+    '악':     { '격투':0.5, '에스퍼':2, '고스트':2, '악':0.5, '페어리':0.5 },
+    '강철':   { '불꽃':0.5, '물':0.5, '전기':0.5, '얼음':2, '바위':2, '강철':0.5, '페어리':2 },
+    '페어리': { '불꽃':0.5, '격투':2, '독':0.5, '드래곤':2, '악':2, '강철':0.5 }
+  };
   function arTypeMult(atkT, defT1, defT2) {
-    const atkList = ARENA_ADV[atkT] || [];
-    if (atkList.includes(defT1) || (defT2 && atkList.includes(defT2))) return 1.55;
-    const defList1 = ARENA_ADV[defT1] || [];
-    const defList2 = defT2 ? (ARENA_ADV[defT2] || []) : [];
-    if (defList1.includes(atkT) || defList2.includes(atkT)) return 0.72;
-    return 1;
+    const row = POKE_TYPE_CHART[atkT];
+    if (!row) return 1;
+    let m = (row[defT1] !== undefined ? row[defT1] : 1);
+    if (defT2 && defT2 !== defT1 && row[defT2] !== undefined) m *= row[defT2];
+    return Math.max(0.25, Math.min(2.6, m));
   }
   function arTeamCap() { return arTier === 'raid' ? 6 : 3; }
   function arSetBar(barEl, txtEl, cur, max) {
@@ -8251,8 +8271,9 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         : 'brightness(2.8) drop-shadow(0 0 18px #EF4444)';
       setTimeout(() => { myImg.style.filter = arDefaultImgFilter(curMe); }, isEnemyCrit ? 320 : 240);
       arSetBar(document.getElementById('arMyHpBar'), document.getElementById('arMyHpTxt'), curMe.hp, curMe.maxHp);
-      arSpawnDmg('arMySpriteWrap', `-${eDmg}${isEnemyCrit ? ' ⚠️급소!' : ''}`, isEnemyCrit ? '#FDE047' : '#FCA5A5');
-      if (isEnemyCrit && log) log.textContent = `⚠️ 보스 급소 공격! ${eDmg} 데미지!`;
+      const eEffTag = eTypeMult >= 1.5 ? ' 🔥약점×2!' : (eTypeMult <= 0.6 ? ' 🛡️반감!' : '');
+      arSpawnDmg('arMySpriteWrap', `-${eDmg}${isEnemyCrit ? ' ⚠️급소!' : ''}${eEffTag}`, isEnemyCrit ? '#FDE047' : (eTypeMult >= 1.5 ? '#FB923C' : (eTypeMult <= 0.6 ? '#93C5FD' : '#FCA5A5')));
+      if (isEnemyCrit && log) log.textContent = `⚠️ 보스 급소 공격! ${eDmg} 데미지!${eTypeMult >= 1.5 ? ' (효과가 굉장했다!)' : (eTypeMult <= 0.6 ? ' (효과가 별로였다!)' : '')}`;
       beep(isEnemySp ? [[220,0.1,0,'sawtooth'],[140,0.16,0.08,'square']] : [[280,0.08,0,'triangle'],[160,0.1,0.06,'sawtooth']]);
       try { if (navigator.vibrate) navigator.vibrate([55]); } catch {}
       if (curMe.hp <= 0) {
@@ -8354,9 +8375,9 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     const isSp = move === 'sp' || isMax;
     const isMegaTurn = arIsMega(curMe);
     const megaBoost = isMegaTurn ? 1.35 : 1;
-    const mult = (isMax
-      ? 2.25 * arTypeMult(curMe.p.type1, curEn.p.type1, curEn.p.type2)
-      : (move === 'sp' ? 1.58 * arTypeMult(curMe.p.type1, curEn.p.type1, curEn.p.type2) : 1.0)) * megaBoost;
+    const myAtkType = (curMe.isDitto && curMe.tPoke) ? curMe.tPoke.type1 : curMe.p.type1;
+    const tMult = arTypeMult(myAtkType, curEn.p.type1, curEn.p.type2);
+    const mult = (isMax ? 2.25 * tMult : (move === 'sp' ? 1.58 * tMult : tMult)) * megaBoost;
     let chargedNow = false;
     if (isMax) {
       arState.maxLeft -= 1;
@@ -8410,8 +8431,11 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
           stg.classList.add('ar-shaking-hard');
         }
       }
-      arSpawnDmg('arEnemySpriteWrap', `-${dmg}${isCrit ? ' ★크리!' : ''}${superHit ? ' 💥!' : ''}${isMegaTurn ? ' 🧬' : ''}`, isCrit ? '#FDE047' : (isMegaTurn ? '#F0ABFC' : (superHit ? '#FDE047' : '#FFF')));
-      log.textContent = `${dmg} 데미지!${isCrit ? ' 💥 급소에 맞았다!! (크리티컬 ×1.55!)' : ''}${superHit ? ' 효과가 굉장했다!!' : ''}${isMegaTurn ? ' 🧬 메가 파워 폭발!' : ''}`;
+      const weakHit = (typeof tMult !== 'undefined' && tMult <= 0.6);
+      const effText = superHit ? ' 효과가 굉장했다!! (×2)' : (weakHit ? ' 효과가 별로였다... (반감)' : '');
+      const effPop = superHit ? ' 💥×2!' : (weakHit ? ' 🛡️반감' : '');
+      arSpawnDmg('arEnemySpriteWrap', `-${dmg}${isCrit ? ' ★크리!' : ''}${effPop}${isMegaTurn ? ' 🧬' : ''}`, isCrit ? '#FDE047' : (isMegaTurn ? '#F0ABFC' : (superHit ? '#FDE047' : (weakHit ? '#CBD5E1' : '#FFF'))));
+      log.textContent = `${dmg} 데미지!${isCrit ? ' 💥 급소에 맞았다!! (크리티컬 ×1.55!)' : ''}${effText}${isMegaTurn ? ' 🧬 메가 파워 폭발!' : ''}`;
       beep(isCrit
         ? [[523.25,0.06,0,'sawtooth'],[783.99,0.08,0.04,'square'],[1046.5,0.14,0.09,'sawtooth']]
         : (isSp ? [[220,0.08,0,'sawtooth'],[440,0.1,0.05,'sawtooth'],[110,0.16,0.1,'square']] : [[320,0.07,0,'triangle'],[160,0.09,0.05,'sawtooth']]));
