@@ -372,6 +372,15 @@
   }
   .dex-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 2px; }
   .dex-slot.locked .dex-thumb { filter: grayscale(0.55) opacity(0.62); }
+  /* ✨ Custom (hand-drawn) Mega tab: bigger cards that show the art even when not caught */
+  .dex-grid.custom-mega-grid { grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 10px; }
+  .dex-grid.custom-mega-grid .dex-slot { min-height: 210px; padding: 8px 6px; }
+  .dex-grid.custom-mega-grid .dex-thumb { width: 100%; height: 160px; border-radius: 14px; background: #FFFFFF; }
+  .dex-grid.custom-mega-grid .dex-thumb img { padding: 0; }
+  .dex-grid.custom-mega-grid .dex-name { font-size: 12.5px; }
+  .dex-slot.custommega { border-color: #9333EA; background: linear-gradient(180deg, #FAF5FF 0%, #FFFFFF 100%); box-shadow: 0 3px 0 #7E22CE; }
+  .dex-slot.custommega.caught { background: linear-gradient(180deg, #FEF9C3 0%, #FAF5FF 100%); border-color: #9333EA; }
+  .dex-slot.custommega.shiny-card { border-color: #EAB308 !important; background: linear-gradient(180deg, #FEFCE8 0%, #FFFFFF 100%) !important; box-shadow: 0 3px 0 #CA8A04, 0 0 14px rgba(250,204,21,0.6) !important; }
   .dex-num { font-size: 10px; font-weight: 800; color: var(--muted); }
   .dex-name { font-size: 11.5px; font-weight: 800; }
   .dex-badge { position: absolute; top: 3px; right: 4px; font-size: 10px; font-weight: 800; }
@@ -1064,10 +1073,10 @@
     border: 2px solid var(--line); padding: 18px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.35);
   }
   .modal-img {
-    width: 150px; height: 150px; margin: 0 auto 10px; border-radius: 22px; overflow: hidden;
+    width: min(240px, 60vw); height: min(240px, 60vw); margin: 0 auto 10px; border-radius: 22px; padding: 0; overflow: hidden;
     background: #FFFFFF; border: 2px solid var(--line); display: flex; align-items: center; justify-content: center;
   }
-  .modal-img img { width: 100%; height: 100%; object-fit: contain; }
+  .modal-img img { width: 100%; height: 100%; max-width: none; max-height: none; object-fit: contain; padding: 0; }
   .modal h3 { font-family: 'Jua', sans-serif; font-size: 24px; margin: 4px 0; }
   .modal-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
   .btn-evo { background: #7C3AED; color: #FFFFFF; border: none; min-height: 46px; border-radius: 13px; font-family: 'Jua', sans-serif; font-size: 17px; cursor: pointer; }
@@ -1317,8 +1326,26 @@
   0%, 100% { filter: drop-shadow(0 0 8px rgba(236,72,153,0.9)) drop-shadow(0 0 14px rgba(168,85,247,0.8)) saturate(1.25); }
   50% { filter: drop-shadow(0 0 14px rgba(250,204,21,0.95)) drop-shadow(0 0 22px rgba(56,189,248,0.9)) saturate(1.38); }
 }
+/* === Custom Mega illustration: 이로치 (shiny) colour variant === */
+img.custom-mega-shiny, .mega-awakened-wrap > img.custom-mega-shiny {
+  filter: var(--cm-shiny, hue-rotate(42deg) saturate(1.32) brightness(1.06)) drop-shadow(0 0 10px rgba(253,224,71,0.95)) drop-shadow(0 0 20px rgba(250,204,21,0.8)) !important;
+  animation: customMegaShinyTwinkle 1.6s ease-in-out infinite !important;
+}
+.mega-fx-img.custom-mega-shiny {
+  filter: var(--cm-shiny, hue-rotate(42deg) saturate(1.32) brightness(1.06)) drop-shadow(0 0 14px rgba(253,224,71,0.95)) drop-shadow(0 0 30px rgba(250,204,21,0.85)) !important;
+  animation: megaPokeReveal 1.35s cubic-bezier(0.22, 1.32, 0.36, 1) both, customMegaShinyTwinkle 1.6s ease-in-out 1.45s infinite !important;
+}
+@keyframes customMegaShinyTwinkle {
+  0%, 100% { filter: var(--cm-shiny, hue-rotate(42deg) saturate(1.32) brightness(1.06)) drop-shadow(0 0 8px rgba(253,224,71,0.9)) drop-shadow(0 0 16px rgba(250,204,21,0.65)); }
+  50% { filter: var(--cm-shiny, hue-rotate(52deg) saturate(1.45) brightness(1.14)) drop-shadow(0 0 18px rgba(253,224,71,1)) drop-shadow(0 0 30px rgba(251,191,36,0.95)); }
+}
+.modal-img.custom-mega-view { width: min(240px, 60vw) !important; height: min(240px, 60vw) !important; padding: 0 !important; overflow: hidden; background: #FFFFFF; }
+#modalImg .mega-awakened-wrap { width: 100%; height: 100%; }
+#modalImg img, #modalImg .mega-awakened-wrap > img { width: 100% !important; height: 100% !important; max-width: none !important; max-height: none !important; padding: 0 !important; object-fit: contain; }
+#modalImg.custom-mega-view img { object-fit: contain; transform: scale(1.05); }
+.dex-thumb img.custom-mega-shiny, .dex-thumb img[src*="img/m_"] { width: 100%; height: 100%; max-width: none; max-height: none; object-fit: contain; padding: 0; }
 .mega-fx-before-img {
-  position: absolute; width: 170px; height: 170px; object-fit: contain; z-index: 3;
+  position: absolute; width: 230px; height: 230px; object-fit: contain; z-index: 3;
   animation: megaBeforeMorph 0.9s ease-in both;
   filter: drop-shadow(0 0 18px #FFF);
 }
@@ -1376,7 +1403,7 @@
 }
 @keyframes megaRingSpinRev { to { transform: rotate(-360deg); } }
 .mega-fx-core {
-  position: relative; width: 240px; height: 240px;
+  position: relative; width: 280px; height: 280px;
   display: flex; align-items: center; justify-content: center;
   z-index: 2;
 }
@@ -1392,7 +1419,7 @@
   100% { transform: scale(2.3) rotate(540deg); opacity: 0; }
 }
 .mega-fx-img {
-  width: 205px; height: 205px; object-fit: contain; z-index: 3;
+  width: 280px; height: 280px; object-fit: contain; z-index: 3;
   filter: drop-shadow(0 0 24px rgba(244,114,182,0.95)) drop-shadow(0 0 48px rgba(168,85,247,0.9));
   animation: megaPokeReveal 1.35s cubic-bezier(0.22, 1.32, 0.36, 1) both;
 }
@@ -1913,6 +1940,7 @@
       <button class="seg-btn" data-type="primal" id="dexPrimalTabBtn" type="button" style="border-color:#0284C7;background:linear-gradient(135deg,#E0F2FE,#FEE2E2);color:#0C4A6E;">🌊 원시 (0/2)</button>
       <button class="seg-btn" data-type="form" id="dexFormTabBtn" type="button" style="border-color:#6366F1;background:linear-gradient(135deg,#EEF2FF,#F5D0FE);color:#312E81;">🌀 폼 (0/82)</button>
       <button class="seg-btn" data-type="mega" type="button">🧬 메가진화 (48)</button>
+      <button class="seg-btn" data-type="custommega" data-filter="custommega" id="dexCustomMegaTabBtn" type="button" style="border-color:#9333EA;background:linear-gradient(135deg,#F3E8FF,#FCE7F3);color:#581C87;">✨ 커스텀 메가 (32종)</button>
       <button class="seg-btn" data-type="caught" type="button">잡은 것만</button>
       <button class="seg-btn" data-type="legend" type="button">전설·환상</button>
       <button class="seg-btn" data-type="featured" type="button">그림 있는 종</button>
@@ -4603,6 +4631,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     const partnerId = getPartnerId();
     const grid = document.getElementById('dexGrid');
     grid.innerHTML = '';
+    grid.classList.toggle('custom-mega-grid', dexFilter === 'custommega');
 
     const shinyBtn = document.getElementById('dexShinyTabBtn');
     if (shinyBtn) {
@@ -4629,6 +4658,11 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       const formCaught = DEX.filter(x => x.form && (getDexEntry(x.id)?.count || 0) > 0).length;
       formBtn.textContent = `🌀 폼 (${formCaught}/${FORM_DATA.length})`;
     }
+    const customMegaBtn = document.getElementById('dexCustomMegaTabBtn');
+    if (customMegaBtn) {
+      const customMegaTotal = DEX.filter(x => !!CUSTOM_MEGA_ART[x.id]).length;
+      customMegaBtn.textContent = `✨ 커스텀 메가 (${customMegaTotal}종)`;
+    }
 
 
     const regionMatches = (x, rv) => {
@@ -4653,6 +4687,11 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     }
 
     const filtered = DEX.filter(p => {
+      if (dexFilter === 'custommega') {
+        if (!CUSTOM_MEGA_ART[p.id]) return false;
+        if (q && !p.name.toLowerCase().includes(q) && !String(p.id).includes(q)) return false;
+        return true;
+      }
       if (!regionMatches(p, dexRegionFilter)) return false;
       if (q && !p.name.toLowerCase().includes(q) && !String(p.id).includes(q)) return false;
       const e = getDexEntry(p.id);
@@ -4706,12 +4745,21 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       const caught = !!(e && e.count > 0);
       const hasShiny = !!(e && e.shiny);
       const showAsShiny = forceShiny || hasShiny;
+      const isCustomMegaTab = dexFilter === 'custommega';
+      const customMegaArt = isCustomMegaTab ? getCustomMegaArt(p) : '';
       const slot = document.createElement('div');
-      slot.className = 'dex-slot' + (caught ? ' caught' : ' locked') + (p.legend ? ' legend' : '') + (showAsShiny ? ' shiny-card' : '') + (p.id === partnerId ? ' partner' : '');
+      slot.className = isCustomMegaTab
+        ? ('dex-slot custommega' + (caught ? ' caught' : '') + (showAsShiny ? ' shiny-card' : '') + (p.id === partnerId ? ' partner' : ''))
+        : ('dex-slot' + (caught ? ' caught' : ' locked') + (p.legend ? ' legend' : '') + (showAsShiny ? ' shiny-card' : '') + (p.id === partnerId ? ' partner' : ''));
       const thumb = document.createElement('div');
       thumb.className = 'dex-thumb';
       const bg = TYPE_COLOR[p.type1] || '#64748B';
-      if (showAsShiny) {
+      const customMegaBadge = isCustomMegaTab ? `<span class="dex-shiny-tag" style="background:linear-gradient(135deg,#7C3AED,#EC4899);color:#FFF;left:auto;right:4px;top:auto;bottom:4px;z-index:3;">🧬 메가</span>` : '';
+      if (isCustomMegaTab) {
+        thumb.style.background = '#FFFFFF';
+        thumb.innerHTML = `<img src="${customMegaArt}" alt="메가 ${p.name}">`;
+        applyCustomMegaShinyClass(thumb.querySelector('img'), p.id, showAsShiny);
+      } else if (showAsShiny) {
         const sUrl = getShinySpriteUrl(p);
         const fb = String(p.img || FEATURED_IMG[p.id] || '').replace(/'/g, "\\'");
         thumb.style.background = '#FEFCE8';
@@ -4732,13 +4780,13 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       const cardSt = caught ? getStatStars(getPokemonStats(p, e.lv || 1, e.bestCP || 0, e), e) : null;
       const primalBadge = p.primal ? `<span class="dex-shiny-tag" style="background:linear-gradient(135deg,${p.id === 10077 ? '#0284C7,#2563EB' : '#DC2626,#EA580C'});color:#FFF;left:auto;right:4px;top:auto;bottom:4px;">원시</span>` : '';
       const formBadge = p.form ? `<span class="dex-shiny-tag" style="background:linear-gradient(135deg,#6366F1,#A855F7);color:#FFF;left:auto;right:4px;top:auto;bottom:4px;">폼</span>` : '';
-      slot.innerHTML = `${showAsShiny ? '<span class="dex-shiny-tag">✨이로치</span>' : ''}${cardSt ? `<span style="position:absolute;left:4px;bottom:4px;font-size:${cardSt.perfect ? '14px' : '10px'};letter-spacing:-1px;color:${cardSt.col};background:${cardSt.perfect ? 'linear-gradient(135deg,#FEF08A,#FDE047)' : 'rgba(255,255,255,0.9)'};${cardSt.perfect ? 'border:1.5px solid #D97706;box-shadow:0 0 8px rgba(250,204,21,0.9);' : ''}border-radius:6px;padding:0 3px;font-weight:900;z-index:2;">${cardSt.txt}</span>` : ''}${primalBadge}${formBadge}${(e && e.megaAwakened) ? '<span class="dex-shiny-tag" style="background:linear-gradient(135deg,#7C3AED,#EC4899);color:#FFF;left:auto;right:4px;top:4px;">🧬메가</span>' : ''}${p.gmax ? '<span class="dex-shiny-tag" style="background:linear-gradient(135deg,#DB2777,#7E22CE);color:#FFF;left:auto;right:4px;top:auto;bottom:4px;">거다이</span>' : ''}${p.fused ? '<span class="dex-shiny-tag" style="background:linear-gradient(135deg,#F97316,#EC4899);color:#FFF;left:auto;right:4px;top:auto;bottom:4px;">합체</span>' : ''}${p.legend && !p.fused && !p.gmax && !p.primal ? '<span class="dex-crown">👑</span>' : ''}${caught ? `<span class="dex-badge">Lv.${e.lv || 1} ×${e.count}</span>` : ''}`;
-      if (e && e.megaAwakened) applyMegaVisualToEl(thumb, p);
+      slot.innerHTML = `${showAsShiny ? '<span class="dex-shiny-tag">✨이로치</span>' : ''}${cardSt ? `<span style="position:absolute;left:4px;bottom:4px;font-size:${cardSt.perfect ? '14px' : '10px'};letter-spacing:-1px;color:${cardSt.col};background:${cardSt.perfect ? 'linear-gradient(135deg,#FEF08A,#FDE047)' : 'rgba(255,255,255,0.9)'};${cardSt.perfect ? 'border:1.5px solid #D97706;box-shadow:0 0 8px rgba(250,204,21,0.9);' : ''}border-radius:6px;padding:0 3px;font-weight:900;z-index:2;">${cardSt.txt}</span>` : ''}${primalBadge}${formBadge}${customMegaBadge}${(e && e.megaAwakened) ? '<span class="dex-shiny-tag" style="background:linear-gradient(135deg,#7C3AED,#EC4899);color:#FFF;left:auto;right:4px;top:4px;">🧬메가</span>' : ''}${p.gmax ? '<span class="dex-shiny-tag" style="background:linear-gradient(135deg,#DB2777,#7E22CE);color:#FFF;left:auto;right:4px;top:auto;bottom:4px;">거다이</span>' : ''}${p.fused ? '<span class="dex-shiny-tag" style="background:linear-gradient(135deg,#F97316,#EC4899);color:#FFF;left:auto;right:4px;top:auto;bottom:4px;">합체</span>' : ''}${p.legend && !p.fused && !p.gmax && !p.primal ? '<span class="dex-crown">👑</span>' : ''}${caught ? `<span class="dex-badge">Lv.${e.lv || 1} ×${e.count}</span>` : ''}`;
+      if (!isCustomMegaTab && e && e.megaAwakened) applyMegaVisualToEl(thumb, p, showAsShiny);
       slot.appendChild(thumb);
       const num = document.createElement('div'); num.className = 'dex-num'; num.textContent = `No.${String(p.id).padStart(4,'0')}`;
-      const nm = document.createElement('div'); nm.className = 'dex-name'; nm.textContent = (showAsShiny ? '✨ ' : '') + (forceShiny ? '이로치 ' : '') + p.name;
+      const nm = document.createElement('div'); nm.className = 'dex-name'; nm.textContent = (showAsShiny ? '✨ ' : '') + (forceShiny ? '이로치 ' : '') + (isCustomMegaTab ? '메가 ' : '') + p.name;
       slot.appendChild(num); slot.appendChild(nm);
-      slot.addEventListener('click', () => openModal(p, forceShiny));
+      slot.addEventListener('click', () => openModal(p, forceShiny, isCustomMegaTab ? true : undefined));
       grid.appendChild(slot);
     });
 
@@ -4807,13 +4855,24 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
   }
 
   // Modal: Detail / Evolve / Partner
-  function openModal(p, forceShiny) {
+  function openModal(p, forceShiny, customMegaView) {
     const e = getDexEntry(p.id);
     const caught = !!(e && e.count > 0);
     const modalShiny = !!(forceShiny || (e && e.shiny));
-    const _mImgEl = document.getElementById('modalImg'); _mImgEl.innerHTML = pokemonVisualHTML(p, modalShiny); _mImgEl.classList.remove('mega-awakened-wrap'); if (e && e.megaAwakened) applyMegaVisualToEl(_mImgEl, p);
+    const modalCustomArt = getCustomMegaArt(p);
+    const showCustomMega = !!(modalCustomArt && (customMegaView !== undefined ? customMegaView : (e && e.megaAwakened)));
+    const _mImgEl = document.getElementById('modalImg');
+    _mImgEl.classList.remove('mega-awakened-wrap', 'custom-mega-view');
+    if (showCustomMega) {
+      _mImgEl.classList.add('custom-mega-view');
+      _mImgEl.innerHTML = `<img src="${modalCustomArt}" alt="메가 ${p.name}">`;
+      applyCustomMegaShinyClass(_mImgEl.querySelector('img'), p.id, modalShiny);
+    } else {
+      _mImgEl.innerHTML = pokemonVisualHTML(p, modalShiny);
+      if (e && e.megaAwakened && customMegaView === undefined) applyMegaVisualToEl(_mImgEl, p, modalShiny);
+    }
     document.getElementById('modalNum').textContent = `No.${String(p.id).padStart(4,'0')} · ${p.gen}세대`;
-    document.getElementById('modalName').textContent = (forceShiny ? '✨ 이로치 ' : '') + p.name;
+    document.getElementById('modalName').textContent = (modalShiny ? '✨ 이로치 ' : '') + (showCustomMega ? '메가 ' : '') + p.name;
     document.getElementById('modalTags').innerHTML =
       `<span class="type-tag" style="background:${TYPE_COLOR[p.type1] || '#64748B'}">${p.type1}</span> ` +
       (p.type2 ? `<span class="type-tag" style="background:${TYPE_COLOR[p.type2] || '#64748B'}">${p.type2}</span> ` : '') +
@@ -4821,6 +4880,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       (p.fused ? `<span class="legend-tag" style="background:#EA580C;">🔥 합체</span> ` : '') +
       (p.gmax ? `<span class="legend-tag" style="background:#DB2777;">🌋 거다이맥스</span> ` : '') +
       (p.mega ? `<span class="legend-tag" style="background:#7C3AED;">🧬 메가진화</span> ` : '') +
+      (modalCustomArt ? `<span class="legend-tag" style="background:linear-gradient(135deg,#7C3AED,#EC4899);">✨ 커스텀 메가</span> ` : '') +
       (p.legend && !p.fused && !p.gmax && !p.primal ? `<span class="legend-tag">전설·환상</span>` : '');
     const st = getPokemonStats(p, e?.lv || 1, e?.bestCP || 0, e);
     const starInfo = getStatStars(st, e);
@@ -5064,6 +5124,57 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
           updateHud(); renderDex(); playMegaAwakenPopup(p, forceShiny);
         });
         act.appendChild(reMegaBtn);
+      }
+    }
+
+    // ✨ Custom (hand-drawn) Mega illustration: view toggle for everyone + instant Mega awakening even before catching
+    if (modalCustomArt) {
+      const viewBtn = document.createElement('button');
+      viewBtn.className = 'btn-evo';
+      viewBtn.style.background = 'linear-gradient(135deg,#0EA5E9,#6366F1)';
+      viewBtn.textContent = showCustomMega ? `🖼️ 원래 모습 (${p.name}) 보기` : `🧬 커스텀 메가 모습 보기${modalShiny ? ' ✨이로치' : ''}`;
+      viewBtn.addEventListener('click', () => {
+        beep([[523.25,0.06,0],[659.25,0.07,0.05]]);
+        openModal(p, forceShiny, !showCustomMega);
+      });
+      act.appendChild(viewBtn);
+
+      if (!caught) {
+        const doFreeAwaken = (kind, btn) => {
+          if (kind === 'stone') {
+            if (getStones() < 1) { btn.textContent = '진화의 돌이 없어요! (레벨업하면 +1개)'; return; }
+            setStones(getStones() - 1);
+          } else {
+            if (getCandy() < 5) { btn.textContent = `사탕이 부족해요! (현재 ${getCandy()} / 5개)`; return; }
+            setCandy(getCandy() - 5);
+          }
+          const cur = getDexEntry(p.id) || { count: 0, shiny: false };
+          if (!(cur.count > 0)) cur.count = 1;
+          cur.megaAwakened = true;
+          cur.megaUnlocked = true;
+          cur.bestCP = (cur.bestCP || 800) + 1200;
+          cur.hpB = (cur.hpB || 0) + 90;
+          cur.atkB = (cur.atkB || 0) + 28;
+          cur.defB = (cur.defB || 0) + 22;
+          setDexEntry(p.id, cur);
+          addXP(80);
+          beep([[523.25,0.08,0],[659.25,0.08,0.06],[783.99,0.12,0.13],[1046.5,0.22,0.2]]);
+          try { if (navigator.vibrate) navigator.vibrate([70, 40, 100]); } catch (err) {}
+          document.getElementById('modalBg').classList.remove('open'); updateHud(); renderDex(); playMegaAwakenPopup(p, forceShiny);
+        };
+        const cmStoneBtn = document.createElement('button');
+        cmStoneBtn.className = 'btn-evo';
+        cmStoneBtn.style.background = 'linear-gradient(135deg,#7C3AED,#EC4899)';
+        cmStoneBtn.textContent = `🧬 ${p.name} 메가진화! (돌 1개 · CP +1,200 · 보유 ${getStones()}개)`;
+        cmStoneBtn.addEventListener('click', () => doFreeAwaken('stone', cmStoneBtn));
+        act.appendChild(cmStoneBtn);
+
+        const cmCandyBtn = document.createElement('button');
+        cmCandyBtn.className = 'btn-evo';
+        cmCandyBtn.style.background = 'linear-gradient(135deg,#A855F7,#6366F1)';
+        cmCandyBtn.textContent = `🍬 사탕 5개로 ${p.name} 메가진화! (보유 ${getCandy()}개)`;
+        cmCandyBtn.addEventListener('click', () => doFreeAwaken('candy', cmCandyBtn));
+        act.appendChild(cmCandyBtn);
       }
     }
 
@@ -5325,6 +5436,51 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     1007: 'img/m_1007.jpg',
     1008: 'img/m_1008.jpg'
   };
+  // 이로치(색이 다른 포켓몬) 커스텀 메가 일러스트용 색조 변주 — 포켓몬별 대표 이로치 색감에 가깝게
+  const CUSTOM_MEGA_SHINY_DEFAULT = 'hue-rotate(42deg) saturate(1.32) brightness(1.06)';
+  const CUSTOM_MEGA_SHINY_FILTER = {
+    25: 'hue-rotate(-16deg) saturate(1.34) brightness(1.05)',
+    26: 'hue-rotate(-16deg) saturate(1.34) brightness(1.05)',
+    39: 'hue-rotate(28deg) saturate(1.25) brightness(1.08)',
+    54: 'hue-rotate(24deg) saturate(1.25) brightness(1.1)',
+    59: 'hue-rotate(46deg) saturate(1.5) brightness(1.14)',
+    68: 'hue-rotate(78deg) saturate(1.12) brightness(1.06)',
+    131: 'hue-rotate(72deg) saturate(1.25) brightness(1.08)',
+    133: 'saturate(0.32) brightness(1.22)',
+    134: 'hue-rotate(96deg) saturate(1.35) brightness(1.08)',
+    135: 'hue-rotate(10deg) saturate(0.62) brightness(1.22)',
+    136: 'hue-rotate(-8deg) saturate(1.3) brightness(1.1)',
+    143: 'hue-rotate(-34deg) saturate(1.2) brightness(1.08)',
+    149: 'hue-rotate(88deg) saturate(1.38) brightness(1.05)',
+    151: 'hue-rotate(18deg) saturate(1.3) brightness(1.08)',
+    249: 'hue-rotate(-108deg) saturate(1.25) brightness(1.08)',
+    250: 'hue-rotate(34deg) saturate(1.35) brightness(1.13)',
+    483: 'hue-rotate(22deg) saturate(1.3) brightness(1.06)',
+    484: 'hue-rotate(30deg) saturate(1.3) brightness(1.06)',
+    487: 'hue-rotate(52deg) saturate(1.25) brightness(1.05)',
+    493: 'hue-rotate(42deg) saturate(1.55) brightness(1.14)',
+    643: 'hue-rotate(40deg) saturate(1.35) brightness(1.12)',
+    644: 'hue-rotate(34deg) saturate(1.25) brightness(1.08)',
+    646: 'hue-rotate(28deg) saturate(1.25) brightness(1.12)',
+    658: 'hue-rotate(176deg) saturate(0.7) brightness(0.98)',
+    700: 'hue-rotate(186deg) saturate(1.25) brightness(1.08)',
+    791: 'hue-rotate(14deg) saturate(1.35) brightness(1.12)',
+    792: 'hue-rotate(64deg) saturate(1.35) brightness(1.12)',
+    888: 'hue-rotate(-20deg) saturate(1.3) brightness(1.1)',
+    889: 'hue-rotate(28deg) saturate(1.3) brightness(1.1)',
+    890: 'hue-rotate(-24deg) saturate(1.35) brightness(1.08)',
+    1007: 'hue-rotate(-10deg) saturate(1.35) brightness(1.06)',
+    1008: 'hue-rotate(28deg) saturate(1.35) brightness(1.14)'
+  };
+  function customMegaShinyFilter(pid) {
+    return CUSTOM_MEGA_SHINY_FILTER[pid] || CUSTOM_MEGA_SHINY_DEFAULT;
+  }
+  function applyCustomMegaShinyClass(imgEl, pid, shiny) {
+    if (!imgEl) return;
+    imgEl.classList.toggle('custom-mega-shiny', !!shiny);
+    if (shiny) imgEl.style.setProperty('--cm-shiny', customMegaShinyFilter(pid));
+    else imgEl.style.removeProperty('--cm-shiny');
+  }
   function getCustomMegaArt(poke) {
     return (poke && CUSTOM_MEGA_ART[poke.id]) ? CUSTOM_MEGA_ART[poke.id] : '';
   }
@@ -5373,16 +5529,18 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       <circle cx="50" cy="34" r="3" fill="${th.c3}"/>
     </svg>`;
   }
-  function applyMegaVisualToEl(el, poke) {
+  function applyMegaVisualToEl(el, poke, shinyOverride) {
     if (!el || !poke) return;
     const customArt = getCustomMegaArt(poke);
     if (customArt) {
       const img = el.querySelector('img');
+      const isShiny = (shinyOverride !== undefined) ? !!shinyOverride : !!((getDexEntry(poke.id) || {}).shiny);
       if (img) {
         img.src = customArt;
         img.style.borderRadius = '12px';
         img.style.objectFit = 'contain';
         img.style.background = '#FFF';
+        applyCustomMegaShinyClass(img, poke.id, isShiny);
       }
       el.style.setProperty('--mg1', '#EC4899');
       el.style.setProperty('--mg2', '#8B5CF6');
@@ -5410,6 +5568,8 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     const afterPoke = isRealForm ? toPoke : poke;
     const customArt = (!isRealForm) ? getCustomMegaArt(afterPoke) : '';
     const afterImg = customArt ? customArt : (useShiny ? getShinySpriteUrl(afterPoke) : afterPoke.img);
+    const afterCls = 'mega-fx-img' + (customArt && useShiny ? ' custom-mega-shiny' : (useShiny ? ' shiny' : '')) + (isRealForm ? '' : ' mega-awakened-img');
+    const afterStyle = (customArt && useShiny) ? ` style="--cm-shiny:${customMegaShinyFilter(afterPoke.id)}"` : '';
     const isPrimal = !!(isRealForm && toPoke.primal);
     const titleText = isPrimal ? '🌊 원시회귀 각성!' : '🧬 메가진화 각성!';
     const subText = isRealForm
@@ -5439,7 +5599,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         ${sparksHTML}
         <img class="mega-fx-before-img" src="${beforeImg}" alt="${poke.name}">
         
-        <img class="mega-fx-img${useShiny ? ' shiny' : ''}${isRealForm ? '' : ' mega-awakened-img'}" src="${afterImg}" alt="${afterPoke.name}">
+        <img class="${afterCls}" src="${afterImg}" alt="${afterPoke.name}"${afterStyle}>
       </div>
       <div class="mega-fx-title">${titleText}</div>
       <div class="mega-fx-sub">${subText}</div>
