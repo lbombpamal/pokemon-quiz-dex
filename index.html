@@ -6799,7 +6799,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
   let friendList = [];
   let friendTimer = null;
 
-  // Unique Mega-Evolved Raid Boss per map (Pokémon GO Raid Gym Tower!)
+  // Unique Mega-Evolved Raid Boss per map + 10-minute respawn rotation (Pokémon GO Raid Gym Tower!)
   const REGION_RAID_BOSS = {
     forest:  10035, // 메가 리자몽 Y (공식 메가)
     beach:   10036, // 메가 거북왕 (공식 메가)
@@ -6812,15 +6812,116 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     sakura:  250,   // 메가 칠색조 (커스텀 메가 PNG)
     rainbow: 493    // 메가 아르세우스 (커스텀 메가 PNG)
   };
+  const RAID_BOSS_POOL = [10035, 10036, 10078, 10079, 644, 487, 646, 250, 493, 249, 643, 658, 149, 131, 151, 25, 143, 791, 792, 888, 889];
+  const RAID_COOLDOWN_MS = 10 * 60 * 1000;
+  const RAID_STATE_KEY = 'pkc_raid_towers_v1';
+
+  function loadRaidTowers() {
+    try { return JSON.parse(localStorage.getItem(RAID_STATE_KEY) || '{}') || {}; } catch { return {}; }
+  }
+  function saveRaidTowers(obj) {
+    try { localStorage.setItem(RAID_STATE_KEY, JSON.stringify(obj)); } catch {}
+  }
+  function getRegionRaidState(reg) {
+    const all = loadRaidTowers();
+    if (!all[reg]) {
+      all[reg] = { bossId: REGION_RAID_BOSS[reg] || 10035, nextAt: 0, announcedAt: 0 };
+      saveRaidTowers(all);
+    }
+    return all[reg];
+  }
+  function pickNextRaidBossId(curId) {
+    const valid = RAID_BOSS_POOL.filter(id => id !== curId && DEX_MAP[id]);
+    if (!valid.length) return curId;
+    return valid[Math.floor(Math.random() * valid.length)];
+  }
+  function formatRaidMMSS(ms) {
+    const sec = Math.max(0, Math.ceil(ms / 1000));
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+  function getRaidBossTitle(bossObj) {
+    if (!bossObj) return '레이드 보스';
+    const hasCustomMega = !!(typeof getCustomMegaArt === 'function' && getCustomMegaArt(bossObj));
+    return hasCustomMega
+      ? (bossObj.name.startsWith('메가 ') ? bossObj.name : `메가 ${bossObj.name}`)
+      : bossObj.name;
+  }
+  function showRaidNotice(msg) {
+    const old = document.getElementById('raidNoticeBanner');
+    if (old) old.remove();
+    const b = document.createElement('div');
+    b.id = 'raidNoticeBanner';
+    b.style.cssText = 'position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:9900;pointer-events:none;background:linear-gradient(135deg,rgba(15,23,42,0.92),rgba(88,28,135,0.92));color:#FEF08A;border:2px solid #FDE047;border-radius:999px;padding:7px 16px;font-family:"Jua",sans-serif;font-size:13.5px;box-shadow:0 6px 18px rgba(0,0,0,0.32);white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;transition:opacity 0.45s ease;';
+    b.textContent = msg;
+    document.body.appendChild(b);
+    setTimeout(() => { b.style.opacity = '0'; setTimeout(() => b.remove(), 480); }, 4200);
+  }
+  function rotateRaidTowerAfterWin(reg) {
+    const all = loadRaidTowers();
+    const cur = all[reg] || { bossId: REGION_RAID_BOSS[reg] || 10035, nextAt: 0, announcedAt: 0 };
+    const nextBossId = pickNextRaidBossId(cur.bossId);
+    const nextAt = Date.now() + RAID_COOLDOWN_MS;
+    all[reg] = { bossId: nextBossId, nextAt, announcedAt: 0 };
+    saveRaidTowers(all);
+    const nextBossObj = DEX_MAP[nextBossId];
+    const rName = (typeof REGION_LABEL !== 'undefined' && REGION_LABEL[reg]) || reg;
+    showRaidNotice(`📢 [${rName}] 승리! 10분 뒤 🧬 ${getRaidBossTitle(nextBossObj)} 등장 예정!`);
+    if (typeof spawnBuildingsAndFriends === 'function' && forestView && forestView.style.display !== 'none') {
+      spawnBuildingsAndFriends();
+    }
+  }
+  // Live 1-second Raid Tower countdown & non-intrusive spawn announcement
+  setInterval(() => {
+    const all = loadRaidTowers();
+    const now = Date.now();
+    let changed = false;
+    Object.keys(all).forEach(reg => {
+      const st = all[reg];
+      if (st && st.nextAt > 0 && now >= st.nextAt && !st.announcedAt) {
+        st.nextAt = 0;
+        st.announcedAt = now;
+        changed = true;
+        const bossObj = DEX_MAP[st.bossId];
+        const rName = (typeof REGION_LABEL !== 'undefined' && REGION_LABEL[reg]) || reg;
+        showRaidNotice(`📢 [${rName}] 🧬 ${getRaidBossTitle(bossObj)} 레이드 보스 등장!`);
+        if (reg === currentRegion && typeof spawnBuildingsAndFriends === 'function' && forestView && forestView.style.display !== 'none') {
+          spawnBuildingsAndFriends();
+        }
+      }
+    });
+    if (changed) saveRaidTowers(all);
+    const lbl = document.getElementById('mapRaidTowerLabel');
+    if (lbl) {
+      const cur = getRegionRaidState(currentRegion);
+      const bossObj = DEX_MAP[cur.bossId] || DEX_MAP[10035];
+      if (cur.nextAt > now) {
+        lbl.textContent = `⏳ ${formatRaidMMSS(cur.nextAt - now)} 후 🧬 ${getRaidBossTitle(bossObj)}`;
+      } else {
+        lbl.textContent = `🧬 ${getRaidBossTitle(bossObj)} 레이드!`;
+      }
+    }
+  }, 1000);
+
   let arForcedRaidBossId = 0;
+  let arForcedRaidRegion = '';
 
   let _lastRaidTapAt = 0;
-  function openMapRaidTower(bossId) {
+  function openMapRaidTower(bossId, reg) {
     const now = Date.now();
     if (now - _lastRaidTapAt < 450) return;
     _lastRaidTapAt = now;
-    if (!bossId || !DEX_MAP[bossId]) return;
-    arForcedRaidBossId = bossId;
+    const targetReg = reg || currentRegion;
+    const rState = getRegionRaidState(targetReg);
+    if (rState.nextAt > now) {
+      showRaidNotice(`⏳ 다음 보스 등장까지 ${formatRaidMMSS(rState.nextAt - now)} 남았어요!`);
+      return;
+    }
+    const useId = rState.bossId || bossId;
+    if (!useId || !DEX_MAP[useId]) return;
+    arForcedRaidBossId = useId;
+    arForcedRaidRegion = targetReg;
     arTier = 'raid';
     document.querySelectorAll('#arenaTierRow .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.tier === 'raid'));
     // Switch directly to Arena tab & start Raid immediately (reliable on both touch tablets and desktop!)
@@ -6848,23 +6949,28 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       el.innerHTML = `<span style="font-size:44px;line-height:1;">${b.e}</span><span style="margin-top:1px;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,0.92);border:1.5px solid #1E293B;font-family:'Jua',sans-serif;font-size:10.5px;color:#0F172A;white-space:nowrap;">${b.lbl}</span>`;
       forestView.appendChild(el);
     });
-    // Pokemon GO-style Raid Tower (1 per map, unique floating Mega boss!)
-    const raidBossId = REGION_RAID_BOSS[currentRegion] || 10035;
+    // Pokemon GO-style Raid Tower (1 per map, unique floating Mega boss + 10m timer!)
+    const rState = getRegionRaidState(currentRegion);
+    const raidBossId = rState.bossId || REGION_RAID_BOSS[currentRegion] || 10035;
     const bossObj = DEX_MAP[raidBossId] || DEX_MAP[10035] || DEX_MAP[150];
+    const isCooling = rState.nextAt > Date.now();
     if (bossObj) {
       const hasCustomMega = !!(typeof getCustomMegaArt === 'function' && getCustomMegaArt(bossObj));
       const bossSrc = hasCustomMega ? getCustomMegaArt(bossObj) : (bossObj.img || '');
-      const bossTitle = hasCustomMega
-        ? (bossObj.name.startsWith('메가 ') ? bossObj.name : `메가 ${bossObj.name}`)
-        : bossObj.name;
+      const bossTitle = getRaidBossTitle(bossObj);
       const tower = document.createElement('div');
       tower.className = 'map-raid-tower';
-      tower.title = `${bossTitle} 레이드 도전!`;
+      tower.title = isCooling ? `다음 보스 준비 중 (${formatRaidMMSS(rState.nextAt - Date.now())})` : `${bossTitle} 레이드 도전!`;
       tower.style.cssText = 'position:absolute;left:50%;top:26%;transform:translate(-50%,-50%);z-index:35;pointer-events:auto;cursor:pointer;display:flex;flex-direction:column;align-items:center;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;';
+      const pillBg = isCooling ? 'linear-gradient(135deg,#334155,#1E293B)' : 'linear-gradient(135deg,#DC2626,#7C3AED)';
+      const pillTxt = isCooling ? `⏳ ${formatRaidMMSS(rState.nextAt - Date.now())} 후 🧬 ${bossTitle}` : `🧬 ${bossTitle} 레이드!`;
+      const imgFilter = isCooling
+        ? 'grayscale(1) brightness(0.45) opacity(0.75) drop-shadow(0 0 8px rgba(148,163,184,0.5))'
+        : 'drop-shadow(0 0 10px rgba(250,204,21,0.88)) drop-shadow(0 6px 8px rgba(0,0,0,0.44))';
       tower.innerHTML = `
         <div style="position:relative;width:92px;height:82px;display:flex;align-items:center;justify-content:center;animation:raidBossFloat 2.3s ease-in-out infinite;z-index:2;margin-bottom:-18px;">
-          <div style="position:absolute;left:50%;top:55%;width:76px;height:76px;border-radius:50%;background:radial-gradient(circle,rgba(236,72,153,0.48),rgba(124,58,237,0.24) 55%,transparent 75%);animation:raidRingPulse 1.9s ease-in-out infinite;"></div>
-          <img src="${bossSrc}" alt="${bossTitle}" style="position:relative;width:86px;height:86px;object-fit:contain;filter:drop-shadow(0 0 10px rgba(250,204,21,0.88)) drop-shadow(0 6px 8px rgba(0,0,0,0.44));">
+          <div style="position:absolute;left:50%;top:55%;width:76px;height:76px;border-radius:50%;background:${isCooling ? 'radial-gradient(circle,rgba(148,163,184,0.35),transparent 75%)' : 'radial-gradient(circle,rgba(236,72,153,0.48),rgba(124,58,237,0.24) 55%,transparent 75%)'};animation:raidRingPulse 1.9s ease-in-out infinite;"></div>
+          <img src="${bossSrc}" alt="${bossTitle}" style="position:relative;width:86px;height:86px;object-fit:contain;filter:${imgFilter};">
         </div>
         <div style="position:relative;display:flex;flex-direction:column;align-items:center;z-index:1;">
           <div style="width:26px;height:8px;border-radius:999px;background:linear-gradient(135deg,#FDE047,#F59E0B);border:2px solid #78350F;box-shadow:0 0 10px rgba(250,204,21,0.9);"></div>
@@ -6872,12 +6978,12 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
           <div style="width:48px;height:14px;border-radius:10px 10px 6px 6px;background:linear-gradient(180deg,#38BDF8,#1D4ED8);border:2px solid #0F172A;box-shadow:0 4px 10px rgba(15,23,42,0.45);display:flex;align-items:center;justify-content:center;">
             <span style="width:24px;height:4px;border-radius:999px;background:#FDE047;box-shadow:0 0 6px #FDE047;"></span>
           </div>
-          <span style="margin-top:2px;padding:2px 9px;border-radius:999px;background:linear-gradient(135deg,#DC2626,#7C3AED);border:2px solid #FEF08A;font-family:'Jua',sans-serif;font-size:11px;color:#FFF;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,0.35);">🧬 ${bossTitle} 레이드!</span>
+          <span id="mapRaidTowerLabel" style="margin-top:2px;padding:2px 9px;border-radius:999px;background:${pillBg};border:2px solid #FEF08A;font-family:'Jua',sans-serif;font-size:11px;color:#FFF;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,0.35);">${pillTxt}</span>
         </div>`;
       const goRaid = (ev) => {
         ev.stopPropagation();
         if (ev.cancelable) ev.preventDefault();
-        openMapRaidTower(raidBossId);
+        openMapRaidTower(raidBossId, currentRegion);
       };
       tower.addEventListener('pointerdown', (ev) => ev.stopPropagation());
       tower.addEventListener('touchstart', (ev) => ev.stopPropagation(), { passive: true });
@@ -7897,10 +8003,12 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     const rarePool = DEX.filter(p => p.legend || p.mega || p.fused || p.gmax || p.primal);
     const enemyTeam = [];
     let isFromMapTower = false;
+    let towerRegion = '';
     if (arTier === 'raid') {
       let bossP = (arForcedRaidBossId && DEX_MAP[arForcedRaidBossId]) ? DEX_MAP[arForcedRaidBossId] : null;
-      if (bossP) isFromMapTower = true;
+      if (bossP) { isFromMapTower = true; towerRegion = arForcedRaidRegion || currentRegion; }
       arForcedRaidBossId = 0;
+      arForcedRaidRegion = '';
       if (!bossP) bossP = rarePool[Math.floor(Math.random() * rarePool.length)] || DEX[0];
       const bossCP = Math.max(4200, Math.round(avgCP * 1.25));
       const bossLv = Math.min(30, Math.max(4, Math.round(avgLv + 3)));
@@ -7934,7 +8042,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     arState = {
       myTeam, myIdx: 0, enemyTeam, enemyIdx: 0,
       spLeft: 3, maxLeft: 1, defLeft: 2, healLeft: 1, atkCharge: 0,
-      turn: 1, guarding: false, active: true, isRaid: arTier === 'raid', isFromMapTower
+      turn: 1, guarding: false, active: true, isRaid: arTier === 'raid', isFromMapTower, towerRegion
     };
     arBusy = false;
     const sh = document.getElementById('arMyShield');
@@ -8208,6 +8316,9 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         setTimeout(() => {
           document.body.classList.remove('arena-fs');
           if (defeatedBoss) {
+            if (arState.towerRegion && typeof rotateRaidTowerAfterWin === 'function') {
+              rotateRaidTowerAfterWin(arState.towerRegion);
+            }
             if (defeatedBoss.p && typeof getCustomMegaArt === 'function' && getCustomMegaArt(defeatedBoss.p)) {
               const curB = getDexEntry(defeatedBoss.p.id) || { count: 0, lv: 1, bestCP: 500 };
               curB.megaAwakened = true;
