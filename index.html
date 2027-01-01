@@ -2026,10 +2026,11 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     return a;
   }
 
-  // Daily 100-question reset deck + persistent no-repeat tracker
+  // Daily 300-question pre-picked unique deck + strict persistent no-repeat tracker (up to 2,000)
   const USED_QS_KEY = 'pkc_used_qs';
   const DAILY_DATE_KEY = 'pkc_daily_quiz_date';
-  const DAILY_DECK_KEY = 'pkc_daily_deck_100';
+  const DAILY_DECK_KEY = 'pkc_daily_deck_300';
+  const DAILY_DECK_SIZE = 300;
   function getTodayQuizKey() {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -2040,35 +2041,110 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       const savedDay = localStorage.getItem(DAILY_DATE_KEY);
       if (savedDay !== today) {
         localStorage.setItem(DAILY_DATE_KEY, today);
-        localStorage.removeItem(USED_QS_KEY);
+        localStorage.removeItem('pkc_daily_deck_100');
         localStorage.removeItem(DAILY_DECK_KEY);
-        return [];
+        // Keep history across midnight (up to 2,000) so yesterday's questions don't immediately repeat!
       }
       return JSON.parse(localStorage.getItem(USED_QS_KEY) || '[]');
     } catch { return []; }
   })());
   function saveUsedQs() {
     try {
-      const arr = Array.from(usedQKeys).slice(-300);
+      const arr = Array.from(usedQKeys).slice(-2000);
       localStorage.setItem(USED_QS_KEY, JSON.stringify(arr));
     } catch {}
   }
-  function getDaily100Set() {
+  function markUsedQ(qStr, roundSeen) {
+    if (!qStr) return;
+    if (roundSeen) roundSeen.add(qStr);
+    usedQKeys.add(qStr);
+    if (usedQKeys.size > 2000) {
+      const first = usedQKeys.values().next().value;
+      usedQKeys.delete(first);
+    }
+    saveUsedQs();
+  }
+  let _daily300Cache = null;
+  let _daily300Date = null;
+  function getDaily300Deck() {
     try {
       const today = getTodayQuizKey();
+      if (_daily300Cache && _daily300Date === today && _daily300Cache.length === DAILY_DECK_SIZE) {
+        return _daily300Cache;
+      }
       if (localStorage.getItem(DAILY_DATE_KEY) !== today) {
         localStorage.setItem(DAILY_DATE_KEY, today);
-        usedQKeys.clear();
-        localStorage.removeItem(USED_QS_KEY);
+        localStorage.removeItem('pkc_daily_deck_100');
         localStorage.removeItem(DAILY_DECK_KEY);
       }
       const raw = JSON.parse(localStorage.getItem(DAILY_DECK_KEY) || 'null');
-      if (Array.isArray(raw) && raw.length >= 60) return new Set(raw);
-      const allQs = [...(typeof QUIZ_BANK !== 'undefined' ? QUIZ_BANK : []), ...(typeof WORLD_STUDY_BANK !== 'undefined' ? WORLD_STUDY_BANK : []), ...(typeof KINDER_EASY_BANK !== 'undefined' ? KINDER_EASY_BANK : [])].map(x => x.q);
-      const picked = shuffle(Array.from(new Set(allQs))).slice(0, 100);
-      localStorage.setItem(DAILY_DECK_KEY, JSON.stringify(picked));
-      return new Set(picked);
-    } catch { return null; }
+      if (Array.isArray(raw) && raw.length === DAILY_DECK_SIZE) {
+        _daily300Cache = raw;
+        _daily300Date = today;
+        return raw;
+      }
+      // Build a strictly unique 300-question deck for today:
+      // 1) All deduplicated static bank questions
+      const byQ = new Map();
+      const staticPools = [
+        ...(typeof WORLD_STUDY_BANK !== 'undefined' ? WORLD_STUDY_BANK : []),
+        ...(typeof QUIZ_BANK !== 'undefined' ? QUIZ_BANK : []),
+        ...(typeof KINDER_EASY_BANK !== 'undefined' ? KINDER_EASY_BANK : []),
+        ...(typeof EXTRA_FUN !== 'undefined' ? EXTRA_FUN : [])
+      ];
+      staticPools.forEach(item => {
+        if (item && item.q && !byQ.has(item.q)) byQ.set(item.q, item);
+      });
+      // Put never-used static questions first, then previously used ones only if needed
+      const freshStatic = shuffle([...byQ.values()].filter(x => !usedQKeys.has(x.q)));
+      const olderStatic = shuffle([...byQ.values()].filter(x => usedQKeys.has(x.q)));
+      const deck = [];
+      const seenDeck = new Set();
+      for (const item of freshStatic) {
+        if (deck.length >= DAILY_DECK_SIZE) break;
+        if (!seenDeck.has(item.q)) { seenDeck.add(item.q); deck.push(item); }
+      }
+      // 2) Fill remaining slots up to 300 with brand-new unique dynamic study questions
+      let guard = 0;
+      const dynLevels = ['elem', 'elem', 'high', 'easy'];
+      while (deck.length < DAILY_DECK_SIZE && guard < 1200) {
+        guard++;
+        const lvPick = dynLevels[guard % dynLevels.length];
+        const cand = genDynamicStudy(lvPick);
+        if (cand && cand.q && !seenDeck.has(cand.q) && !usedQKeys.has(cand.q)) {
+          seenDeck.add(cand.q);
+          deck.push(cand);
+        }
+      }
+      // 3) Safety fill from older static only if still short
+      for (const item of olderStatic) {
+        if (deck.length >= DAILY_DECK_SIZE) break;
+        if (!seenDeck.has(item.q)) { seenDeck.add(item.q); deck.push(item); }
+      }
+      const finalDeck = shuffle(deck).slice(0, DAILY_DECK_SIZE);
+      localStorage.setItem(DAILY_DECK_KEY, JSON.stringify(finalDeck));
+      _daily300Cache = finalDeck;
+      _daily300Date = today;
+      return finalDeck;
+    } catch { return []; }
+  }
+  function getDailyDeckRemaining() {
+    const deck = getDaily300Deck();
+    if (!deck.length) return { used: 0, total: DAILY_DECK_SIZE };
+    const usedInDeck = deck.filter(x => x && x.q && usedQKeys.has(x.q)).length;
+    return { used: usedInDeck, total: deck.length };
+  }
+  function genFreshDynamic(lv, roundSeen) {
+    for (let i = 0; i < 60; i++) {
+      const cand = genDynamicStudy(lv);
+      if (cand && cand.q && !usedQKeys.has(cand.q) && (!roundSeen || !roundSeen.has(cand.q))) {
+        markUsedQ(cand.q, roundSeen);
+        return cand;
+      }
+    }
+    const fallback = genDynamicStudy(lv);
+    if (fallback && fallback.q) markUsedQ(fallback.q, roundSeen);
+    return fallback;
   }
 
   function genRandInt(min, max) { return Math.floor(min + Math.random() * (max - min + 1)); }
@@ -2175,23 +2251,38 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     { lv:'all', kind:'fun', cat:'넌센스', q:'신발이 화나면?', opts:['구두','운동화','신발끈','슬리퍼'], a:2, hint:'화가 끝까지 날 때!', exp:'신발끈! 👟🔥' }
   ];
 
-  function pickFresh(pool) {
-    // Draw from the FULL pool with strict no-repeat tracking (never choke categories down to a tiny subset!)
-    let unused = pool.filter(x => x && x.q && !usedQKeys.has(x.q));
-    if (!unused.length) {
-      pool.forEach(x => { if (x && x.q) usedQKeys.delete(x.q); });
-      unused = pool.filter(x => x && x.q);
+  function pickFresh(pool, roundSeen, fallbackLv) {
+    // Strictly never repeat any question already asked (in this catch, previous catch, or earlier catches!)
+    const deck = getDaily300Deck();
+    const deckSet = new Set(deck.map(x => x.q));
+    const ok = x => x && x.q && !usedQKeys.has(x.q) && (!roundSeen || !roundSeen.has(x.q));
+    // 1) Unused item from this category that is also inside today's pre-picked 300 deck
+    let unused = pool.filter(x => ok(x) && deckSet.has(x.q));
+    // 2) Otherwise any unused item from this category
+    if (!unused.length) unused = pool.filter(ok);
+    // 3) If this small category is completely exhausted, draw from ANY remaining unused item in today's 300 deck
+    //    (NEVER reset & repeat old questions!)
+    if (!unused.length) unused = deck.filter(ok);
+    if (unused.length) {
+      const chosen = shuffle(unused)[0];
+      markUsedQ(chosen.q, roundSeen);
+      return chosen;
     }
-    const chosen = shuffle(unused)[0];
-    if (chosen && chosen.q) {
-      usedQKeys.add(chosen.q);
-      if (usedQKeys.size > 2000) {
-        const first = usedQKeys.values().next().value;
-        usedQKeys.delete(first);
-      }
-      saveUsedQs();
+    // 4) When ALL 300 questions in today's pre-picked deck have been completely used,
+    //    clear this deck's used markers, reshuffle from scratch, and start over randomly!
+    if (deck.length) {
+      deck.forEach(x => { if (x && x.q) usedQKeys.delete(x.q); });
+      const reshuffled = shuffle([...deck]);
+      try {
+        localStorage.setItem(DAILY_DECK_KEY, JSON.stringify(reshuffled));
+      } catch {}
+      _daily300Cache = reshuffled;
+      const freshPool = reshuffled.filter(x => x && x.q && (!roundSeen || !roundSeen.has(x.q)));
+      const chosen = freshPool[0] || reshuffled[0];
+      if (chosen && chosen.q) markUsedQ(chosen.q, roundSeen);
+      return chosen;
     }
-    return chosen;
+    return genFreshDynamic(fallbackLv || 'elem', roundSeen);
   }
 
   const WORLD_STUDY_BANK = [
@@ -2453,11 +2544,14 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
   }
 
   function buildFiveQuiz(lv) {
+    const roundSeen = new Set();
+    // Ensure today's 300-question unique deck is pre-picked and ready
+    getDaily300Deck();
     const funPool = [...QUIZ_BANK.filter(q => q.kind === 'fun'), ...EXTRA_FUN];
     if (lv === 'fun') {
       const onlyFun = [];
       for (let i = 0; i < 10; i++) {
-        const f = pickFresh(funPool);
+        const f = pickFresh(funPool, roundSeen, 'elem');
         if (f) onlyFun.push(f);
       }
       return balanceAnswerSlots(shuffle(onlyFun).slice(0, 10));
@@ -2468,11 +2562,11 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       const easyCommon = [...KINDER_EASY_BANK.filter(q => !q.cat.includes('한글')), ...QUIZ_BANK.filter(q => q.lv === 'easy' && q.kind === 'study' && (q.cat === '상식'))];
       const easyFun = QUIZ_BANK.filter(q => q.lv === 'easy' && q.kind === 'fun');
       const kList = [
-        genDynamicStudy('easy'),
-        pickFresh(easyKor) || genDynamicStudy('easy'),
-        pickFresh(easyCommon) || genDynamicStudy('easy'),
-        Math.random() < 0.5 ? genDynamicStudy('easy') : (pickFresh(easyKor) || genDynamicStudy('easy')),
-        Math.random() < 0.4 ? (pickFresh(easyFun) || pickFresh(easyCommon)) : (pickFresh(easyCommon) || genDynamicStudy('easy'))
+        genFreshDynamic('easy', roundSeen),
+        pickFresh(easyKor, roundSeen, 'easy'),
+        pickFresh(easyCommon, roundSeen, 'easy'),
+        Math.random() < 0.5 ? genFreshDynamic('easy', roundSeen) : pickFresh(easyKor, roundSeen, 'easy'),
+        Math.random() < 0.4 ? pickFresh(easyFun, roundSeen, 'easy') : pickFresh(easyCommon, roundSeen, 'easy')
       ].filter(Boolean);
       const out4 = balanceAnswerSlots(shuffle(kList).slice(0, 4));
       const cleanName = ((typeof currentPoke !== 'undefined' && currentPoke && currentPoke.name) ? currentPoke.name : '피카츄')
@@ -2485,23 +2579,23 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     const koreanPool = [...QUIZ_BANK, ...WORLD_STUDY_BANK].filter(q => q.kind === 'study' && q.cat && (q.cat.includes('국어') || q.cat.includes('속담')));
     const hanjaPool = WORLD_STUDY_BANK.filter(q => q.cat && q.cat.includes('한자'));
     const worldPool = WORLD_STUDY_BANK.filter(q => !q.cat || (!q.cat.includes('국어') && !q.cat.includes('속담') && !q.cat.includes('한자')));
-    const funOnePool = QUIZ_BANK.filter(q => q.kind === 'fun');
+    const funOnePool = [...QUIZ_BANK.filter(q => q.kind === 'fun'), ...EXTRA_FUN];
     const mathGetsExtra = Math.random() < 0.5;
     const list = [
       // 국어·속담 30% (3문제)
-      pickFresh(koreanPool) || genDynamicStudy(useLv),
-      pickFresh(koreanPool) || genDynamicStudy(useLv),
-      pickFresh(koreanPool) || genDynamicStudy(useLv),
+      pickFresh(koreanPool, roundSeen, useLv),
+      pickFresh(koreanPool, roundSeen, useLv),
+      pickFresh(koreanPool, roundSeen, useLv),
       // 수학 25% (2~3문제)
-      genDynamicStudy(useLv),
-      genDynamicStudy(useLv),
-      mathGetsExtra ? genDynamicStudy(useLv) : (pickFresh(hanjaPool) || genDynamicStudy(useLv)),
+      genFreshDynamic(useLv, roundSeen),
+      genFreshDynamic(useLv, roundSeen),
+      mathGetsExtra ? genFreshDynamic(useLv, roundSeen) : pickFresh(hanjaPool, roundSeen, useLv),
       // 한자8급 25% (2~3문제)
-      pickFresh(hanjaPool) || genDynamicStudy(useLv),
-      pickFresh(hanjaPool) || genDynamicStudy(useLv),
+      pickFresh(hanjaPool, roundSeen, useLv),
+      pickFresh(hanjaPool, roundSeen, useLv),
       // 그외 상식 1문제 + 넌센스·유머 1문제!
-      pickFresh(worldPool) || genDynamicStudy(useLv),
-      pickFresh(funOnePool) || funOnePool[Math.floor(Math.random() * funOnePool.length)] || genDynamicStudy(useLv)
+      pickFresh(worldPool, roundSeen, useLv),
+      pickFresh(funOnePool, roundSeen, useLv)
     ].filter(Boolean);
     const shuffled = balanceAnswerSlots(shuffle(list).slice(0, 10));
     return shuffled;
@@ -2933,7 +3027,9 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     const item = quizList[qIndex];
     const totalQ = getRoundTotal();
     const passQ = getPassNeed();
-    document.getElementById('quizStep').textContent = `문제 ${qIndex + 1} / ${totalQ} (맞힌 수: ${qResults.filter(x => x === 'ok').length})`;
+    const deckProg = (typeof getDailyDeckRemaining === 'function') ? getDailyDeckRemaining() : null;
+    const deckTxt = deckProg ? ` · 오늘 ${Math.min(deckProg.used, deckProg.total)}/${deckProg.total}` : '';
+    document.getElementById('quizStep').textContent = `문제 ${qIndex + 1} / ${totalQ} (맞힌 수: ${qResults.filter(x => x === 'ok').length})${deckTxt}`;
     document.getElementById('quizCat').textContent = `${item.lv === 'easy' ? '유치원' : item.lv === 'high' ? '고학년' : '저학년'} · ${item.cat}`;
     document.getElementById('quizQ').textContent = item.q;
     document.getElementById('hintText').className = 'hint-text';
