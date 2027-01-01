@@ -5562,6 +5562,12 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     if (shiny) imgEl.style.setProperty('--cm-shiny', customMegaShinyFilter(pid));
     else imgEl.style.removeProperty('--cm-shiny');
   }
+  const CUSTOM_MEGA_CUTOUT = {
+    493: 'img/m_493_cut.png'
+  };
+  function getCustomMegaCutout(poke) {
+    return (poke && CUSTOM_MEGA_CUTOUT[poke.id]) ? CUSTOM_MEGA_CUTOUT[poke.id] : '';
+  }
   function getCustomMegaArt(poke) {
     return (poke && CUSTOM_MEGA_ART[poke.id]) ? CUSTOM_MEGA_ART[poke.id] : '';
   }
@@ -6406,10 +6412,20 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     if (!p || !p.img) { fp.style.display = 'none'; return; }
     const pe = getDexEntry(p.id) || {};
     const customArt = (pe.megaAwakened && getCustomMegaArt(p)) ? getCustomMegaArt(p) : '';
-    const nextSrc = customArt || (pe.shiny ? getShinySpriteUrl(p) : p.img);
+    const customCut = (pe.megaAwakened && getCustomMegaCutout(p)) ? getCustomMegaCutout(p) : '';
+    const nextSrc = customCut || customArt || (pe.shiny ? getShinySpriteUrl(p) : p.img);
     if (fpi.getAttribute('src') !== nextSrc) fpi.src = nextSrc;
     applyCustomMegaShinyClass(fpi, p.id, !!(customArt && pe.shiny));
-    if (customArt) {
+    if (customCut) {
+      fpi.style.width = '112px';
+      fpi.style.height = '112px';
+      fpi.style.objectFit = 'contain';
+      fpi.style.borderRadius = '0';
+      fpi.style.border = 'none';
+      fpi.style.background = 'transparent';
+      fpi.style.boxShadow = 'none';
+      fpi.style.filter = (customArt && pe.shiny) ? '' : 'drop-shadow(0 0 10px rgba(250,204,21,0.8)) drop-shadow(0 6px 8px rgba(0,0,0,0.34))';
+    } else if (customArt) {
       fpi.style.width = '82px';
       fpi.style.height = '82px';
       fpi.style.objectFit = 'cover';
@@ -6417,6 +6433,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       fpi.style.border = '3px solid #FDE047';
       fpi.style.background = '#1E1B4B';
       fpi.style.boxShadow = '0 0 14px rgba(168,85,247,0.85), 0 0 6px rgba(250,204,21,0.9), 0 6px 10px rgba(0,0,0,0.35)';
+      fpi.style.filter = '';
     } else {
       fpi.style.width = '92px';
       fpi.style.height = '92px';
@@ -6425,6 +6442,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       fpi.style.border = 'none';
       fpi.style.background = 'transparent';
       fpi.style.boxShadow = 'none';
+      fpi.style.filter = 'drop-shadow(0 0 8px rgba(250,204,21,0.85)) drop-shadow(0 6px 6px rgba(0,0,0,0.32))';
     }
     const pLabel = customArt ? (p.name.startsWith('메가 ') ? `🧬 ${p.name}` : `🧬 메가 ${p.name}`) : (p.mega ? `🧬 ${p.name}` : p.name);
     const pDisplay = pe.shiny ? `✨ ${pLabel}` : pLabel;
