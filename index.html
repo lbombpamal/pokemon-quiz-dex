@@ -6231,7 +6231,21 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
   });
 
   document.getElementById('dexSearch').addEventListener('input', renderDex);
-  document.getElementById('nextBtn').addEventListener('click', () => { if (!busy) pickEncounter(); });
+  let nextRerollLeft = 3;
+  function updateNextRerollBtn() {
+    if (!nextBtnEl) return;
+    nextBtnEl.textContent = nextRerollLeft > 0
+      ? `🔄 다른 포켓몬 만나기 (${nextRerollLeft}/3)`
+      : '🔄 변경 소진 (0/3)';
+    nextBtnEl.disabled = nextRerollLeft <= 0;
+    nextBtnEl.style.opacity = nextRerollLeft <= 0 ? '0.45' : '1';
+  }
+  document.getElementById('nextBtn').addEventListener('click', () => {
+    if (busy || nextRerollLeft <= 0) return;
+    nextRerollLeft -= 1;
+    updateNextRerollBtn();
+    pickEncounter();
+  });
   document.getElementById('soundBtn').addEventListener('click', () => {
     try { localStorage.setItem('pkc_sound', isSoundOn() ? 'off' : 'on'); } catch (e) {}
     updateHud();
@@ -7345,6 +7359,8 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     battleWrap.classList.add('is-open');
     battleWrap.style.display = '';
     backForestBtn.style.display = 'block';
+    nextRerollLeft = 3;
+    updateNextRerollBtn();
     nextBtnEl.style.display = 'block';
     pickEncounter(poke);
   }
