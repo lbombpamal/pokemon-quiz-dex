@@ -8764,11 +8764,6 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         curEn.atk = Math.round(curEn.atk * 1.32);
         curEn.def = Math.round(curEn.def * 1.15);
         arState.enemyAtk = curEn.atk;
-        const enrageHeal = Math.round(curEn.maxHp * 0.20);
-        curEn.hp = Math.min(curEn.maxHp, curEn.hp + enrageHeal);
-        arState.enemyHp = curEn.hp;
-        arSetBar(document.getElementById('arEnemyHpBar'), document.getElementById('arEnemyHpTxt'), curEn.hp, curEn.maxHp);
-        arSpawnDmg('arEnemySpriteWrap', `+${enrageHeal} 💖 광폭회복!`, '#86EFAC');
         eImg.style.filter = 'drop-shadow(0 0 26px #DC2626) drop-shadow(0 0 42px #F97316)';
         const enNm = document.getElementById('arEnemyName');
         if (enNm && !enNm.textContent.includes('[🔥광폭]')) enNm.textContent += ' [🔥광폭]';
@@ -8780,7 +8775,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
           setTimeout(() => { rf.style.opacity = '0'; setTimeout(() => rf.remove(), 350); }, 420);
           const rb = document.createElement('div');
           rb.style.cssText = 'position:absolute;left:50%;top:22%;transform:translate(-50%,-50%) scale(0.7);z-index:30;pointer-events:none;font-family:"Jua",sans-serif;font-size:28px;color:#FEF08A;text-shadow:0 3px 0 #7F1D1D,0 0 24px #DC2626;white-space:nowrap;transition:transform 0.22s cubic-bezier(0.34,1.56,0.64,1),opacity 0.4s ease;';
-          rb.textContent = '🔥 보스 광폭화!! 공 ×1.32 · 방 ×1.15 · HP +20%!!';
+          rb.textContent = '🔥 보스 광폭화!! 공격 ×1.32 · 방어 ×1.15!!';
           stg.appendChild(rb);
           requestAnimationFrame(() => { rb.style.transform = 'translate(-50%,-50%) scale(1.14)'; });
           setTimeout(() => { rb.style.opacity = '0'; setTimeout(() => rb.remove(), 400); }, 950);
