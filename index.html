@@ -2024,6 +2024,7 @@ img.custom-mega-shiny, .mega-awakened-wrap > img.custom-mega-shiny {
       <button class="seg-btn" data-type="gmax" id="dexGmaxTabBtn" type="button" style="border-color:#DB2777;background:#FCE7F3;color:#9D174D;">🌋 거다이맥스 (0/34)</button>
       <button class="seg-btn" data-type="primal" id="dexPrimalTabBtn" type="button" style="border-color:#0284C7;background:linear-gradient(135deg,#E0F2FE,#FEE2E2);color:#0C4A6E;">🌊 원시 (0/2)</button>
       <button class="seg-btn" data-type="form" id="dexFormTabBtn" type="button" style="border-color:#6366F1;background:linear-gradient(135deg,#EEF2FF,#F5D0FE);color:#312E81;">🌀 폼 (0/82)</button>
+      <button class="seg-btn" data-type="rerun" id="dexRerunTabBtn" type="button" style="border-color:#EC4899;background:linear-gradient(135deg,#FCE7F3,#FEF3C7);color:#9D174D;">🎀 복각 (0/21)</button>
       <button class="seg-btn" data-type="mega" type="button">🧬 메가진화 (48)</button>
       <button class="seg-btn" data-type="custommega" data-filter="custommega" id="dexCustomMegaTabBtn" type="button" style="border-color:#9333EA;background:linear-gradient(135deg,#F3E8FF,#FCE7F3);color:#581C87;">✨ 커스텀 메가 (32종)</button>
       <button class="seg-btn" data-type="caught" type="button">잡은 것만</button>
@@ -2237,6 +2238,40 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       id: a[0], name: a[1], gen: a[2],
       type1: a[3], type2: a[4], evoFrom: a[5],
       legend: true, mega: false, fused: false, gmax: false, primal: true,
+      localImg: false,
+      img: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${a[0]}.png`
+    });
+  });
+
+  // Special Rerun / Event / Costume Pokémon (21 verified PokeAPI official artworks!)
+  const RERUN_DATA = [
+    [10080, '록스타 피카츄', 3, '전기', '', false],
+    [10081, '마담 피카츄', 3, '전기', '', false],
+    [10082, '아이돌 피카츄', 3, '전기', '', false],
+    [10083, '박사 피카츄', 3, '전기', '', false],
+    [10084, '마스크드 피카츄', 3, '전기', '', false],
+    [10094, '오리지널 모자 피카츄', 1, '전기', '', false],
+    [10095, '호연 모자 피카츄', 3, '전기', '', false],
+    [10096, '신오 모자 피카츄', 4, '전기', '', false],
+    [10097, '하나 모자 피카츄', 5, '전기', '', false],
+    [10098, '칼로스 모자 피카츄', 6, '전기', '', false],
+    [10099, '알로라 모자 피카츄', 7, '전기', '', false],
+    [10116, '지우개굴닌자(유대)', 6, '물', '악', true],
+    [10117, '지우개굴닌자', 6, '물', '악', true],
+    [10148, '모자 피카츄(너로 정했다)', 7, '전기', '', false],
+    [10158, '파트너 피카츄', 1, '전기', '', false],
+    [10159, '파트너 이브이', 1, '노말', '', false],
+    [10160, '월드 캡 피카츄', 8, '전기', '', false],
+    [10192, '아빠 자루도', 8, '악', '풀', true],
+    [10272, '붉은 달 다투곰', 9, '땅', '노말', true],
+    [10186, '에써르(암컷)', 8, '에스퍼', '노말', false],
+    [10187, '모르페코(배고픈 모습)', 8, '전기', '악', false]
+  ];
+  RERUN_DATA.forEach(a => {
+    DEX.push({
+      id: a[0], name: a[1], gen: a[2],
+      type1: a[3], type2: a[4], evoFrom: 0,
+      legend: a[5], mega: false, fused: false, gmax: false, primal: false, rerun: true,
       localImg: false,
       img: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${a[0]}.png`
     });
@@ -3466,9 +3501,9 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
 
     currentCP = rollPokemonCP(currentPoke, encounterTier);
     resetBattleTrainer();
-    document.getElementById('pokeName').textContent = (isShiny ? '✨ 이로치! ' : '') + currentPoke.name;
+    document.getElementById('pokeName').textContent = (isShiny ? '✨ 이로치! ' : '') + (currentPoke.rerun ? '🎀 복각! ' : '') + currentPoke.name;
     const tEl = document.getElementById('pokeType');
-    tEl.textContent = `${currentPoke.type1}${currentPoke.type2 ? '·' + currentPoke.type2 : ''} · ⚡CP ${currentCP}${isShiny ? ' · ✨이로치!' : ''}`;
+    tEl.textContent = `${currentPoke.type1}${currentPoke.type2 ? '·' + currentPoke.type2 : ''} · ⚡CP ${currentCP}${currentPoke.rerun ? ' · 🎀복각 한정!' : ''}${isShiny ? ' · ✨이로치!' : ''}`;
     tEl.style.background = isShiny ? 'linear-gradient(135deg,#D97706,#EAB308)' : (TYPE_COLOR[currentPoke.type1] || '#64748B');
     document.getElementById('legendTag').style.display = (currentPoke.legend || currentPoke.mega || currentPoke.form) ? 'inline-block' : 'none';
     document.getElementById('legendTag').textContent = currentPoke.mega ? '🧬 메가진화' : (currentPoke.form ? '🌀 리전·폼체인지' : '전설·환상');
@@ -4836,6 +4871,11 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       const formCaught = DEX.filter(x => x.form && (getDexEntry(x.id)?.count || 0) > 0).length;
       formBtn.textContent = `🌀 폼 (${formCaught}/${FORM_DATA.length})`;
     }
+    const rerunBtn = document.getElementById('dexRerunTabBtn');
+    if (rerunBtn) {
+      const rerunCaught = DEX.filter(x => x.rerun && (getDexEntry(x.id)?.count || 0) > 0).length;
+      rerunBtn.textContent = `🎀 복각 (${rerunCaught}/${RERUN_DATA.length})`;
+    }
     const customMegaBtn = document.getElementById('dexCustomMegaTabBtn');
     if (customMegaBtn) {
       const customMegaTotal = DEX.filter(x => !!CUSTOM_MEGA_ART[x.id]).length;
@@ -4878,6 +4918,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       if (dexFilter === 'gmax') return !!p.gmax;
       if (dexFilter === 'primal') return !!p.primal;
       if (dexFilter === 'form') return !!p.form;
+      if (dexFilter === 'rerun') return !!p.rerun;
       if (dexFilter === 'mega') return !!p.mega;
       if (dexFilter === 'caught') return !!(e && e.count > 0);
       if (dexFilter === 'legend') return p.legend;
@@ -4958,7 +4999,8 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       const cardSt = caught ? getStatStars(getPokemonStats(p, e.lv || 1, e.bestCP || 0, e), e) : null;
       const primalBadge = p.primal ? `<span class="dex-shiny-tag" style="background:linear-gradient(135deg,${p.id === 10077 ? '#0284C7,#2563EB' : '#DC2626,#EA580C'});color:#FFF;left:auto;right:4px;top:auto;bottom:4px;">원시</span>` : '';
       const formBadge = p.form ? `<span class="dex-shiny-tag" style="background:linear-gradient(135deg,#6366F1,#A855F7);color:#FFF;left:auto;right:4px;top:auto;bottom:4px;">폼</span>` : '';
-      slot.innerHTML = `${showAsShiny ? '<span class="dex-shiny-tag">✨이로치</span>' : ''}${cardSt ? `<span style="position:absolute;left:4px;bottom:4px;font-size:${cardSt.perfect ? '14px' : '10px'};letter-spacing:-1px;color:${cardSt.col};background:${cardSt.perfect ? 'linear-gradient(135deg,#FEF08A,#FDE047)' : 'rgba(255,255,255,0.9)'};${cardSt.perfect ? 'border:1.5px solid #D97706;box-shadow:0 0 8px rgba(250,204,21,0.9);' : ''}border-radius:6px;padding:0 3px;font-weight:900;z-index:2;">${cardSt.txt}</span>` : ''}${primalBadge}${formBadge}${customMegaBadge}${(e && e.megaAwakened) ? '<span class="dex-shiny-tag" style="background:linear-gradient(135deg,#7C3AED,#EC4899);color:#FFF;left:auto;right:4px;top:4px;">🧬메가</span>' : ''}${p.gmax ? '<span class="dex-shiny-tag" style="background:linear-gradient(135deg,#DB2777,#7E22CE);color:#FFF;left:auto;right:4px;top:auto;bottom:4px;">거다이</span>' : ''}${p.fused ? '<span class="dex-shiny-tag" style="background:linear-gradient(135deg,#F97316,#EC4899);color:#FFF;left:auto;right:4px;top:auto;bottom:4px;">합체</span>' : ''}${p.legend && !p.fused && !p.gmax && !p.primal ? '<span class="dex-crown">👑</span>' : ''}${caught ? `<span class="dex-badge">Lv.${e.lv || 1} ×${e.count}</span>` : ''}`;
+      const rerunBadge = p.rerun ? `<span class="dex-shiny-tag" style="background:linear-gradient(135deg,#EC4899,#F59E0B);color:#FFF;left:auto;right:4px;top:auto;bottom:4px;">🎀복각</span>` : '';
+      slot.innerHTML = `${showAsShiny ? '<span class="dex-shiny-tag">✨이로치</span>' : ''}${cardSt ? `<span style="position:absolute;left:4px;bottom:4px;font-size:${cardSt.perfect ? '14px' : '10px'};letter-spacing:-1px;color:${cardSt.col};background:${cardSt.perfect ? 'linear-gradient(135deg,#FEF08A,#FDE047)' : 'rgba(255,255,255,0.9)'};${cardSt.perfect ? 'border:1.5px solid #D97706;box-shadow:0 0 8px rgba(250,204,21,0.9);' : ''}border-radius:6px;padding:0 3px;font-weight:900;z-index:2;">${cardSt.txt}</span>` : ''}${primalBadge}${formBadge}${rerunBadge}${customMegaBadge}${(e && e.megaAwakened) ? '<span class="dex-shiny-tag" style="background:linear-gradient(135deg,#7C3AED,#EC4899);color:#FFF;left:auto;right:4px;top:4px;">🧬메가</span>' : ''}${p.gmax ? '<span class="dex-shiny-tag" style="background:linear-gradient(135deg,#DB2777,#7E22CE);color:#FFF;left:auto;right:4px;top:auto;bottom:4px;">거다이</span>' : ''}${p.fused ? '<span class="dex-shiny-tag" style="background:linear-gradient(135deg,#F97316,#EC4899);color:#FFF;left:auto;right:4px;top:auto;bottom:4px;">합체</span>' : ''}${p.legend && !p.fused && !p.gmax && !p.primal ? '<span class="dex-crown">👑</span>' : ''}${caught ? `<span class="dex-badge">Lv.${e.lv || 1} ×${e.count}</span>` : ''}`;
       if (!isCustomMegaTab && e && e.megaAwakened) applyMegaVisualToEl(thumb, p, showAsShiny);
       slot.appendChild(thumb);
       const num = document.createElement('div'); num.className = 'dex-num'; num.textContent = `No.${String(p.id).padStart(4,'0')}`;
@@ -8078,10 +8120,10 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       const bossLv = Math.min(100, Math.max(4, Math.round(avgLv + 3)));
       const boss = arBuildFighter(bossP, bossLv, bossCP, false, null);
       if (typeof getCustomMegaArt === 'function' && getCustomMegaArt(bossP)) boss.mega = true;
-      boss.maxHp = Math.round(boss.maxHp * 3.1);
+      boss.maxHp = Math.round(boss.maxHp * 3.1 * (isFromMapTower ? 1.10 : 1));
       boss.hp = boss.maxHp;
-      boss.atk = Math.round(boss.atk * 1.20);
-      boss.def = Math.round(boss.def * 1.15);
+      boss.atk = Math.round(boss.atk * 1.20 * (isFromMapTower ? 1.10 : 1));
+      boss.def = Math.round(boss.def * 1.15 * (isFromMapTower ? 1.10 : 1));
       enemyTeam.push(boss);
     } else {
       const ePool = arTier === 'boss'
