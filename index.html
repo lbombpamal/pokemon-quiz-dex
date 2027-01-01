@@ -8125,12 +8125,28 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     }
     if (typeof beep === 'function') beep([[440,0.06,0,'sine'],[659.25,0.08,0.05,'sine'],[880,0.12,0.1,'triangle']]);
   }
+  function arRenderTeamBadges(team, activeIdx) {
+    return `<div style="display:flex;gap:3px;align-items:center;flex-wrap:nowrap;">` + team.map((f, idx) => {
+      const dead = f.hp <= 0;
+      const now = !dead && idx === activeIdx;
+      const p = (f.isDitto && f.tPoke) ? f.tPoke : f.p;
+      const src = (f.mega && typeof getCustomMegaArt === 'function' && getCustomMegaArt(p)) ? getCustomMegaArt(p) : (f.shiny && typeof getShinySpriteUrl === 'function' ? getShinySpriteUrl(p) : (p.img || ''));
+      const border = now ? '2px solid #FDE047' : (dead ? '1.5px solid #94A3B8' : '1.5px solid #4ADE80');
+      const bg = now ? 'rgba(250,204,21,0.35)' : (dead ? 'rgba(15,23,42,0.55)' : 'rgba(255,255,255,0.22)');
+      const filt = dead ? 'grayscale(1) opacity(0.45)' : 'none';
+      const sc = now ? 'transform:scale(1.14);box-shadow:0 0 8px rgba(250,204,21,0.9);' : '';
+      return `<div title="${p.name}" style="position:relative;width:24px;height:24px;border-radius:7px;border:${border};background:${bg};display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;${sc}">` +
+        `<img src="${src}" alt="${p.name}" style="width:22px;height:22px;object-fit:contain;filter:${filt};">` +
+        (dead ? `<span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#EF4444;font-weight:900;font-size:15px;text-shadow:0 0 3px #000;">✕</span>` : '') +
+        `</div>`;
+    }).join('') + `</div>`;
+  }
   function arUpdateDots() {
     if (!arState) return;
     const md = document.getElementById('arMyDots');
     const ed = document.getElementById('arEnemyDots');
-    if (md) md.textContent = arState.myTeam.map(f => f.hp > 0 ? '🔴' : '⚪').join('');
-    if (ed) ed.textContent = arState.enemyTeam.map(f => f.hp > 0 ? '🔴' : '⚪').join('');
+    if (md) md.innerHTML = arRenderTeamBadges(arState.myTeam, arState.myIdx);
+    if (ed) ed.innerHTML = arRenderTeamBadges(arState.enemyTeam, arState.enemyIdx);
   }
   function arUpdateMaxGauge(delta) {
     if (!arState) return;
