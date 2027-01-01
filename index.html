@@ -3129,7 +3129,12 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     return spriteBackendOk ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/${p.id}.png` : (p.img || '');
   }
 
+  let isMegaCatchEncounter = false;
   function pokemonVisualHTML(p, shiny) {
+    if (isMegaCatchEncounter && p && currentPoke && p.id === currentPoke.id && typeof getCustomMegaArt === 'function' && getCustomMegaArt(p)) {
+      const mSrc = getCustomMegaArt(p);
+      return `<img src="${mSrc}" alt="${p.name}" style="width:100%;height:100%;object-fit:contain;${shiny ? 'filter:drop-shadow(0 0 18px #FDE047) hue-rotate(28deg) saturate(1.22);' : 'filter:drop-shadow(0 0 14px rgba(168,85,247,0.75));'}">`;
+    }
     if (p.img) {
       if (shiny) {
         const sUrl = getShinySpriteUrl(p);
@@ -7234,6 +7239,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     spawnForestBalls();
   }
   function showBattle(poke, tier) {
+    isMegaCatchEncounter = false;
     encounterTier = tier || 'normal';
     forestView.style.display = 'none';
     battleWrap.classList.add('is-open');
@@ -8338,6 +8344,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
             battleWrap.style.display = '';
             currentPoke = defeatedBoss.p;
             isShiny = true;
+            isMegaCatchEncounter = !!(typeof getCustomMegaArt === 'function' && getCustomMegaArt(currentPoke));
             currentCP = defeatedBoss.cp;
             const stagePoke = document.getElementById('stagePoke');
             if (stagePoke) {
