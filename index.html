@@ -8372,6 +8372,21 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     barEl.style.background = pct > 50 ? '#22C55E' : (pct > 25 ? '#F59E0B' : '#EF4444');
     txtEl.textContent = `HP ${Math.max(0, cur)} / ${max}`;
   }
+  function arSpawnCritBurst(wrapId, txt) {
+    const wrap = document.getElementById(wrapId);
+    if (!wrap) return;
+    const fx = document.createElement('div');
+    fx.style.cssText = 'position:absolute;left:50%;top:48%;width:186px;height:186px;transform:translate(-50%,-50%) scale(0.35) rotate(-12deg);pointer-events:none;z-index:26;transition:transform 0.16s cubic-bezier(0.34,1.56,0.64,1),opacity 0.34s ease;opacity:1;';
+    fx.innerHTML = `<svg viewBox="0 0 180 180" style="width:100%;height:100%;filter:drop-shadow(0 0 12px #F59E0B) drop-shadow(0 0 22px #DC2626);">
+      <polygon points="90,4 106,52 152,22 128,70 176,84 128,104 156,150 108,124 90,176 72,124 24,150 52,104 4,84 52,70 28,22 74,52" fill="#FDE047" stroke="#DC2626" stroke-width="5" stroke-linejoin="round"/>
+      <polygon points="90,26 101,62 134,42 117,76 154,88 117,101 136,134 102,115 90,152 78,115 44,134 63,101 26,88 63,76 46,42 79,62" fill="#FFFFFF" opacity="0.92"/>
+    </svg>
+    <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:'Jua',sans-serif;font-size:19px;font-weight:900;color:#DC2626;text-shadow:0 2px 0 #FFFFFF,0 0 8px #FDE047;white-space:nowrap;letter-spacing:-0.5px;">${txt || '💥 CRITICAL!'}</div>`;
+    wrap.appendChild(fx);
+    requestAnimationFrame(() => { fx.style.transform = 'translate(-50%,-50%) scale(1.08) rotate(6deg)'; });
+    setTimeout(() => { fx.style.transform = 'translate(-50%,-50%) scale(1.32) rotate(12deg)'; fx.style.opacity = '0'; }, 420);
+    setTimeout(() => fx.remove(), 800);
+  }
   function arSpawnDmg(wrapId, txt, color) {
     const wrap = document.getElementById(wrapId);
     if (!wrap) return;
@@ -8527,6 +8542,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       const eEffTag = eTypeMult >= 1.5 ? ' 🔥약점×2!' : (eTypeMult <= 0.6 ? ' 🛡️반감!' : '');
       const bMaxTag = isBossMax ? ' 🌋보스맥스!' : '';
       arSpawnDmg('arMySpriteWrap', `-${eDmg}${bMaxTag}${isEnemyCrit ? ' ⚠️급소!' : ''}${eEffTag}`, isBossMax ? '#F472B6' : (isEnemyCrit ? '#FDE047' : (eTypeMult >= 1.5 ? '#FB923C' : (eTypeMult <= 0.6 ? '#93C5FD' : '#FCA5A5'))));
+      if (isEnemyCrit) arSpawnCritBurst('arMySpriteWrap', '⚠️ CRITICAL!');
       if (isBossMax) {
         eImg.style.transform = 'scale(1.26)';
         eImg.style.filter = 'drop-shadow(0 0 30px #EC4899) drop-shadow(0 0 42px #DC2626)';
@@ -8688,6 +8704,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       arSetBar(document.getElementById('arEnemyHpBar'), document.getElementById('arEnemyHpTxt'), curEn.hp, curEn.maxHp);
       const superHit = mult >= 2;
       if (isCrit) {
+        arSpawnCritBurst('arEnemySpriteWrap', '💥 CRITICAL!');
         const stg = document.getElementById('arenaStage');
         if (stg) {
           const cb = document.createElement('div');
