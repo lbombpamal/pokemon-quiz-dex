@@ -1055,6 +1055,51 @@
     z-index: 19; pointer-events: none;
     animation: arShock 0.45s ease-out forwards;
   }
+  /* === 🧬 메가 파워 공격 연출 (보라·핑크·골드) === */
+  @keyframes arShakeMega {
+    0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+    12% { transform: translate(-20px, 9px) rotate(-2deg) scale(1.015); }
+    26% { transform: translate(20px, -9px) rotate(2deg) scale(1.015); }
+    40% { transform: translate(-17px, -8px) rotate(-1.6deg) scale(1.01); }
+    55% { transform: translate(17px, 8px) rotate(1.6deg); }
+    70% { transform: translate(-10px, 5px) rotate(-0.8deg); }
+    85% { transform: translate(10px, -4px) rotate(0.8deg); }
+  }
+  #arenaStage.ar-shaking-mega { animation: arShakeMega 0.72s ease-in-out; }
+  .ar-beam-fx.ar-beam-mega {
+    height: 72px; top: 48%;
+    background: linear-gradient(90deg, transparent, #A855F7 8%, #EC4899 30%, #FDE047 50%, #EC4899 70%, #A855F7 92%, transparent);
+    box-shadow: 0 0 46px #EC4899, 0 0 90px #A855F7, 0 0 130px #FDE047;
+    animation: arBeamFlash 0.62s ease-out forwards;
+  }
+  .ar-mega-ray {
+    position: absolute; top: 50%; left: 50%; width: 150%; height: 16px; pointer-events: none; z-index: 18;
+    transform-origin: 0 50%; border-radius: 999px; opacity: 0;
+    background: linear-gradient(90deg, rgba(168,85,247,0), #A855F7, #F472B6, #FDE047, transparent);
+    box-shadow: 0 0 24px #EC4899, 0 0 44px #A855F7;
+    animation: arMegaRaySweep 0.56s ease-out forwards;
+  }
+  @keyframes arMegaRaySweep {
+    0% { opacity: 0; transform: rotate(var(--ray-rot, 0deg)) scaleX(0.1); }
+    25% { opacity: 1; transform: rotate(var(--ray-rot, 0deg)) scaleX(1.05); }
+    100% { opacity: 0; transform: rotate(var(--ray-rot, 0deg)) scaleX(1.15); }
+  }
+  .ar-mega-burst {
+    position: absolute; left: 50%; top: 34%; transform: translate(-50%, -50%) scale(0.6);
+    font-family: 'Black Han Sans', 'Jua', sans-serif; font-size: clamp(22px, 5.4vw, 34px);
+    color: #FDE047; white-space: nowrap; pointer-events: none; z-index: 30; opacity: 0;
+    text-shadow: 0 0 14px #EC4899, 0 0 28px #A855F7, 0 3px 0 #4C1D95;
+    animation: arMegaBurstPop 1.25s ease-out forwards;
+  }
+  @keyframes arMegaBurstPop {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5) rotate(-6deg); }
+    18% { opacity: 1; transform: translate(-50%, -50%) scale(1.22) rotate(2deg); }
+    32% { transform: translate(-50%, -50%) scale(1.0) rotate(0deg); }
+    78% { opacity: 1; transform: translate(-50%, -60%) scale(1.04); }
+    100% { opacity: 0; transform: translate(-50%, -80%) scale(0.94); }
+  }
+  .ar-shock-fx.ar-shock-mega { border-width: 10px; box-shadow: 0 0 44px var(--fx-col,#FDE047), 0 0 80px #EC4899; }
+  .ar-proj-fx.ar-proj-mega { filter: drop-shadow(0 0 20px #EC4899) drop-shadow(0 0 34px #A855F7); }
   .ar-turn-pill {
     display: inline-block; padding: 3px 12px; border-radius: 999px;
     font-family: 'Jua', sans-serif; font-size: 13px; border: 2px solid #1E293B;
@@ -7412,7 +7457,37 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
   let arBusy = false;
   function arBuildFighter(p, lv, cp, shiny, entry) {
     const st = getPokemonStats(p, lv, cp, entry);
-    return { p, lv, cp, shiny: !!shiny, hp: st.hp, maxHp: st.hp, atk: st.atk, def: st.def, skill1: st.skill1, skill2: st.skill2 };
+    return { p, lv, cp, shiny: !!shiny, mega: !!(entry && entry.megaAwakened), hp: st.hp, maxHp: st.hp, atk: st.atk, def: st.def, skill1: st.skill1, skill2: st.skill2 };
+  }
+  // 🧬 배틀에서도 메가진화 모습·스킬을 그대로 반영한다!
+  function arIsMega(fighter) {
+    return !!(fighter && fighter.p && (fighter.mega || fighter.p.mega));
+  }
+  function arSkillName(fighter, which) {
+    if (!fighter) return '';
+    const base = which === 2 ? fighter.skill2 : fighter.skill1;
+    return arIsMega(fighter) ? `🧬 메가 ${base}` : base;
+  }
+  function arFighterLabel(fighter) {
+    if (!fighter) return '';
+    return (fighter.shiny ? '✨' : '') + (arIsMega(fighter) ? '🧬 메가 ' : '') + fighter.p.name;
+  }
+  function arDefaultImgFilter(fighter) {
+    return arIsMega(fighter)
+      ? 'drop-shadow(0 0 16px #EC4899) drop-shadow(0 0 30px #A855F7)'
+      : 'drop-shadow(0 10px 10px rgba(0,0,0,0.35))';
+  }
+  function arApplyFighterArt(imgEl, fighter) {
+    if (!imgEl || !fighter || !fighter.p) return;
+    const p = fighter.p;
+    const customArt = (fighter.mega && getCustomMegaArt(p)) ? getCustomMegaArt(p) : '';
+    if (customArt) {
+      imgEl.src = customArt;
+      applyCustomMegaShinyClass(imgEl, p.id, !!fighter.shiny);
+    } else {
+      imgEl.src = fighter.shiny ? getShinySpriteUrl(p) : p.img;
+      applyCustomMegaShinyClass(imgEl, p.id, false);
+    }
   }
   function arUpdateDots() {
     if (!arState) return;
@@ -7427,24 +7502,25 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     const en = arState.enemyTeam[arState.enemyIdx];
     if (me) {
       const mImg = document.getElementById('arMyImg');
-      mImg.src = me.shiny ? getShinySpriteUrl(me.p) : me.p.img;
+      arApplyFighterArt(mImg, me);
       mImg.style.display = 'block';
-      document.getElementById('arMyName').textContent = (me.shiny ? '✨' : '') + me.p.name;
+      mImg.style.filter = arDefaultImgFilter(me);
+      document.getElementById('arMyName').textContent = arFighterLabel(me);
       document.getElementById('arMyLv').textContent = `Lv.${me.lv}`;
       arSetBar(document.getElementById('arMyHpBar'), document.getElementById('arMyHpTxt'), me.hp, me.maxHp);
       arState.myP = me.p; arState.myLv = me.lv; arState.myHp = me.hp; arState.myMaxHp = me.maxHp; arState.myAtk = me.atk;
       const atkB = document.getElementById('arAtkBtn');
       const spB = document.getElementById('arSpBtn');
-      if (atkB) atkB.textContent = `⚡ ${me.skill1}`;
-      if (spB) spB.textContent = `🔥 ${me.skill2} (${arState.spLeft})`;
+      if (atkB) atkB.textContent = `⚡ ${arSkillName(me, 1)}`;
+      if (spB) spB.textContent = `🔥 ${arSkillName(me, 2)} (${arState.spLeft})`;
     }
     if (en) {
       const eWait = document.getElementById('arEnemyWait');
       if (eWait) eWait.style.display = 'none';
       const eImg = document.getElementById('arEnemyImg');
-      eImg.src = en.p.img;
+      arApplyFighterArt(eImg, en);
       eImg.style.display = 'block';
-      document.getElementById('arEnemyName').textContent = (en.p.legend || en.p.fused ? '👑' : '') + en.p.name;
+      document.getElementById('arEnemyName').textContent = (en.p.legend || en.p.fused ? '👑' : '') + (arIsMega(en) ? '🧬 메가 ' : '') + en.p.name;
       document.getElementById('arEnemyLv').textContent = `Lv.${en.lv}`;
       arSetBar(document.getElementById('arEnemyHpBar'), document.getElementById('arEnemyHpTxt'), en.hp, en.maxHp);
       arState.enemyP = en.p; arState.enemyLv = en.lv; arState.enemyHp = en.hp; arState.enemyMaxHp = en.maxHp; arState.enemyAtk = en.atk;
@@ -7477,10 +7553,24 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     const selEl = document.getElementById('arTeamSelected');
     if (selEl && battleLocked) selEl.textContent = '🔒 배틀 진행 중! 끝나면 팀·난이도를 바꿀 수 있어요.';
   }
-  function arPlayFX(fromSide, typeKo, isSp, onHit) {
+  function arPlayFX(fromSide, typeKo, isSp, onHit, isMega) {
     const stage = document.getElementById('arenaStage');
     const [emoji, col] = ARENA_TYPE_FX[typeKo] || ['💥', '#FDE047'];
-    if (isSp) {
+    const megaFx = !!isMega;
+    if (megaFx) {
+      // 🧬 메가 파워: 보라·핑크·골드 빛줄기 세 갈래를 부채조로 퍼뜨린다
+      const baseRot = fromSide === 'me' ? 0 : 180;
+      [-26, 0, 26].forEach((off, ri) => {
+        setTimeout(() => {
+          const ray = document.createElement('div');
+          ray.className = 'ar-mega-ray';
+          ray.style.setProperty('--ray-rot', `${baseRot + off}deg`);
+          stage.appendChild(ray);
+          setTimeout(() => ray.remove(), 640);
+        }, ri * 90);
+      });
+    }
+    if (isSp || megaFx) {
       // Dramatic full-stage flash + energy beam + triple projectile barrage!
       const dim = document.createElement('div');
       dim.className = 'ar-sp-flash';
@@ -7489,16 +7579,16 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       setTimeout(() => { dim.style.opacity = '0'; setTimeout(() => dim.remove(), 420); }, 110);
 
       const beam = document.createElement('div');
-      beam.className = 'ar-beam-fx';
+      beam.className = 'ar-beam-fx' + (megaFx ? ' ar-beam-mega' : '');
       beam.style.setProperty('--fx-col', col);
       stage.appendChild(beam);
-      setTimeout(() => beam.remove(), 500);
+      setTimeout(() => beam.remove(), megaFx ? 700 : 500);
 
       [0, 80, 160].forEach((delay, idx) => {
         setTimeout(() => {
           const p = document.createElement('div');
-          p.className = 'ar-proj-fx';
-          p.style.fontSize = idx === 1 ? '62px' : '48px';
+          p.className = 'ar-proj-fx' + (megaFx ? ' ar-proj-mega' : '');
+          p.style.fontSize = megaFx ? (idx === 1 ? '86px' : '66px') : (idx === 1 ? '62px' : '48px');
           p.style.setProperty('--fx-col', col);
           p.textContent = `${emoji}${idx === 1 ? '💥' : ''}`;
           p.style.animation = `${fromSide === 'me' ? 'arProjRight' : 'arProjLeft'} 0.34s ease-in forwards`;
@@ -7519,39 +7609,48 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     setTimeout(() => {
       const tx = fromSide === 'me' ? '78%' : '22%';
       const ty = fromSide === 'me' ? '50%' : '56%';
-      const ringCount = isSp ? 2 : 1;
+      const ringCount = megaFx ? 4 : (isSp ? 2 : 1);
+      const megaCols = ['#A855F7', '#EC4899', '#FDE047', '#FFFFFF'];
       for (let r = 0; r < ringCount; r++) {
         setTimeout(() => {
           const shock = document.createElement('div');
-          shock.className = 'ar-shock-fx';
-          shock.style.setProperty('--fx-col', r === 1 ? '#FFFFFF' : col);
+          shock.className = 'ar-shock-fx' + (megaFx ? ' ar-shock-mega' : '');
+          shock.style.setProperty('--fx-col', megaFx ? megaCols[r % megaCols.length] : (r === 1 ? '#FFFFFF' : col));
           shock.style.left = tx;
           shock.style.top = ty;
-          shock.style.width = isSp ? '155px' : '120px';
-          shock.style.height = isSp ? '155px' : '120px';
+          shock.style.width = megaFx ? '230px' : (isSp ? '155px' : '120px');
+          shock.style.height = megaFx ? '230px' : (isSp ? '155px' : '120px');
           stage.appendChild(shock);
           setTimeout(() => shock.remove(), 460);
         }, r * 95);
       }
-      if (isSp) {
-        for (let b = 0; b < 5; b++) {
+      if (isSp || megaFx) {
+        const sparkN = megaFx ? 9 : 5;
+        for (let b = 0; b < sparkN; b++) {
           const spark = document.createElement('div');
-          spark.textContent = b % 2 === 0 ? '💥' : emoji;
-          spark.style.cssText = `position:absolute;left:${tx};top:${ty};font-size:30px;pointer-events:none;z-index:22;transform:translate(-50%,-50%);transition:transform 0.55s ease-out,opacity 0.55s ease-out;`;
+          spark.textContent = megaFx ? (b % 3 === 0 ? '✨' : (b % 3 === 1 ? '💥' : emoji)) : (b % 2 === 0 ? '💥' : emoji);
+          spark.style.cssText = `position:absolute;left:${tx};top:${ty};font-size:${megaFx ? '38px' : '30px'};pointer-events:none;z-index:22;transform:translate(-50%,-50%);transition:transform 0.6s ease-out,opacity 0.6s ease-out;`;
           stage.appendChild(spark);
-          const ang = (Math.PI * 2 * b) / 5;
-          const dist = 54 + Math.random() * 24;
+          const ang = (Math.PI * 2 * b) / sparkN;
+          const dist = (megaFx ? 86 : 54) + Math.random() * (megaFx ? 40 : 24);
           requestAnimationFrame(() => {
-            spark.style.transform = `translate(calc(-50% + ${Math.round(Math.cos(ang)*dist)}px), calc(-50% + ${Math.round(Math.sin(ang)*dist)}px)) scale(1.35)`;
+            spark.style.transform = `translate(calc(-50% + ${Math.round(Math.cos(ang)*dist)}px), calc(-50% + ${Math.round(Math.sin(ang)*dist)}px)) scale(${megaFx ? '1.55' : '1.35'})`;
             spark.style.opacity = '0';
           });
-          setTimeout(() => spark.remove(), 580);
+          setTimeout(() => spark.remove(), megaFx ? 640 : 580);
         }
       }
-      stage.classList.remove('ar-shaking', 'ar-shaking-hard');
+      if (megaFx) {
+        const burst = document.createElement('div');
+        burst.className = 'ar-mega-burst';
+        burst.textContent = '🧬 메가 파워 폭발!';
+        stage.appendChild(burst);
+        setTimeout(() => burst.remove(), 1320);
+      }
+      stage.classList.remove('ar-shaking', 'ar-shaking-hard', 'ar-shaking-mega');
       void stage.offsetWidth;
-      stage.classList.add(isSp ? 'ar-shaking-hard' : 'ar-shaking');
-      setTimeout(() => stage.classList.remove('ar-shaking', 'ar-shaking-hard'), 540);
+      stage.classList.add(megaFx ? 'ar-shaking-mega' : (isSp ? 'ar-shaking-hard' : 'ar-shaking'));
+      setTimeout(() => stage.classList.remove('ar-shaking', 'ar-shaking-hard', 'ar-shaking-mega'), megaFx ? 740 : 540);
       if (onHit) onHit();
     }, isSp ? 390 : 340);
   }
@@ -7645,8 +7744,8 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     if (sh) sh.style.display = 'none';
     arSyncFightersUI();
 
-    document.getElementById('arAtkBtn').textContent = `⚡ ${arState.myTeam[0].skill1} (0/3)`;
-    document.getElementById('arSpBtn').textContent = `🔥 ${arState.myTeam[0].skill2} (${arState.spLeft})`;
+    document.getElementById('arAtkBtn').textContent = `⚡ ${arSkillName(arState.myTeam[0], 1)} (0/3)`;
+    document.getElementById('arSpBtn').textContent = `🔥 ${arSkillName(arState.myTeam[0], 2)} (${arState.spLeft})`;
     const mb = document.getElementById('arMaxBtn'); if (mb) mb.textContent = `🌋 맥스 (${arState.maxLeft})`;
     document.getElementById('arDefBtn').textContent = `🛡️ 방어 (${arState.defLeft})`;
     document.getElementById('arHealBtn').textContent = `💖 회복 (${arState.healLeft})`;
@@ -7656,9 +7755,10 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     if (stBtn) stBtn.style.display = 'none';
     const ffBtn = document.getElementById('arForfeitBtn');
     if (ffBtn) ffBtn.style.display = '';
-    document.getElementById('arLog').textContent = arState.isRaid
+    const megaLeadMsg = arIsMega(arState.myTeam[0]) ? ' 🧬 메가진화 파워 ON! (메가 스킬 ×1.35!)' : '';
+    document.getElementById('arLog').textContent = (arState.isRaid
       ? `💀 레이드 보스! 거대한 ${arState.enemyP.name}(${arState.enemyP.type1}) 출현! 6마리로 공략해요!`
-      : `⚔️ 3 vs 3 팀 배틀 시작! 1번 ${arState.myP.name} vs ${arState.enemyP.name}!`;
+      : `⚔️ 3 vs 3 팀 배틀 시작! 1번 ${arState.myP.name} vs ${arState.enemyP.name}!`) + megaLeadMsg;
   }
   function arEnemyTurn() {
     if (!arState || !arState.active) { arBusy = false; return; }
@@ -7670,7 +7770,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     const isEnemySp = Math.random() < (arState.isRaid ? 0.34 : 0.30);
     const curMePre = arState.myTeam[arState.myIdx];
     const curEnPre = arState.enemyTeam[arState.enemyIdx];
-    log.textContent = `🔴 ${curEnPre.p.name}의 ${isEnemySp ? `${curEnPre.skill2}!` : `${curEnPre.skill1}!`}`;
+    log.textContent = `🔴 ${arFighterLabel(curEnPre)}의 ${isEnemySp ? `${arSkillName(curEnPre, 2)}!` : `${arSkillName(curEnPre, 1)}!`}`;
     eImg.style.transform = 'translateX(-26px) scale(1.1)';
     setTimeout(() => { eImg.style.transform = ''; }, 240);
     arPlayFX('enemy', curEnPre.p.type1, isEnemySp, () => {
@@ -7688,7 +7788,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       curMe.hp = Math.max(0, curMe.hp - eDmg);
       arState.myHp = curMe.hp;
       myImg.style.filter = 'brightness(2.8) drop-shadow(0 0 18px #EF4444)';
-      setTimeout(() => { myImg.style.filter = 'drop-shadow(0 10px 10px rgba(0,0,0,0.35))'; }, 240);
+      setTimeout(() => { myImg.style.filter = arDefaultImgFilter(curMe); }, 240);
       arSetBar(document.getElementById('arMyHpBar'), document.getElementById('arMyHpTxt'), curMe.hp, curMe.maxHp);
       arSpawnDmg('arMySpriteWrap', `-${eDmg}`, '#FCA5A5');
       beep(isEnemySp ? [[220,0.1,0,'sawtooth'],[140,0.16,0.08,'square']] : [[280,0.08,0,'triangle'],[160,0.1,0.06,'sawtooth']]);
@@ -7705,7 +7805,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
           setTimeout(() => {
             arSyncFightersUI();
             if (arState.isRaid) {
-              document.getElementById('arSpBtn').textContent = `🔥 ${nxt.skill2} (${arState.spLeft})`;
+              document.getElementById('arSpBtn').textContent = `🔥 ${arSkillName(nxt, 2)} (${arState.spLeft})`;
               document.getElementById('arDefBtn').textContent = `🛡️ 방어 (${arState.defLeft})`;
               document.getElementById('arHealBtn').textContent = `💖 회복 (${arState.healLeft})`;
             }
@@ -7790,18 +7890,20 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
 
     const isMax = move === 'max';
     const isSp = move === 'sp' || isMax;
-    const mult = isMax
+    const isMegaTurn = arIsMega(curMe);
+    const megaBoost = isMegaTurn ? 1.35 : 1;
+    const mult = (isMax
       ? 2.25 * arTypeMult(curMe.p.type1, curEn.p.type1, curEn.p.type2)
-      : (move === 'sp' ? 1.58 * arTypeMult(curMe.p.type1, curEn.p.type1, curEn.p.type2) : 1.0);
+      : (move === 'sp' ? 1.58 * arTypeMult(curMe.p.type1, curEn.p.type1, curEn.p.type2) : 1.0)) * megaBoost;
     let chargedNow = false;
     if (isMax) {
       arState.maxLeft -= 1;
       const mb = document.getElementById('arMaxBtn'); if (mb) mb.textContent = `🌋 맥스 (${arState.maxLeft})`;
-      myImg.style.filter = 'drop-shadow(0 0 24px #DB2777) drop-shadow(0 0 12px #FDE047)';
-      setTimeout(() => { myImg.style.filter = 'drop-shadow(0 10px 10px rgba(0,0,0,0.35))'; }, 620);
+      myImg.style.filter = isMegaTurn ? 'drop-shadow(0 0 30px #EC4899) drop-shadow(0 0 46px #A855F7) drop-shadow(0 0 20px #FDE047)' : 'drop-shadow(0 0 24px #DB2777) drop-shadow(0 0 12px #FDE047)';
+      setTimeout(() => { myImg.style.filter = arDefaultImgFilter(curMe); }, 620);
     } else if (move === 'sp') {
       arState.spLeft -= 1;
-      document.getElementById('arSpBtn').textContent = `🔥 ${curMe.skill2} (${arState.spLeft})`;
+      document.getElementById('arSpBtn').textContent = `🔥 ${arSkillName(curMe, 2)} (${arState.spLeft})`;
     } else {
       arState.atkCharge = (arState.atkCharge || 0) + 1;
       if (arState.atkCharge >= 3) {
@@ -7809,14 +7911,16 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         arState.spLeft += 3;
         chargedNow = true;
       }
-      document.getElementById('arAtkBtn').textContent = `⚡ ${curMe.skill1} (${arState.atkCharge}/3)`;
-      document.getElementById('arSpBtn').textContent = `🔥 ${curMe.skill2} (${arState.spLeft})`;
+      document.getElementById('arAtkBtn').textContent = `⚡ ${arSkillName(curMe, 1)} (${arState.atkCharge}/3)`;
+      document.getElementById('arSpBtn').textContent = `🔥 ${arSkillName(curMe, 2)} (${arState.spLeft})`;
     }
     log.textContent = isMax
-      ? `🌋 다이맥스!! ${curMe.p.name}의 초거대 맥스기술!!`
-      : `${curMe.p.name}의 ${move === 'sp' ? `${curMe.skill2}!` : `${curMe.skill1}!`}${chargedNow ? ' ⚡ 에너지 MAX! 필살기 +3 충전!' : ''}`;
-    myImg.style.transform = isMax ? 'scaleX(-1) translateX(-22px) scale(1.38)' : 'scaleX(-1) translateX(-28px) scale(1.1)';
-    setTimeout(() => { myImg.style.transform = 'scaleX(-1)'; }, isMax ? 540 : 240);
+      ? `🌋 다이맥스!! ${arFighterLabel(curMe)}의 초거대 맥스기술!!${isMegaTurn ? ' 🧬 메가 파워 폭발!' : ''}`
+      : `${arFighterLabel(curMe)}의 ${move === 'sp' ? `${arSkillName(curMe, 2)}!` : `${arSkillName(curMe, 1)}!`}${isMegaTurn ? ' 🧬 메가 파워 폭발!' : ''}${chargedNow ? ' ⚡ 에너지 MAX! 필살기 +3 충전!' : ''}`;
+    myImg.style.transform = isMegaTurn
+      ? (isMax ? 'scaleX(-1) translateX(-26px) scale(1.55)' : 'scaleX(-1) translateX(-32px) scale(1.24)')
+      : (isMax ? 'scaleX(-1) translateX(-22px) scale(1.38)' : 'scaleX(-1) translateX(-28px) scale(1.1)');
+    setTimeout(() => { myImg.style.transform = 'scaleX(-1)'; }, isMegaTurn ? 600 : (isMax ? 540 : 240));
 
     arPlayFX('me', curMe.p.type1, isSp, () => {
       const defFactor = 100 / (100 + (curEn.def || 40) * 0.45);
@@ -7827,8 +7931,8 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       setTimeout(() => { eImg.style.filter = 'drop-shadow(0 10px 10px rgba(0,0,0,0.35))'; }, 240);
       arSetBar(document.getElementById('arEnemyHpBar'), document.getElementById('arEnemyHpTxt'), curEn.hp, curEn.maxHp);
       const superHit = mult >= 2;
-      arSpawnDmg('arEnemySpriteWrap', `-${dmg}${superHit ? ' 💥!' : ''}`, superHit ? '#FDE047' : '#FFF');
-      log.textContent = `${dmg} 데미지!${superHit ? ' 효과가 굉장했다!!' : ''}`;
+      arSpawnDmg('arEnemySpriteWrap', `-${dmg}${superHit ? ' 💥!' : ''}${isMegaTurn ? ' 🧬' : ''}`, isMegaTurn ? '#F0ABFC' : (superHit ? '#FDE047' : '#FFF'));
+      log.textContent = `${dmg} 데미지!${superHit ? ' 효과가 굉장했다!!' : ''}${isMegaTurn ? ' 🧬 메가 파워 폭발!' : ''}`;
       beep(isSp ? [[220,0.08,0,'sawtooth'],[440,0.1,0.05,'sawtooth'],[110,0.16,0.1,'square']] : [[320,0.07,0,'triangle'],[160,0.09,0.05,'sawtooth']]);
       try { if (navigator.vibrate) navigator.vibrate(isSp ? [65, 35, 110] : [45]); } catch {}
 
@@ -7914,7 +8018,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         return;
       }
       setTimeout(arEnemyTurn, 620);
-    });
+    }, arIsMega(curMe));
   }
   function renderArena() {
     document.getElementById('arenaWinBadge').textContent = `🏆 누적 승리 ${getNum('pkc_battle_wins', 0)}회`;
@@ -7940,16 +8044,21 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       : '👥 내 출전팀 3마리 순서 고르기 (1→2→3번 순서로 출전!)';
     arMyTeamIds = arMyTeamIds.filter(id => (getDexEntry(id)?.count || 0) > 0).slice(0, cap);
     if (!arMyTeamIds.length) arMyTeamIds = caught.slice(0, cap).map(p => p.id);
-    if (selEl) selEl.textContent = `출전 순서 (${arMyTeamIds.length}/${cap}): ` + arMyTeamIds.map((id, i) => `${i + 1}️⃣ ${DEX_MAP[id]?.name || ''}`).join(' → ');
+    if (selEl) selEl.textContent = `출전 순서 (${arMyTeamIds.length}/${cap}): ` + arMyTeamIds.map((id, i) => `${i + 1}️⃣ ${DEX_MAP[id]?.name || ''}${(getDexEntry(id)?.megaAwakened && CUSTOM_MEGA_ART[id]) ? '🧬' : ''}`).join(' → ');
     grid.innerHTML = caught.slice(0, 60).map(p => {
       const e = getDexEntry(p.id);
       const stInfo = getStatStars(getPokemonStats(p, e.lv || 1, e.bestCP || 500, e), e);
       const order = arMyTeamIds.indexOf(p.id);
-      return `<button type="button" data-ar-pick="${p.id}" style="position:relative;background:${order >= 0 ? '#FEF08A' : '#FFF'};border:${order >= 0 ? '3px solid #D97706' : '2px solid #CBD5E1'};border-radius:12px;padding:6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;">
+      const cmArt = (e.megaAwakened && getCustomMegaArt(p)) ? getCustomMegaArt(p) : '';
+      const cmShinyStyle = (cmArt && e.shiny) ? `--cm-shiny:${customMegaShinyFilter(p.id)};` : '';
+      const pickImgHtml = cmArt
+        ? `<img src="${cmArt}" class="${e.shiny ? 'custom-mega-shiny' : ''}" style="width:60px;height:60px;object-fit:contain;${cmShinyStyle}">`
+        : `<img src="${e.shiny ? getShinySpriteUrl(p) : p.img}" style="width:52px;height:52px;object-fit:contain;">`;
+      return `<button type="button" data-ar-pick="${p.id}" style="position:relative;background:${order >= 0 ? '#FEF08A' : (cmArt ? '#FAF5FF' : '#FFF')};border:${order >= 0 ? '3px solid #D97706' : (cmArt ? '2px solid #9333EA' : '2px solid #CBD5E1')};border-radius:12px;padding:6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;">
         ${order >= 0 ? `<span style="position:absolute;top:2px;left:4px;font-size:12px;font-weight:900;">${order + 1}️⃣</span>` : ''}
         <span style="position:absolute;top:2px;right:4px;font-size:${stInfo.perfect ? '12px' : '9px'};font-weight:900;color:${stInfo.col};letter-spacing:-1px;">${stInfo.txt}</span>
-        <img src="${e.shiny ? getShinySpriteUrl(p) : p.img}" style="width:52px;height:52px;object-fit:contain;">
-        <div style="font-size:11px;font-weight:800;line-height:1.1;">${e.shiny ? '✨' : ''}${p.name}</div>
+        ${pickImgHtml}
+        <div style="font-size:${cmArt ? '10.5px' : '11px'};font-weight:800;line-height:1.1;">${e.shiny ? '✨' : ''}${cmArt ? '🧬 메가 ' : ''}${p.name}</div>
         <div style="font-size:10px;color:#2563EB;font-weight:800;">Lv.${e.lv || 1} · ⚡${e.bestCP || 500}</div>
       </button>`;
     }).join('');
@@ -7975,9 +8084,11 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       const firstE = firstP ? (getDexEntry(firstP.id) || { lv: 1, bestCP: 500, shiny: false }) : null;
       if (firstP && firstE) {
         const mImg = document.getElementById('arMyImg');
-        mImg.src = firstE.shiny ? getShinySpriteUrl(firstP) : firstP.img;
+        const firstF = { p: firstP, shiny: !!firstE.shiny, mega: !!firstE.megaAwakened };
+        arApplyFighterArt(mImg, firstF);
         mImg.style.display = 'block';
-        document.getElementById('arMyName').textContent = (firstE.shiny ? '✨' : '') + firstP.name;
+        mImg.style.filter = arDefaultImgFilter(firstF);
+        document.getElementById('arMyName').textContent = arFighterLabel(firstF);
         document.getElementById('arMyLv').textContent = `Lv.${firstE.lv || 1}`;
       }
       const eWait = document.getElementById('arEnemyWait');
