@@ -4774,10 +4774,10 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       if (!p.mega && !(e && e.megaAwakened)) {
         const doUniversalMega = (costKind) => {
           if (costKind === 'stone') {
-            if (getStones() < 1) { alert('진화의 돌이 없어요! 레벨업하거나 상점에서 사 주세요.'); return; }
+            if (getStones() < 1) { mStoneBtn.textContent = `진화의 돌이 없어요! (레벨업하면 +1개)`; return; }
             setStones(getStones() - 1);
           } else {
-            if (getCandy() < 5) { alert('사탕이 부족해요! (필요 5개)'); return; }
+            if (getCandy() < 5) { mCandyBtn.textContent = `사탕이 부족해요! (현재 ${getCandy()} / 5개)`; return; }
             setCandy(getCandy() - 5);
           }
           const cur = getDexEntry(p.id) || { count: 1, shiny: false };
