@@ -8159,10 +8159,15 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       const bossLv = Math.min(100, Math.max(4, Math.round(avgLv + 3)));
       const boss = arBuildFighter(bossP, bossLv, bossCP, false, null);
       if (typeof getCustomMegaArt === 'function' && getCustomMegaArt(bossP)) boss.mega = true;
-      boss.maxHp = Math.round(boss.maxHp * 3.1 * (isFromMapTower ? 1.10 : 1));
+      const towerBoost = isFromMapTower ? 1.10 : 1;
+      const raidVar = isFromMapTower ? (0.90 + Math.random() * 0.25) : 1; // 0.90x ~ 1.15x unpredictable swing!
+      boss.mood = isFromMapTower
+        ? (raidVar >= 1.10 ? '🔥 폭주 보스!' : (raidVar >= 1.02 ? '⚡ 최강 컨디션!' : (raidVar <= 0.94 ? '😮‍💨 약간 지친 보스!' : '😤 보통 컨디션')))
+        : '';
+      boss.maxHp = Math.round(boss.maxHp * 3.1 * towerBoost * raidVar);
       boss.hp = boss.maxHp;
-      boss.atk = Math.round(boss.atk * 1.20 * (isFromMapTower ? 1.10 : 1));
-      boss.def = Math.round(boss.def * 1.15 * (isFromMapTower ? 1.10 : 1));
+      boss.atk = Math.round(boss.atk * 1.20 * towerBoost * (isFromMapTower ? (0.90 + Math.random() * 0.25) : 1));
+      boss.def = Math.round(boss.def * 1.15 * towerBoost * (isFromMapTower ? (0.90 + Math.random() * 0.25) : 1));
       enemyTeam.push(boss);
     } else {
       const ePool = arTier === 'boss'
@@ -8206,8 +8211,9 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     const ffBtn = document.getElementById('arForfeitBtn');
     if (ffBtn) ffBtn.style.display = '';
     const megaLeadMsg = arIsMega(arState.myTeam[0]) ? ' 🧬 메가진화 파워 ON! (메가 스킬 ×1.35!)' : '';
+    const moodTxt = (arState.isRaid && arState.enemyTeam[0] && arState.enemyTeam[0].mood) ? ` [${arState.enemyTeam[0].mood}]` : '';
     document.getElementById('arLog').textContent = (arState.isRaid
-      ? `💀 레이드 보스! 거대한 ${arState.enemyP.name}(${arState.enemyP.type1}) 출현! 6마리로 공략해요!`
+      ? `💀 레이드 보스!${moodTxt} 거대한 ${arState.enemyP.name}(${arState.enemyP.type1}) 출현! 6마리로 공략해요!`
       : `⚔️ 3 vs 3 팀 배틀 시작! 1번 ${arState.myP.name} vs ${arState.enemyP.name}!`) + megaLeadMsg;
   }
   function arEnemyTurn() {
@@ -8227,8 +8233,11 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       if (!arState || !arState.active) return;
       const curMe = arState.myTeam[arState.myIdx];
       const defFactor = 100 / (100 + (curMe.def || 40) * 0.45);
-      const eTypeMult = arTypeMult(curEnPre.p.type1, curMe.p.type1, curMe.p.type2);
-      let rawDmg = Math.round(curEnPre.atk * defFactor * eTypeMult * 0.78 * (isEnemySp ? 1.25 : 1) * (0.88 + Math.random() * 0.24));
+      const myT1 = (curMe.isDitto && curMe.tPoke) ? curMe.tPoke.type1 : curMe.p.type1;
+      const myT2 = (curMe.isDitto && curMe.tPoke) ? curMe.tPoke.type2 : curMe.p.type2;
+      const eTypeMult = arTypeMult(curEnPre.p.type1, myT1, myT2);
+      const isEnemyCrit = arState.isFromMapTower && Math.random() < 0.12;
+      let rawDmg = Math.round(curEnPre.atk * defFactor * eTypeMult * 0.78 * (isEnemySp ? 1.25 : 1) * (isEnemyCrit ? 1.45 : 1) * (0.86 + Math.random() * 0.28));
       if (arState.guarding) {
         rawDmg = Math.max(4, Math.round(rawDmg * 0.45));
         arState.guarding = false;
@@ -8237,10 +8246,13 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       const eDmg = Math.max(6, rawDmg);
       curMe.hp = Math.max(0, curMe.hp - eDmg);
       arState.myHp = curMe.hp;
-      myImg.style.filter = 'brightness(2.8) drop-shadow(0 0 18px #EF4444)';
-      setTimeout(() => { myImg.style.filter = arDefaultImgFilter(curMe); }, 240);
+      myImg.style.filter = isEnemyCrit
+        ? 'brightness(3.6) drop-shadow(0 0 26px #F97316) drop-shadow(0 0 12px #EF4444)'
+        : 'brightness(2.8) drop-shadow(0 0 18px #EF4444)';
+      setTimeout(() => { myImg.style.filter = arDefaultImgFilter(curMe); }, isEnemyCrit ? 320 : 240);
       arSetBar(document.getElementById('arMyHpBar'), document.getElementById('arMyHpTxt'), curMe.hp, curMe.maxHp);
-      arSpawnDmg('arMySpriteWrap', `-${eDmg}`, '#FCA5A5');
+      arSpawnDmg('arMySpriteWrap', `-${eDmg}${isEnemyCrit ? ' ⚠️급소!' : ''}`, isEnemyCrit ? '#FDE047' : '#FCA5A5');
+      if (isEnemyCrit && log) log.textContent = `⚠️ 보스 급소 공격! ${eDmg} 데미지!`;
       beep(isEnemySp ? [[220,0.1,0,'sawtooth'],[140,0.16,0.08,'square']] : [[280,0.08,0,'triangle'],[160,0.1,0.06,'sawtooth']]);
       try { if (navigator.vibrate) navigator.vibrate([55]); } catch {}
       if (curMe.hp <= 0) {
