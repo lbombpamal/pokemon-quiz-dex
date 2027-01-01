@@ -4795,7 +4795,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       moreBtn.type = 'button';
       moreBtn.className = 'action-btn ghost';
       moreBtn.style.cssText = 'grid-column:1/-1;margin-top:6px;';
-      moreBtn.textContent = `다음 60마리 더 보기 (${visible.length} / ${filtered.length}마리)`;
+      moreBtn.textContent = `다음 60마리 더 보기 (${visibleItems.length} / ${filtered.length}마리)`;
       moreBtn.addEventListener('click', () => {
         dexLimit += 60;
         renderDex(false);
