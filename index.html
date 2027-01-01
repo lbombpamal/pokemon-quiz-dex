@@ -2467,7 +2467,57 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
   // Daily 300-question pre-picked unique deck + strict persistent no-repeat tracker (up to 2,000)
   const USED_QS_KEY = 'pkc_used_qs';
   const DAILY_DATE_KEY = 'pkc_daily_quiz_date';
-  const DAILY_DECK_KEY = 'pkc_daily_deck_300_v3';
+  const DAILY_DECK_KEY = 'pkc_daily_deck_300_v4';
+  const ELEM_FIVE_PILLAR_BANK = [
+    // 한자 (8급 기초)
+    { lv:'elem', kind:'study', cat:'한자 8급', q:'한자 "山"의 뜻과 음은?', opts:['뫼 산','물 수','불 화','나무 목'], a:0, hint:'세 봉우리가 솟은 모양이에요!', exp:'山은 뫼(산) 산이에요!' },
+    { lv:'elem', kind:'study', cat:'한자 8급', q:'한자 "川"의 뜻과 음은?', opts:['불 화','내 천','흙 토','달 월'], a:1, hint:'물줄기가 세 줄로 흘러요!', exp:'川은 내(시내) 천이에요!' },
+    { lv:'elem', kind:'study', cat:'한자 8급', q:'한자 "水"의 뜻과 음은?', opts:['물 수','나무 목','쇠 금','해 일'], a:0, hint:'졸졸 흐르는 물 모양이에요!', exp:'水는 물 수예요!' },
+    { lv:'elem', kind:'study', cat:'한자 8급', q:'한자 "火"의 뜻과 음은?', opts:['흙 토','달 월','불 화','큰 대'], a:2, hint:'활활 타오르는 불꽃 모양!', exp:'火는 불 화예요!' },
+    { lv:'elem', kind:'study', cat:'한자 8급', q:'한자 "木"의 뜻과 음은?', opts:['나무 목','작은 소','사람 인','아홉 구'], a:0, hint:'줄기와 가지가 뻗은 나무!', exp:'木은 나무 목이에요!' },
+    { lv:'elem', kind:'study', cat:'한자 8급', q:'한자 "日"의 뜻과 음은?', opts:['달 월','날(해) 일','눈 목','입 구'], a:1, hint:'동그란 해 모양에서 왔어요!', exp:'日은 날(해) 일이에요!' },
+    { lv:'elem', kind:'study', cat:'한자 8급', q:'한자 "月"의 뜻과 음은?', opts:['달 월','불 화','쇠 금','물 수'], a:0, hint:'초승달 모양을 닮았어요!', exp:'月은 달 월이에요!' },
+    { lv:'elem', kind:'study', cat:'한자 8급', q:'한자 "土"의 뜻과 음은?', opts:['흙 토','물 수','사람 인','큰 대'], a:0, hint:'땅 위에 싹이 난 모양!', exp:'土는 흙 토예요!' },
+    { lv:'elem', kind:'study', cat:'한자 8급', q:'한자 "金"의 뜻과 음은?', opts:['쇠 금','나무 목','큰 대','작은 소'], a:0, hint:'금요일의 "금"자예요!', exp:'金은 쇠(금) 금이에요!' },
+    { lv:'elem', kind:'study', cat:'한자 8급', q:'한자 "人"의 뜻과 음은?', opts:['사람 인','큰 대','입 구','손 수'], a:0, hint:'두 사람이 기대어 서 있는 모습!', exp:'人은 사람 인이에요!' },
+    { lv:'elem', kind:'study', cat:'한자 8급', q:'한자 "大"의 반대 뜻을 가진 한자는?', opts:['小','山','木','日'], a:0, hint:'클 대(大)의 반대는 작을 소!', exp:'大(크다)의 반대는 小(작다)예요!' },
+    { lv:'elem', kind:'study', cat:'한자 8급', q:'"月·火·水·木·金·土·日"에서 수요일을 뜻하는 한자는?', opts:['火','水','木','金'], a:1, hint:'물 수!', exp:'水요일의 한자는 水예요!' },
+    // 속담 (초등 저학년 필수)
+    { lv:'elem', kind:'study', cat:'속담', q:'"가는 말이 고와야 □□ 말이 곱다" 빈칸에 들어갈 말은?', opts:['오는','큰','빨간','숨은'], a:0, hint:'주고받는 말이에요!', exp:'내가 예쁘게 말하면 상대도 예쁘게 말해요!' },
+    { lv:'elem', kind:'study', cat:'속담', q:'"천 리 길도 □□부터" 빈칸에 들어갈 말은?', opts:['한 걸음','뛰기','잠자기','놀기'], a:0, hint:'작은 시작을 뜻해요!', exp:'큰 일도 작은 첫걸음부터 시작해요!' },
+    { lv:'elem', kind:'study', cat:'속담', q:'"□□ 보고 놀란 가슴 솥뚜껑 보고 놀란다"는?', opts:['자라','토끼','오리','고양이'], a:0, hint:'등딱지가 있는 동물!', exp:'한 번 놀라면 비슷한 것에도 겁이 나요!' },
+    { lv:'elem', kind:'study', cat:'속담', q:'"티끌 모아 □□" 빈칸에 들어갈 말은?', opts:['태산','하늘','연필','구름'], a:0, hint:'아주 큰 산을 뜻해요!', exp:'작은 것도 모으면 커져요!' },
+    { lv:'elem', kind:'study', cat:'속담', q:'"낮말은 새가 듣고 밤말은 □가 듣는다"는?', opts:['쥐','강아지','개미','물고기'], a:0, hint:'찍찍 우는 작은 동물!', exp:'언제나 말조심을 하라는 속담이에요!' },
+    { lv:'elem', kind:'study', cat:'속담', q:'"세 살 □□ 여든까지 간다"는?', opts:['버릇','모자','신발','인사'], a:0, hint:'어릴 때 생긴 습관!', exp:'어릴 때 좋은 습관을 들이라는 뜻이에요!' },
+    { lv:'elem', kind:'study', cat:'속담', q:'"콩 심은 데 콩 나고 □ 심은 데 □ 난다"는?', opts:['팥','쌀','감자','무'], a:0, hint:'단팥빵에 들어가는 곡식!', exp:'한 만큼 결과가 나온다는 속담이에요!' },
+    // 국어 (초1~2 맞춤법·반대말)
+    { lv:'elem', kind:'study', cat:'국어', q:'"기쁘다"의 반대말은?', opts:['신나다','슬프다','재밌다','좋다'], a:1, hint:'눈물이 날 것 같은 마음!', exp:'기쁘다 ↔ 슬프다예요!' },
+    { lv:'elem', kind:'study', cat:'국어', q:'"길다"의 반대말은?', opts:['짧다','넓다','높다','많다'], a:0, hint:'길이가 싹둑 줄었어요!', exp:'길다 ↔ 짧다예요!' },
+    { lv:'elem', kind:'study', cat:'국어', q:'"무겁다"의 반대말은?', opts:['크다','가볍다','딱딱하다','두껍다'], a:1, hint:'깃털처럼 둥실!', exp:'무겁다 ↔ 가볍다예요!' },
+    { lv:'elem', kind:'study', cat:'국어', q:'바른 맞춤법은 어느 것일까요?', opts:['웬지','왠지','완지','윈지'], a:1, hint:'"왜인지"의 줄임말!', exp:'"왜인지"의 줄임말이라 "왠지"가 맞아요!' },
+    { lv:'elem', kind:'study', cat:'국어', q:'바른 맞춤법은 어느 것일까요?', opts:['어떡해','어떻해','어턱해','어떠케'], a:0, hint:'"어떻게 해"의 줄임말!', exp:'"어떡해"가 올바른 표기예요!' },
+    { lv:'elem', kind:'study', cat:'국어', q:'"나는 밥을 □□." 알맞은 말은?', opts:['먹어용','먹어요','먹어여','머거요'], a:1, hint:'높임말 어미 "-어요"!', exp:'"먹어요"가 바른 맞춤법이에요!' },
+    { lv:'elem', kind:'study', cat:'국어', q:'"비슷한 말"끼리 바르게 짝지은 것은?', opts:['크다 - 작다','빠르다 - 재빠르다','높다 - 낮다','덥다 - 춥다'], a:1, hint:'뜻이 같은 짝을 찾아요!', exp:'빠르다와 재빠르다는 비슷한 말이에요!' },
+    // 상식 (초1~2 과학·자연·생활)
+    { lv:'elem', kind:'study', cat:'상식', q:'신호등에서 "건너세요"를 뜻하는 색은?', opts:['빨간불','초록불','보라불','검은불'], a:1, hint:'초록색 사람이 걸어가요!', exp:'초록불일 때 좌우를 살피고 건너요!' },
+    { lv:'elem', kind:'study', cat:'상식', q:'우리나라의 국기 이름은?', opts:['무궁화','태극기','성조기','애국가'], a:1, hint:'빨강·파랑 태극 무늬가 있어요!', exp:'우리나라 국기는 태극기예요!' },
+    { lv:'elem', kind:'study', cat:'상식', q:'1년은 모두 몇 달일까요?', opts:['10달','12달','14달','24달'], a:1, hint:'1월부터 12월까지 있어요!', exp:'1년은 12달(12개월)이에요!' },
+    { lv:'elem', kind:'study', cat:'상식', q:'일주일은 모두 며칠일까요?', opts:['5일','6일','7일','10일'], a:2, hint:'월·화·수·목·금·토·일!', exp:'일주일은 7일이에요!' },
+    { lv:'elem', kind:'study', cat:'상식', q:'가을에 나뭇잎이 빨갛고 노랗게 변하는 것을 무엇이라 할까요?', opts:['새싹','단풍','장마','우박'], a:1, hint:'가을 산에 구경 가는 것!', exp:'가을 잎이 물드는 현상을 단풍이라고 해요!' },
+    { lv:'elem', kind:'study', cat:'상식', q:'개구리, 두꺼비처럼 물과 땅에 함께 사는 동물은?', opts:['양서류','조류','어류','곤충'], a:0, hint:'"두 곳(양)에서 산다"는 뜻!', exp:'개구리는 양서류예요!' },
+    { lv:'elem', kind:'study', cat:'상식', q:'곤충의 다리는 모두 몇 개일까요?', opts:['4개','6개','8개','10개'], a:1, hint:'머리·가슴·배, 다리는 세 쌍!', exp:'곤충의 다리는 6개예요! (거미는 8개)' },
+    // 도덕 (초등 저학년 예절·배려·정직·약속·질서)
+    { lv:'elem', kind:'study', cat:'도덕', q:'친구의 물건을 빌려 쓰고 돌려줄 때 해야 할 말은?', opts:['나중에 줄게','고마워, 잘 썼어!','모르겠어','가져가'], a:1, hint:'고마운 마음을 전해요!', exp:'"고마워, 잘 썼어!"라고 인사하면 사이가 좋아져요!' },
+    { lv:'elem', kind:'study', cat:'도덕', q:'길에서 지갑이나 물건을 주웠을 때 가장 바른 행동은?', opts:['몰래 가져간다','어른이나 선생님께 맡긴다','바닥에 다시 던진다','친구한테 판다'], a:1, hint:'주인이 찾을 수 있게 도와요!', exp:'주인에게 돌아갈 수 있도록 어른이나 경찰서에 맡겨요!' },
+    { lv:'elem', kind:'study', cat:'도덕', q:'버스나 지하철에서 할머니·할아버지가 타셨을 때 바른 행동은?', opts:['모른 척 눈을 감는다','자리를 양보한다','더 크게 떠든다','가방을 의자에 놓는다'], a:1, hint:'어른을 배려하는 마음!', exp:'힘드신 어르신께 자리를 양보하는 것이 예의예요!' },
+    { lv:'elem', kind:'study', cat:'도덕', q:'실수로 친구 물건을 떨어뜨려 망가뜨렸을 때 가장 먼저 할 일은?', opts:['도망간다','다른 친구 탓을 한다','진심으로 사과하고 말씀드린다','숨긴다'], a:2, hint:'정직하고 미안한 마음!', exp:'실수했을 때는 솔직하게 말하고 사과해요!' },
+    { lv:'elem', kind:'study', cat:'도덕', q:'친구와 만나기로 한 약속 시간을 지키는 태도는 무엇일까요?', opts:['약속 지키기(신뢰)','새치기','욕심','고집'], a:0, hint:'서로 믿는 마음이 커져요!', exp:'약속을 잘 지키면 믿음직한 친구가 돼요!' },
+    { lv:'elem', kind:'study', cat:'도덕', q:'급식실이나 놀이기구 앞에서 줄을 설 때 바른 행동은?', opts:['앞으로 새치기한다','차례대로 기다린다','친구를 밀친다','소리를 지른다'], a:1, hint:'모두가 즐거운 질서!', exp:'차례를 지키면 안전하고 기분 좋게 이용할 수 있어요!' },
+    { lv:'elem', kind:'study', cat:'도덕', q:'도서관이나 영화관처럼 조용히 해야 하는 곳에서 바른 태도는?', opts:['뛰어다닌다','크게 노래 부른다','조용한 목소리로 말한다','전화로 수다 떤다'], a:2, hint:'다른 사람을 배려해요!', exp:'공공장소에서는 다른 사람에게 피해가 가지 않게 조용히 해요!' },
+    { lv:'elem', kind:'study', cat:'도덕', q:'친구가 혼자서 울고 있을 때 가장 따뜻한 행동은?', opts:['웃으며 놀린다','무시하고 지나간다','다가가서 괜찮은지 물어본다','다른 애들한테 소문낸다'], a:2, hint:'따뜻한 공감과 위로!', exp:'어려운 친구의 마음을 살펴 주고 다정하게 말 걸어 줘요!' },
+    { lv:'elem', kind:'study', cat:'도덕', q:'거짓말을 하지 않고 있는 그대로 말하는 좋은 마음은?', opts:['정직','게으름','심술','무시'], a:0, hint:'거짓이 없는 바른 태도!', exp:'정직하게 말하면 주변 사람들이 나를 믿어 줘요!' },
+    { lv:'elem', kind:'study', cat:'도덕', q:'다 쓴 물건과 쓰레기를 아무 데나 버리지 않고 분리배출하는 이유는?', opts:['환경과 지구를 지키기 위해','귀찮아서','장난치려고','시간을 끌려고'], a:0, hint:'우리 모두가 사는 소중한 지구!', exp:'쓰레기를 분리배출하면 깨끗한 지구를 지킬 수 있어요!' }
+  ];
   const DAILY_DECK_SIZE = 300;
   function getTodayQuizKey() {
     const d = new Date();
@@ -2525,17 +2575,26 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       // 1) All deduplicated static bank questions
       const byQ = new Map();
       const staticPools = [
+        ...ELEM_FIVE_PILLAR_BANK,
         ...(typeof WORLD_STUDY_BANK !== 'undefined' ? WORLD_STUDY_BANK : []),
         ...(typeof QUIZ_BANK !== 'undefined' ? QUIZ_BANK : []),
         ...(typeof KINDER_EASY_BANK !== 'undefined' ? KINDER_EASY_BANK : []),
         ...(typeof EXTRA_FUN !== 'undefined' ? EXTRA_FUN : [])
       ];
+      const fivePillarRe = /한자|속담|국어|맞춤법|반대말|비슷한|수학|구구단|덧셈|뺄셈|상식|과학|자연|생활|지리|계절|역사|도덕|예절|배려/;
       staticPools.forEach(item => {
-        if (item && item.q && !byQ.has(item.q)) byQ.set(item.q, item);
+        if (!item || !item.q || byQ.has(item.q)) return;
+        // Strictly lower elementary: no high-grade, no percentage/discount!
+        if (item.lv === 'high') return;
+        if (item.q.includes('%') || item.q.includes('퍼센트') || item.q.includes('할인') || item.q.includes('백분율')) return;
+        byQ.set(item.q, item);
       });
-      // Put never-used static questions first, then previously used ones only if needed
-      const freshStatic = shuffle([...byQ.values()].filter(x => !usedQKeys.has(x.q)));
-      const olderStatic = shuffle([...byQ.values()].filter(x => usedQKeys.has(x.q)));
+      // Put the 5 requested pillars (한자·속담·국어·수학·상식) at highest priority!
+      const allVals = [...byQ.values()];
+      const pillarFresh = shuffle(allVals.filter(x => !usedQKeys.has(x.q) && fivePillarRe.test((x.cat || '') + ' ' + (x.kind || ''))));
+      const otherFresh = shuffle(allVals.filter(x => !usedQKeys.has(x.q) && !fivePillarRe.test((x.cat || '') + ' ' + (x.kind || ''))));
+      const freshStatic = [...pillarFresh, ...otherFresh];
+      const olderStatic = shuffle(allVals.filter(x => usedQKeys.has(x.q)));
       const deck = [];
       const seenDeck = new Set();
       // 0) Guarantee 32 fresh unique 구구단 (2~9단) questions in every daily 300 deck!
