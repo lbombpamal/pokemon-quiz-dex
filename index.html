@@ -7181,6 +7181,25 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     arForcedRaidBossId = useId;
     arForcedRaidRegion = targetReg;
     arTier = 'raid';
+    // Auto-pick the 6 BEST type-advantage counters against this Raid Boss!
+    try {
+      const bossObj = DEX_MAP[useId];
+      const caughtAll = DEX.filter(p => (getDexEntry(p.id)?.count || 0) > 0);
+      if (bossObj && caughtAll.length && typeof arTypeMult === 'function') {
+        const ranked = caughtAll.map(p => {
+          const e = getDexEntry(p.id) || { lv: 1, bestCP: 500 };
+          const power = (e.bestCP || 500) + (e.lv || 1) * 120 + (e.megaAwakened ? 900 : 0);
+          const off = arTypeMult(p.type1, bossObj.type1, bossObj.type2);
+          const taken = arTypeMult(bossObj.type1, p.type1, p.type2);
+          const defBonus = taken <= 0.6 ? 1.30 : (taken >= 1.5 ? 0.72 : 1.0);
+          const offBonus = off >= 1.5 ? 1.65 : (off <= 0.6 ? 0.65 : 1.0);
+          return { id: p.id, score: power * offBonus * defBonus, off };
+        }).sort((a, b) => b.score - a.score);
+        arMyTeamIds = ranked.slice(0, 6).map(x => x.id);
+        const bestCount = ranked.slice(0, 6).filter(x => x.off >= 1.5).length;
+        showRaidNotice(`✨ ${bossObj.name}(${bossObj.type1}) 상성 추천 6마리 자동 편성!${bestCount ? ` (유리 속성 ${bestCount}마리)` : ''}`);
+      }
+    } catch {}
     document.querySelectorAll('#arenaTierRow .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.tier === 'raid'));
     // Switch directly to Arena tab & start Raid immediately (reliable on both touch tablets and desktop!)
     try {
