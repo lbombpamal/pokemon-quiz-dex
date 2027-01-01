@@ -6996,16 +6996,16 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
   let gmaxTowerLaunch = false;
   function openMapGmaxTower(bossId, reg) {
     const now = Date.now();
-    if (now - _lastTowerTapAt < 450) return;
-    _lastTowerTapAt = now;
+    if (now - _lastRaidTapAt < 450) return;
     const st = getGmaxTowerState(reg || currentRegion);
     if (st.nextAt && st.nextAt > now) {
+      _lastRaidTapAt = now;
       const bObj = DEX_MAP[st.bossId];
       showRaidNotice(`⏳ ${formatRaidMMSS(st.nextAt - now)} 뒤에 🌋 ${bObj ? bObj.name : '거다이맥스'}가 나타나요!`);
       return;
     }
     gmaxTowerLaunch = true;
-    openMapRaidTower(st.bossId, reg);
+    openMapRaidTower(st.bossId, reg, true);
   }
 
   function loadRaidTowers() {
@@ -7122,18 +7122,19 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
   let arForcedRaidRegion = '';
 
   let _lastRaidTapAt = 0;
-  function openMapRaidTower(bossId, reg) {
+  function openMapRaidTower(bossId, reg, isGmax) {
     const now = Date.now();
     if (now - _lastRaidTapAt < 450) return;
     _lastRaidTapAt = now;
     const targetReg = reg || currentRegion;
-    const rState = getRegionRaidState(targetReg);
+    const rState = isGmax ? getGmaxTowerState(targetReg) : getRegionRaidState(targetReg);
     if (rState.nextAt > now) {
       showRaidNotice(`⏳ 다음 보스 등장까지 ${formatRaidMMSS(rState.nextAt - now)} 남았어요!`);
       return;
     }
-    const useId = rState.bossId || bossId;
+    const useId = isGmax ? (bossId || rState.bossId) : (rState.bossId || bossId);
     if (!useId || !DEX_MAP[useId]) return;
+    gmaxTowerLaunch = !!isGmax;
     arForcedRaidBossId = useId;
     arForcedRaidRegion = targetReg;
     arTier = 'raid';
