@@ -7896,8 +7896,10 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
 
     const rarePool = DEX.filter(p => p.legend || p.mega || p.fused || p.gmax || p.primal);
     const enemyTeam = [];
+    let isFromMapTower = false;
     if (arTier === 'raid') {
       let bossP = (arForcedRaidBossId && DEX_MAP[arForcedRaidBossId]) ? DEX_MAP[arForcedRaidBossId] : null;
+      if (bossP) isFromMapTower = true;
       arForcedRaidBossId = 0;
       if (!bossP) bossP = rarePool[Math.floor(Math.random() * rarePool.length)] || DEX[0];
       const bossCP = Math.max(4200, Math.round(avgCP * 1.25));
@@ -7932,7 +7934,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     arState = {
       myTeam, myIdx: 0, enemyTeam, enemyIdx: 0,
       spLeft: 3, maxLeft: 1, defLeft: 2, healLeft: 1, atkCharge: 0,
-      turn: 1, guarding: false, active: true, isRaid: arTier === 'raid'
+      turn: 1, guarding: false, active: true, isRaid: arTier === 'raid', isFromMapTower
     };
     arBusy = false;
     const sh = document.getElementById('arMyShield');
@@ -8196,11 +8198,12 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         });
         if (lvUpNames.length) extra += ` · ⬆️ ${lvUpNames.length}마리 레벨업!`;
         updateHud();
-        const winMsg = `🎉 ${arState.isRaid ? '레이드 보스 토벌 성공!!' : '3 vs 3 완전 승리!'} 보상: 🪙+${rewardCoin} · XP+${rewardXp}${extra}!${arState.isRaid ? ' 곧바로 ✨ 이로치 보스 포획 찬스로 이동!' : ' (대기실로 복귀)'}`;
+        const canCatchBoss = !!(arState.isRaid && arState.isFromMapTower);
+        const winMsg = `🎉 ${arState.isRaid ? '레이드 보스 토벌 성공!!' : '3 vs 3 완전 승리!'} 보상: 🪙+${rewardCoin} · XP+${rewardXp}${extra}!${canCatchBoss ? ' 곧바로 ✨ 이로치 보스 포획 찬스로 이동!' : ' (대기실로 복귀)'}`;
         log.textContent = winMsg;
         beep([[523.25,0.09,0],[659.25,0.09,0.08],[783.99,0.09,0.16],[1046.5,0.28,0.24]]);
         try { if (navigator.vibrate) navigator.vibrate([80, 50, 120, 50, 180]); } catch {}
-        const defeatedBoss = arState.isRaid ? arState.enemyTeam[0] : null;
+        const defeatedBoss = canCatchBoss ? arState.enemyTeam[0] : null;
         arBusy = false;
         setTimeout(() => {
           document.body.classList.remove('arena-fs');
