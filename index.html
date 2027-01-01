@@ -1756,7 +1756,33 @@ img.custom-mega-shiny, .mega-awakened-wrap > img.custom-mega-shiny {
       <button class="seg-btn" data-tier="raid" type="button">💀 레이드 보스 (6v1 · 사파리볼×5)</button>
     </div>
 
-    <div id="arenaStage" style="position:relative;background:linear-gradient(180deg,#1E3A8A 0%,#38BDF8 40%,#4ADE80 54%,#15803D 100%);border:4px solid #1E293B;border-radius:20px;padding:12px 14px 14px;min-height:288px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;box-shadow:0 7px 0 #1E293B;">
+    <div id="arenaStage" style="position:relative;background:linear-gradient(180deg,#0F172A 0%,#1E3A8A 22%,#0284C7 42%,#15803D 44%,#22C55E 64%,#166534 100%);border:4px solid #1E293B;border-radius:20px;padding:12px 14px 14px;min-height:288px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;box-shadow:0 7px 0 #1E293B;">
+      <!-- Pokémon Stadium Decor (SVG turf lines, center Pokéball circle, spotlights, crowd silhouette) -->
+      <svg viewBox="0 0 800 320" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;">
+        <!-- Stadium Spotlights -->
+        <polygon points="80,0 165,0 320,250 180,250" fill="rgba(255,255,255,0.09)"/>
+        <polygon points="635,0 720,0 620,250 480,250" fill="rgba(255,255,255,0.09)"/>
+        <!-- Stadium Crowd Arch & Lights -->
+        <path d="M0,145 Q400,82 800,145 L800,162 Q400,104 0,162 Z" fill="rgba(15,23,42,0.55)"/>
+        <circle cx="95" cy="126" r="5" fill="#FEF08A" opacity="0.9"/><circle cx="155" cy="116" r="4" fill="#38BDF8" opacity="0.8"/>
+        <circle cx="235" cy="108" r="5" fill="#FDE047" opacity="0.9"/><circle cx="320" cy="101" r="4" fill="#FFFFFF" opacity="0.9"/>
+        <circle cx="480" cy="101" r="4" fill="#FFFFFF" opacity="0.9"/><circle cx="565" cy="108" r="5" fill="#FDE047" opacity="0.9"/>
+        <circle cx="645" cy="116" r="4" fill="#38BDF8" opacity="0.8"/><circle cx="705" cy="126" r="5" fill="#FEF08A" opacity="0.9"/>
+        <!-- Turf Stripes -->
+        <rect x="0" y="148" width="800" height="22" fill="rgba(255,255,255,0.06)"/>
+        <rect x="0" y="198" width="800" height="26" fill="rgba(255,255,255,0.06)"/>
+        <rect x="0" y="256" width="800" height="32" fill="rgba(255,255,255,0.06)"/>
+        <!-- Field Boundary Lines -->
+        <polygon points="90,156 710,156 785,308 15,308" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="4"/>
+        <line x1="400" y1="156" x2="400" y2="308" stroke="rgba(255,255,255,0.72)" stroke-width="4"/>
+        <!-- Center Pokéball Circle -->
+        <ellipse cx="400" cy="232" rx="92" ry="42" fill="none" stroke="rgba(255,255,255,0.82)" stroke-width="5"/>
+        <path d="M308,232 A92,42 0 0,1 492,232 Z" fill="rgba(239,68,68,0.28)"/>
+        <ellipse cx="400" cy="232" rx="22" ry="11" fill="#FFFFFF" stroke="#0F172A" stroke-width="3"/>
+        <!-- Fighter Platforms (3D ovals under left & right fighters) -->
+        <ellipse cx="135" cy="264" rx="108" ry="26" fill="rgba(16,185,129,0.55)" stroke="rgba(255,255,255,0.78)" stroke-width="3"/>
+        <ellipse cx="665" cy="264" rx="108" ry="26" fill="rgba(16,185,129,0.55)" stroke="rgba(255,255,255,0.78)" stroke-width="3"/>
+      </svg>
       <!-- Arcade Fighting Header: Dual HP Bars + VS + Turn Pill -->
       <div style="display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;z-index:4;">
         <div style="background:rgba(15,23,42,0.82);border:2.5px solid #38BDF8;border-radius:12px;padding:6px 8px;">
@@ -6788,16 +6814,28 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
   };
   let arForcedRaidBossId = 0;
 
+  let _lastRaidTapAt = 0;
   function openMapRaidTower(bossId) {
+    const now = Date.now();
+    if (now - _lastRaidTapAt < 450) return;
+    _lastRaidTapAt = now;
     if (!bossId || !DEX_MAP[bossId]) return;
     arForcedRaidBossId = bossId;
     arTier = 'raid';
     document.querySelectorAll('#arenaTierRow .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.tier === 'raid'));
+    // Switch directly to Arena tab & start Raid immediately (reliable on both touch tablets and desktop!)
+    try {
+      document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === 'view-arena'));
+      document.querySelectorAll('.main-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === 'arena'));
+      document.body.classList.remove('lock-scroll');
+      if (typeof showTab === 'function') showTab('arena');
+    } catch {}
     const arenaTabBtn = document.querySelector('.main-tab[data-tab="arena"]');
-    if (arenaTabBtn) arenaTabBtn.click();
+    if (arenaTabBtn) try { arenaTabBtn.click(); } catch {}
     setTimeout(() => {
+      if (typeof renderArena === 'function') renderArena();
       if (typeof startArenaBattle === 'function') startArenaBattle();
-    }, 60);
+    }, 30);
   }
 
   function spawnBuildingsAndFriends() {
@@ -6822,7 +6860,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       const tower = document.createElement('div');
       tower.className = 'map-raid-tower';
       tower.title = `${bossTitle} 레이드 도전!`;
-      tower.style.cssText = 'position:absolute;left:50%;top:26%;transform:translate(-50%,-50%);z-index:6;pointer-events:auto;cursor:pointer;display:flex;flex-direction:column;align-items:center;user-select:none;';
+      tower.style.cssText = 'position:absolute;left:50%;top:26%;transform:translate(-50%,-50%);z-index:35;pointer-events:auto;cursor:pointer;display:flex;flex-direction:column;align-items:center;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;';
       tower.innerHTML = `
         <div style="position:relative;width:92px;height:82px;display:flex;align-items:center;justify-content:center;animation:raidBossFloat 2.3s ease-in-out infinite;z-index:2;margin-bottom:-18px;">
           <div style="position:absolute;left:50%;top:55%;width:76px;height:76px;border-radius:50%;background:radial-gradient(circle,rgba(236,72,153,0.48),rgba(124,58,237,0.24) 55%,transparent 75%);animation:raidRingPulse 1.9s ease-in-out infinite;"></div>
@@ -6838,10 +6876,13 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         </div>`;
       const goRaid = (ev) => {
         ev.stopPropagation();
-        ev.preventDefault();
+        if (ev.cancelable) ev.preventDefault();
         openMapRaidTower(raidBossId);
       };
       tower.addEventListener('pointerdown', (ev) => ev.stopPropagation());
+      tower.addEventListener('touchstart', (ev) => ev.stopPropagation(), { passive: true });
+      tower.addEventListener('pointerup', goRaid);
+      tower.addEventListener('touchend', goRaid, { passive: false });
       tower.addEventListener('click', goRaid);
       forestView.appendChild(tower);
     }
