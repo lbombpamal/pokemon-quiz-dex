@@ -8184,10 +8184,10 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       boss.mood = isFromMapTower
         ? (raidVar >= 1.10 ? '🔥 폭주 보스!' : (raidVar >= 1.02 ? '⚡ 최강 컨디션!' : (raidVar <= 0.94 ? '😮‍💨 약간 지친 보스!' : '😤 보통 컨디션')))
         : '';
-      boss.maxHp = Math.round(boss.maxHp * 3.1 * towerBoost * raidVar);
+      boss.maxHp = Math.round(boss.maxHp * 6.8 * towerBoost * raidVar);
       boss.hp = boss.maxHp;
-      boss.atk = Math.round(boss.atk * 1.20 * towerBoost * (isFromMapTower ? (0.90 + Math.random() * 0.25) : 1));
-      boss.def = Math.round(boss.def * 1.15 * towerBoost * (isFromMapTower ? (0.90 + Math.random() * 0.25) : 1));
+      boss.atk = Math.round(boss.atk * 1.75 * towerBoost * (isFromMapTower ? (0.92 + Math.random() * 0.20) : 1));
+      boss.def = Math.round(boss.def * 1.30 * towerBoost * (isFromMapTower ? (0.92 + Math.random() * 0.20) : 1));
       enemyTeam.push(boss);
     } else {
       const ePool = arTier === 'boss'
