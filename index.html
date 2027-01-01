@@ -4999,7 +4999,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       }
 
       // Universal Mega Evolution for ALL Pokemon (with FREE revert / re-mega toggle once unlocked)!
-      const hasOfficialMega = (typeof MEGA_DATA !== 'undefined') && MEGA_DATA.some(m => m.evoFrom === p.id);
+      const hasOfficialMega = (typeof MEGA_DATA !== 'undefined') && MEGA_DATA.some(m => m[4] === p.id);
       if (!p.mega && !p.primal && !hasOfficialMega && !(e && e.megaAwakened) && !(e && e.megaUnlocked)) {
         const doUniversalMega = (costKind) => {
           if (costKind === 'stone') {
@@ -5302,6 +5302,16 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
 
 
 
+
+  const CUSTOM_MEGA_ART = {
+    25: 'img/m_25.jpg',
+    133: 'img/m_133.jpg',
+    143: 'img/m_143.jpg',
+    493: 'img/m_493.jpg'
+  };
+  function getCustomMegaArt(poke) {
+    return (poke && CUSTOM_MEGA_ART[poke.id]) ? CUSTOM_MEGA_ART[poke.id] : '';
+  }
   function getMegaTheme(poke) {
     const t = String((poke && poke.type) || '');
     if (t.includes('불꽃') || t.includes('fire')) return { c1: '#F97316', c2: '#EF4444', c3: '#FDE047', g: 'rgba(249,115,22,0.55)' };
@@ -5349,6 +5359,21 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
   }
   function applyMegaVisualToEl(el, poke) {
     if (!el || !poke) return;
+    const customArt = getCustomMegaArt(poke);
+    if (customArt) {
+      const img = el.querySelector('img');
+      if (img) {
+        img.src = customArt;
+        img.style.borderRadius = '12px';
+        img.style.objectFit = 'contain';
+        img.style.background = '#FFF';
+      }
+      el.style.setProperty('--mg1', '#EC4899');
+      el.style.setProperty('--mg2', '#8B5CF6');
+      el.style.setProperty('--mg3', '#FDE047');
+      el.classList.add('mega-awakened-wrap');
+      return;
+    }
     const th = getMegaTheme(poke);
     el.classList.add('mega-awakened-wrap');
     el.style.setProperty('--mg1', th.c1);
@@ -5369,7 +5394,8 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     const useShiny = !!(forceShiny || (e && e.shiny) || (fe && fe.shiny));
     const beforeImg = (fe && fe.shiny) ? getShinySpriteUrl(poke) : poke.img;
     const afterPoke = isRealForm ? toPoke : poke;
-    const afterImg = useShiny ? getShinySpriteUrl(afterPoke) : afterPoke.img;
+    const customArt = (!isRealForm) ? getCustomMegaArt(afterPoke) : '';
+    const afterImg = customArt ? customArt : (useShiny ? getShinySpriteUrl(afterPoke) : afterPoke.img);
     const isPrimal = !!(isRealForm && toPoke.primal);
     const titleText = isPrimal ? '🌊 원시회귀 각성!' : '🧬 메가진화 각성!';
     const subText = isRealForm
@@ -5398,7 +5424,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         <div class="mega-fx-symbol">${isPrimal ? '💎' : '🧬'}</div>
         ${sparksHTML}
         <img class="mega-fx-before-img" src="${beforeImg}" alt="${poke.name}">
-        ${isRealForm ? '' : megaWingsSVG(afterPoke) + megaCrownSVG(afterPoke)}
+        ${(isRealForm || customArt) ? '' : megaWingsSVG(afterPoke) + megaCrownSVG(afterPoke)}
         <img class="mega-fx-img${useShiny ? ' shiny' : ''}${isRealForm ? '' : ' mega-awakened-img'}" src="${afterImg}" alt="${afterPoke.name}">
       </div>
       <div class="mega-fx-title">${titleText}</div>
@@ -5545,7 +5571,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     });
     const megaCandidates = DEX.filter(p => {
       const e = getDexEntry(p.id);
-      const hasOffMega = (typeof MEGA_DATA !== 'undefined') && MEGA_DATA.some(m => m.evoFrom === p.id);
+      const hasOffMega = (typeof MEGA_DATA !== 'undefined') && MEGA_DATA.some(m => m[4] === p.id);
       return !!(e && e.count >= 1 && !p.mega && !p.primal && !hasOffMega && !e.megaAwakened && !e.megaUnlocked);
     }).slice(0, 24);
     const megaCardsHTML = megaCandidates.map(p => `
