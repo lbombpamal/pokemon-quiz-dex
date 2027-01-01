@@ -4982,9 +4982,25 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         act.appendChild(sBtn);
       });
 
-      // Universal Mega Evolution for ALL Pokemon!
+      // Official Mega / Primal revert to original form
+      if ((p.mega || p.primal) && p.evoFrom && DEX_MAP[p.evoFrom]) {
+        const basePoke = DEX_MAP[p.evoFrom];
+        const revOffBtn = document.createElement('button');
+        revOffBtn.className = 'btn-evo';
+        revOffBtn.style.background = 'linear-gradient(135deg,#475569,#64748B)';
+        revOffBtn.textContent = `↩️ 원래 모습 (${basePoke.name}) 보기`;
+        revOffBtn.addEventListener('click', () => {
+          setPartnerId(basePoke.id);
+          beep([[523.25,0.07,0],[392,0.12,0.07]]);
+          updateHud();
+          openModal(basePoke, forceShiny);
+        });
+        act.appendChild(revOffBtn);
+      }
+
+      // Universal Mega Evolution for ALL Pokemon (with FREE revert / re-mega toggle once unlocked)!
       const hasOfficialMega = (typeof MEGA_DATA !== 'undefined') && MEGA_DATA.some(m => m.evoFrom === p.id);
-      if (!p.mega && !p.primal && !hasOfficialMega && !(e && e.megaAwakened)) {
+      if (!p.mega && !p.primal && !hasOfficialMega && !(e && e.megaAwakened) && !(e && e.megaUnlocked)) {
         const doUniversalMega = (costKind) => {
           if (costKind === 'stone') {
             if (getStones() < 1) { mStoneBtn.textContent = `진화의 돌이 없어요! (레벨업하면 +1개)`; return; }
@@ -4995,6 +5011,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
           }
           const cur = getDexEntry(p.id) || { count: 1, shiny: false };
           cur.megaAwakened = true;
+          cur.megaUnlocked = true;
           cur.bestCP = (cur.bestCP || 800) + 1200;
           cur.hpB = (cur.hpB || 0) + 90;
           cur.atkB = (cur.atkB || 0) + 28;
@@ -5004,8 +5021,6 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
           beep([[523.25,0.08,0],[659.25,0.08,0.06],[783.99,0.12,0.13],[1046.5,0.22,0.2]]);
           try { if (navigator.vibrate) navigator.vibrate([70, 40, 100]); } catch (err) {}
           document.getElementById('modalBg').classList.remove('open'); updateHud(); renderDex(); playMegaAwakenPopup(p, forceShiny);
-          const metaEl = document.getElementById('modalMeta');
-          if (metaEl) metaEl.insertAdjacentHTML('afterbegin', `<div style="background:linear-gradient(135deg,#F3E8FF,#FCE7F3);color:#6B21A8;border:2px solid #9333EA;border-radius:10px;padding:5px 8px;margin-bottom:6px;font-weight:900;font-size:12px;">🧬 메가진화 각성 완료! CP +1,200 · HP +90 · 공격 +28 · 방어 +22!</div>`);
         };
         const mStoneBtn = document.createElement('button');
         mStoneBtn.className = 'btn-evo';
@@ -5022,9 +5037,45 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         act.appendChild(mCandyBtn);
       } else if (e && e.megaAwakened) {
         const mDone = document.createElement('div');
-        mDone.style.cssText = 'text-align:center;font-family:"Jua",sans-serif;font-size:14px;color:#6B21A8;background:linear-gradient(135deg,#F3E8FF,#FCE7F3);border:2px solid #9333EA;border-radius:12px;padding:7px;';
-        mDone.textContent = '🧬 메가진화 각성 완료! (최강 파워 적용 중)';
+        mDone.style.cssText = 'text-align:center;font-family:"Jua",sans-serif;font-size:13px;color:#6B21A8;background:linear-gradient(135deg,#F3E8FF,#FCE7F3);border:2px solid #9333EA;border-radius:12px;padding:6px;';
+        mDone.textContent = '🧬 메가진화 각성 중! (최강 파워 적용 중)';
         act.appendChild(mDone);
+
+        const revBtn = document.createElement('button');
+        revBtn.className = 'btn-evo';
+        revBtn.style.background = 'linear-gradient(135deg,#475569,#64748B)';
+        revBtn.textContent = `↩️ 원래 모습 (${p.name})으로 돌리기 (무료)`;
+        revBtn.addEventListener('click', () => {
+          const cur = getDexEntry(p.id) || { count: 1, shiny: false };
+          cur.megaAwakened = false;
+          cur.megaUnlocked = true;
+          cur.bestCP = Math.max(100, (cur.bestCP || 1200) - 1200);
+          cur.hpB = Math.max(0, (cur.hpB || 0) - 90);
+          cur.atkB = Math.max(0, (cur.atkB || 0) - 28);
+          cur.defB = Math.max(0, (cur.defB || 0) - 22);
+          setDexEntry(p.id, cur);
+          beep([[523.25,0.08,0],[392,0.1,0.07],[329.63,0.15,0.14]]);
+          updateHud(); renderDex(); openModal(p, forceShiny);
+        });
+        act.appendChild(revBtn);
+      } else if (e && e.megaUnlocked && !e.megaAwakened) {
+        const reMegaBtn = document.createElement('button');
+        reMegaBtn.className = 'btn-evo';
+        reMegaBtn.style.background = 'linear-gradient(135deg,#7C3AED,#EC4899)';
+        reMegaBtn.textContent = `🧬 다시 메가진화하기! (무료 · 해금됨)`;
+        reMegaBtn.addEventListener('click', () => {
+          const cur = getDexEntry(p.id) || { count: 1, shiny: false };
+          cur.megaAwakened = true;
+          cur.megaUnlocked = true;
+          cur.bestCP = (cur.bestCP || 800) + 1200;
+          cur.hpB = (cur.hpB || 0) + 90;
+          cur.atkB = (cur.atkB || 0) + 28;
+          cur.defB = (cur.defB || 0) + 22;
+          setDexEntry(p.id, cur);
+          document.getElementById('modalBg').classList.remove('open');
+          updateHud(); renderDex(); playMegaAwakenPopup(p, forceShiny);
+        });
+        act.appendChild(reMegaBtn);
       }
     }
 
@@ -5495,7 +5546,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     const megaCandidates = DEX.filter(p => {
       const e = getDexEntry(p.id);
       const hasOffMega = (typeof MEGA_DATA !== 'undefined') && MEGA_DATA.some(m => m.evoFrom === p.id);
-      return !!(e && e.count >= 1 && !p.mega && !p.primal && !hasOffMega && !e.megaAwakened);
+      return !!(e && e.count >= 1 && !p.mega && !p.primal && !hasOffMega && !e.megaAwakened && !e.megaUnlocked);
     }).slice(0, 24);
     const megaCardsHTML = megaCandidates.map(p => `
       <div style="background:linear-gradient(135deg,#FAF5FF,#FDF2F8);border:2.5px solid #9333EA;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px;align-items:center;">
@@ -5541,6 +5592,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
           }
           const cur = getDexEntry(pid) || { count: 1, shiny: false };
           cur.megaAwakened = true;
+          cur.megaUnlocked = true;
           cur.bestCP = (cur.bestCP || 800) + 1200;
           cur.hpB = (cur.hpB || 0) + 90;
           cur.atkB = (cur.atkB || 0) + 28;
