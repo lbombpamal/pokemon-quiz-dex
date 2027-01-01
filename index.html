@@ -8325,9 +8325,14 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
               curB.megaUnlocked = true;
               setDexEntry(defeatedBoss.p.id, curB);
             }
-            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-            document.getElementById('view-play')?.classList.add('active');
+            // Switch cleanly to Catch view (`.tab-view` + `#view-catch`, NOT `.view`/`#view-play`!)
+            document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === 'view-catch'));
+            document.querySelectorAll('.main-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === 'catch'));
             document.body.classList.add('lock-scroll');
+            const catchView = document.getElementById('view-catch');
+            if (catchView) catchView.style.display = '';
+            const arenaView = document.getElementById('view-arena');
+            if (arenaView) arenaView.style.display = '';
             forestView.style.display = 'none';
             battleWrap.classList.add('is-open');
             battleWrap.style.display = '';
@@ -8336,11 +8341,17 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
             currentCP = defeatedBoss.cp;
             const stagePoke = document.getElementById('stagePoke');
             if (stagePoke) {
+              const hasCM = !!(typeof getCustomMegaArt === 'function' && getCustomMegaArt(currentPoke));
               stagePoke.className = 'poke-sprite shiny';
-              stagePoke.innerHTML = pokemonVisualHTML(currentPoke, true);
+              stagePoke.innerHTML = hasCM
+                ? `<img src="${getCustomMegaArt(currentPoke)}" alt="${currentPoke.name}" style="width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 18px #FDE047) hue-rotate(28deg) saturate(1.22);">`
+                : pokemonVisualHTML(currentPoke, true);
             }
             const nameTag = document.getElementById('pokeName');
-            if (nameTag) nameTag.textContent = currentPoke.name;
+            if (nameTag) {
+              const hasCM = !!(typeof getCustomMegaArt === 'function' && getCustomMegaArt(currentPoke));
+              nameTag.textContent = hasCM && !currentPoke.name.startsWith('메가 ') ? `메가 ${currentPoke.name}` : currentPoke.name;
+            }
             const cpTag = document.getElementById('cpTag');
             if (cpTag) cpTag.textContent = `⚡ CP ${currentCP}`;
             finishCatchRound(true);
