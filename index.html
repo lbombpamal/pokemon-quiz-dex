@@ -5484,38 +5484,38 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
 
 
   const CUSTOM_MEGA_ART = {
-    25: 'img/m_25.jpg',
-    26: 'img/m_26.jpg',
-    39: 'img/m_39.jpg',
-    54: 'img/m_54.jpg',
-    59: 'img/m_59.jpg',
-    68: 'img/m_68.jpg',
-    131: 'img/m_131.jpg',
-    133: 'img/m_133.jpg',
-    134: 'img/m_134.jpg',
-    135: 'img/m_135.jpg',
-    136: 'img/m_136.jpg',
-    143: 'img/m_143.jpg',
-    149: 'img/m_149.jpg',
-    151: 'img/m_151.jpg',
-    249: 'img/m_249.jpg',
-    250: 'img/m_250.jpg',
-    483: 'img/m_483.jpg',
-    484: 'img/m_484.jpg',
-    487: 'img/m_487.jpg',
-    493: 'img/m_493.jpg',
-    643: 'img/m_643.jpg',
-    644: 'img/m_644.jpg',
-    646: 'img/m_646.jpg',
-    658: 'img/m_658.jpg',
-    700: 'img/m_700.jpg',
-    791: 'img/m_791.jpg',
-    792: 'img/m_792.jpg',
-    888: 'img/m_888.jpg',
-    889: 'img/m_889.jpg',
-    890: 'img/m_890.jpg',
-    1007: 'img/m_1007.jpg',
-    1008: 'img/m_1008.jpg'
+    25: 'img/m_25.png',
+    26: 'img/m_26.png',
+    39: 'img/m_39.png',
+    54: 'img/m_54.png',
+    59: 'img/m_59.png',
+    68: 'img/m_68.png',
+    131: 'img/m_131.png',
+    133: 'img/m_133.png',
+    134: 'img/m_134.png',
+    135: 'img/m_135.png',
+    136: 'img/m_136.png',
+    143: 'img/m_143.png',
+    149: 'img/m_149.png',
+    151: 'img/m_151.png',
+    249: 'img/m_249.png',
+    250: 'img/m_250.png',
+    483: 'img/m_483.png',
+    484: 'img/m_484.png',
+    487: 'img/m_487.png',
+    493: 'img/m_493.png',
+    643: 'img/m_643.png',
+    644: 'img/m_644.png',
+    646: 'img/m_646.png',
+    658: 'img/m_658.png',
+    700: 'img/m_700.png',
+    791: 'img/m_791.png',
+    792: 'img/m_792.png',
+    888: 'img/m_888.png',
+    889: 'img/m_889.png',
+    890: 'img/m_890.png',
+    1007: 'img/m_1007.png',
+    1008: 'img/m_1008.png'
   };
   // 이로치(색이 다른 포켓몬) 커스텀 메가 일러스트용 색조 변주 — 포켓몬별 대표 이로치 색감에 가깝게
   const CUSTOM_MEGA_SHINY_DEFAULT = 'hue-rotate(42deg) saturate(1.32) brightness(1.06)';
@@ -5562,11 +5562,8 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     if (shiny) imgEl.style.setProperty('--cm-shiny', customMegaShinyFilter(pid));
     else imgEl.style.removeProperty('--cm-shiny');
   }
-  const CUSTOM_MEGA_CUTOUT = {
-    493: 'img/m_493_cut.png'
-  };
   function getCustomMegaCutout(poke) {
-    return (poke && CUSTOM_MEGA_CUTOUT[poke.id]) ? CUSTOM_MEGA_CUTOUT[poke.id] : '';
+    return (poke && CUSTOM_MEGA_ART[poke.id]) ? CUSTOM_MEGA_ART[poke.id] : '';
   }
   function getCustomMegaArt(poke) {
     return (poke && CUSTOM_MEGA_ART[poke.id]) ? CUSTOM_MEGA_ART[poke.id] : '';
