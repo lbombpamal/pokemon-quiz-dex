@@ -7873,17 +7873,24 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
   }
   function arFighterLabel(fighter) {
     if (!fighter) return '';
+    if (fighter.isDitto && fighter.tPoke) {
+      const mPref = fighter.mega ? (fighter.tPoke.mega ? '🧬 ' : '🧬 메가 ') : '';
+      return `💜변신! ${fighter.shiny ? '✨' : ''}${mPref}${fighter.tPoke.name}`;
+    }
     const megaPrefix = arIsMega(fighter) ? (fighter.p.mega ? '🧬 ' : '🧬 메가 ') : '';
     return (fighter.shiny ? '✨' : '') + megaPrefix + fighter.p.name;
   }
   function arDefaultImgFilter(fighter) {
+    if (fighter && fighter.isDitto && fighter.tPoke) {
+      return 'drop-shadow(0 0 18px #C084FC) drop-shadow(0 10px 10px rgba(0,0,0,0.35))';
+    }
     return arIsMega(fighter)
       ? 'drop-shadow(0 0 16px #EC4899) drop-shadow(0 0 30px #A855F7)'
       : 'drop-shadow(0 10px 10px rgba(0,0,0,0.35))';
   }
   function arApplyFighterArt(imgEl, fighter) {
     if (!imgEl || !fighter || !fighter.p) return;
-    const p = fighter.p;
+    const p = (fighter.isDitto && fighter.tPoke) ? fighter.tPoke : fighter.p;
     const customArt = (fighter.mega && getCustomMegaArt(p)) ? getCustomMegaArt(p) : '';
     if (customArt) {
       imgEl.src = customArt;
@@ -7892,6 +7899,37 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       imgEl.src = fighter.shiny ? getShinySpriteUrl(p) : p.img;
       applyCustomMegaShinyClass(imgEl, p.id, false);
     }
+  }
+  function arTryDittoTransform(me, en) {
+    if (!me || !en || !me.p || !en.p) return;
+    if (me.p.id !== 132) return;
+    if (me.transformedToId === en.p.id) return;
+    me.isDitto = true;
+    me.tPoke = en.p;
+    me.transformedToId = en.p.id;
+    me.mega = !!(arIsMega(en));
+    // Exciting coin-flip variance (0.88x ~ 1.15x) so every Ditto fight is unpredictable!
+    const vHp = 0.88 + Math.random() * 0.27;
+    const vAtk = 0.88 + Math.random() * 0.27;
+    const vDef = 0.88 + Math.random() * 0.27;
+    const baseEnHp = arState && arState.isRaid ? Math.round(en.maxHp * 0.42) : en.maxHp;
+    const hpRatio = me.maxHp > 0 ? Math.max(0.25, me.hp / me.maxHp) : 1;
+    me.maxHp = Math.max(120, Math.round(baseEnHp * vHp));
+    me.hp = Math.min(me.maxHp, Math.max(1, Math.round(me.maxHp * hpRatio)));
+    me.atk = Math.max(20, Math.round(en.atk * vAtk));
+    me.def = Math.max(15, Math.round((en.def || 40) * vDef));
+    // Update type & skill label from transformed form while preserving real Ditto ID for XP/save
+    me.type1 = en.p.type1;
+    me.type2 = en.p.type2;
+    const stg = document.getElementById('arenaStage');
+    if (stg) {
+      const tb = document.createElement('div');
+      tb.style.cssText = 'position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);z-index:26;pointer-events:none;font-family:"Jua",sans-serif;font-size:22px;color:#F5D0FE;text-shadow:0 3px 0 #581C87,0 0 18px #A855F7;white-space:nowrap;animation:megaTextPop 1.05s ease forwards;';
+      tb.textContent = `💜 메타몽 변신! → ${en.p.name}!`;
+      stg.appendChild(tb);
+      setTimeout(() => tb.remove(), 1100);
+    }
+    if (typeof beep === 'function') beep([[440,0.06,0,'sine'],[659.25,0.08,0.05,'sine'],[880,0.12,0.1,'triangle']]);
   }
   function arUpdateDots() {
     if (!arState) return;
@@ -7904,6 +7942,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     if (!arState) return;
     const me = arState.myTeam[arState.myIdx];
     const en = arState.enemyTeam[arState.enemyIdx];
+    if (me && en) arTryDittoTransform(me, en);
     if (me) {
       const mImg = document.getElementById('arMyImg');
       arApplyFighterArt(mImg, me);
@@ -8333,7 +8372,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       : (isMax ? 'scaleX(-1) translateX(-22px) scale(1.38)' : 'scaleX(-1) translateX(-28px) scale(1.1)');
     setTimeout(() => { myImg.style.transform = 'scaleX(-1)'; }, isMegaTurn ? 600 : (isMax ? 540 : 240));
 
-    arPlayFX('me', curMe.p.type1, isSp, () => {
+    arPlayFX('me', (curMe.isDitto && curMe.tPoke) ? curMe.tPoke.type1 : curMe.p.type1, isSp, () => {
       const defFactor = 100 / (100 + (curEn.def || 40) * 0.45);
       const isCrit = Math.random() < 0.15;
       const critMult = isCrit ? 1.55 : 1;
