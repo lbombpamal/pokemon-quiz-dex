@@ -1342,7 +1342,7 @@
       </div>
       <div style="display:flex;gap:6px;align-items:center;margin-left:auto;">
         <button class="action-btn ghost" id="backForestBtn" type="button" style="display:none;min-height:36px;padding:0 12px;font-size:13px;white-space:nowrap;">🌲 숲속으로</button>
-        <button class="action-btn ghost" id="nextBtn" type="button" style="display:none !important;" aria-hidden="true"></button>
+        <button class="action-btn ghost" id="nextBtn" type="button" style="display:none;min-height:36px;padding:0 12px;font-size:13px;white-space:nowrap;">🔄 다른 포켓몬 만나기</button>
       </div>
     </div>
     <div class="forest-wrap" id="forestView">
@@ -6031,7 +6031,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     battleWrap.classList.add('is-open');
     battleWrap.style.display = '';
     backForestBtn.style.display = 'block';
-    nextBtnEl.style.display = 'none';
+    nextBtnEl.style.display = 'block';
     pickEncounter(poke);
   }
   backForestBtn.addEventListener('click', showForest);
