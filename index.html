@@ -1760,9 +1760,28 @@ img.custom-mega-shiny, .mega-awakened-wrap > img.custom-mega-shiny {
       <button class="seg-btn" data-tier="raid" type="button">💀 레이드 보스 (6v1 · 사파리볼×5)</button>
     </div>
 
-    <div id="arenaStage" style="position:relative;background:linear-gradient(180deg,#0F172A 0%,#1E3A8A 22%,#0284C7 42%,#15803D 44%,#22C55E 64%,#166534 100%);border:4px solid #1E293B;border-radius:20px;padding:12px 14px 14px;min-height:316px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;box-shadow:0 7px 0 #1E293B;">
-      <!-- Pokémon Stadium Decor (SVG turf lines, center Pokéball circle, spotlights, crowd silhouette) -->
+    <div id="arenaStage" style="position:relative;background:linear-gradient(180deg,#0F172A 0%,#1E3A8A 22%,#0284C7 42%,#15803D 44%,#22C55E 64%,#166534 100%);border:4px solid #1E293B;border-radius:20px;padding:12px 14px 14px;min-height:368px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;box-shadow:0 7px 0 #1E293B;">
+      <!-- Pokémon Stadium Decor (SVG turf lines, center Pokéball circle, spotlights, sleek crowd silhouette) -->
       <svg viewBox="0 0 800 320" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;">
+        <!-- Sleek Stadium Crowd Tiers & Waving Lightsticks -->
+        <g opacity="0.90">
+          <rect x="0" y="96" width="800" height="44" fill="#0F172A" opacity="0.62"/>
+          <g style="animation:crowdCheer 1.35s ease-in-out infinite;transform-origin:center;">
+            <path d="M12,138 L12,124 Q20,114 28,124 L28,138 Z M34,138 L34,120 Q42,110 50,120 L50,138 Z M56,138 L56,125 Q64,116 72,125 L72,138 Z M78,138 L78,121 Q86,112 94,121 L94,138 Z M100,138 L100,124 Q108,114 116,124 L116,138 Z M124,138 L124,119 Q132,109 140,119 L140,138 Z M148,138 L148,124 Q156,115 164,124 L164,138 Z M172,138 L172,120 Q180,111 188,120 L188,138 Z M196,138 L196,125 Q204,116 212,125 L212,138 Z M220,138 L220,121 Q228,112 236,121 L236,138 Z M244,138 L244,124 Q252,114 260,124 L260,138 Z M268,138 L268,120 Q276,110 284,120 L284,138 Z M292,138 L292,124 Q300,115 308,124 L308,138 Z M316,138 L316,121 Q324,112 332,121 L332,138 Z M340,138 L340,125 Q348,116 356,125 L356,138 Z M366,138 L366,122 Q374,113 382,122 L382,138 Z M418,138 L418,122 Q426,113 434,122 L434,138 Z M444,138 L444,125 Q452,116 460,125 L460,138 Z M468,138 L468,121 Q476,112 484,121 L484,138 Z M492,138 L492,124 Q500,115 508,124 L508,138 Z M516,138 L516,120 Q524,110 532,120 L532,138 Z M540,138 L540,124 Q548,114 556,124 L556,138 Z M564,138 L564,121 Q572,112 580,121 L580,138 Z M588,138 L588,125 Q596,116 604,125 L604,138 Z M612,138 L612,120 Q620,111 628,120 L628,138 Z M636,138 L636,124 Q644,115 652,124 L652,138 Z M660,138 L660,119 Q668,109 676,119 L676,138 Z M684,138 L684,124 Q692,114 700,124 L700,138 Z M708,138 L708,121 Q716,112 724,121 L724,138 Z M732,138 L732,125 Q740,116 748,125 L748,138 Z M756,138 L756,120 Q764,110 772,120 L772,138 Z M776,138 L776,124 Q784,114 792,124 L792,138 Z" fill="#1E293B"/>
+            <line x1="20" y1="118" x2="14" y2="100" stroke="#FDE047" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="86" y1="116" x2="92" y2="98" stroke="#F472B6" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="156" y1="116" x2="162" y2="99" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="228" y1="115" x2="234" y2="98" stroke="#4ADE80" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="300" y1="117" x2="294" y2="99" stroke="#FB923C" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="476" y1="116" x2="482" y2="98" stroke="#F472B6" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="548" y1="116" x2="542" y2="99" stroke="#FDE047" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="620" y1="115" x2="626" y2="98" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="692" y1="117" x2="686" y2="99" stroke="#C084FC" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="764" y1="116" x2="770" y2="98" stroke="#4ADE80" stroke-width="3.5" stroke-linecap="round"/>
+          </g>
+          <rect x="0" y="135" width="800" height="7" fill="#0F172A"/>
+          <line x1="0" y1="136.5" x2="800" y2="136.5" stroke="#FDE047" stroke-width="1.5" opacity="0.7"/>
+        </g>
         <!-- Stadium Spotlights -->
         <polygon points="80,0 165,0 320,250 180,250" fill="rgba(255,255,255,0.09)"/>
         <polygon points="635,0 720,0 620,250 480,250" fill="rgba(255,255,255,0.09)"/>
@@ -1820,15 +1839,17 @@ img.custom-mega-shiny, .mega-awakened-wrap > img.custom-mega-shiny {
         </div>
       </div>
 
-      <!-- Fighters Face-to-Face -->
-      <div style="display:flex;justify-content:space-between;align-items:flex-end;padding:6px 10px 0;min-height:155px;position:relative;z-index:2;">
-        <div id="arMySpriteWrap" style="position:relative;width:138px;height:138px;display:flex;align-items:center;justify-content:center;">
-          <div id="arMyShield" style="display:none;position:absolute;inset:2px;border-radius:50%;border:5px solid #38BDF8;background:rgba(56,189,248,0.22);box-shadow:0 0 18px #38BDF8;z-index:4;pointer-events:none;"></div>
-          <img id="arMyImg" alt="" style="display:none;width:160px;height:160px;object-fit:contain;transform:scaleX(-1);filter:drop-shadow(0 12px 12px rgba(0,0,0,0.38));transition:transform 0.16s ease,filter 0.16s ease;">
+      <!-- Fighters Face-to-Face + On-Field Waiting/Groggy Bench -->
+      <div style="display:flex;justify-content:space-around;align-items:flex-end;padding:6px 4% 0;min-height:228px;position:relative;z-index:2;">
+        <!-- On-field Bench (5 waiting or KO'd groggy teammates standing behind the active fighter) -->
+        <div id="arMyBench" style="position:absolute;left:2%;bottom:16px;display:flex;align-items:flex-end;gap:2px;pointer-events:none;z-index:1;"></div>
+        <div id="arMySpriteWrap" style="position:relative;width:224px;height:224px;display:flex;align-items:center;justify-content:center;z-index:3;">
+          <div id="arMyShield" style="display:none;position:absolute;inset:6px;border-radius:50%;border:5px solid #38BDF8;background:rgba(56,189,248,0.22);box-shadow:0 0 18px #38BDF8;z-index:4;pointer-events:none;"></div>
+          <img id="arMyImg" alt="" style="display:none;width:220px;height:220px;object-fit:contain;transform:scaleX(-1);filter:drop-shadow(0 14px 14px rgba(0,0,0,0.42));transition:transform 0.16s ease,filter 0.16s ease;">
         </div>
-        <div id="arEnemySpriteWrap" style="position:relative;width:138px;height:138px;display:flex;align-items:center;justify-content:center;">
-          <div id="arEnemyWait" style="font-size:66px;filter:drop-shadow(0 6px 8px rgba(0,0,0,0.35));">❓</div>
-          <img id="arEnemyImg" alt="" style="display:none;width:176px;height:176px;object-fit:contain;filter:drop-shadow(0 12px 14px rgba(0,0,0,0.40));transition:transform 0.16s ease,filter 0.16s ease;">
+        <div id="arEnemySpriteWrap" style="position:relative;width:244px;height:244px;display:flex;align-items:center;justify-content:center;z-index:3;">
+          <div id="arEnemyWait" style="font-size:80px;filter:drop-shadow(0 6px 8px rgba(0,0,0,0.35));">❓</div>
+          <img id="arEnemyImg" alt="" style="display:none;width:240px;height:240px;object-fit:contain;filter:drop-shadow(0 14px 16px rgba(0,0,0,0.45));transition:transform 0.16s ease,filter 0.16s ease;">
         </div>
       </div>
 
@@ -8134,6 +8155,25 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     const ed = document.getElementById('arEnemyDots');
     if (md) md.innerHTML = arRenderTeamBadges(arState.myTeam, arState.myIdx);
     if (ed) ed.innerHTML = arRenderTeamBadges(arState.enemyTeam, arState.enemyIdx);
+    const bench = document.getElementById('arMyBench');
+    if (bench && arState && arState.myTeam) {
+      bench.innerHTML = arState.myTeam.map((f, idx) => {
+        if (idx === arState.myIdx) return '';
+        const dead = f.hp <= 0;
+        const p = (f.isDitto && f.tPoke) ? f.tPoke : f.p;
+        const cut = (typeof getCustomMegaCutout === 'function' && arIsMega(f)) ? getCustomMegaCutout(p.id) : null;
+        const src = cut || (f.shiny && p.shiny ? p.shiny : p.img);
+        if (dead) {
+          return `<div style="position:relative;width:54px;height:54px;display:flex;align-items:flex-end;justify-content:center;margin-left:-10px;">
+            <span style="position:absolute;top:2px;left:50%;transform:translateX(-50%);font-size:15px;z-index:2;">💫</span>
+            <img src="${src}" alt="${p.name}" style="width:48px;height:48px;object-fit:contain;transform:rotate(-88deg) translateX(-6px);filter:grayscale(0.92) brightness(0.70);opacity:0.68;">
+          </div>`;
+        }
+        return `<div style="position:relative;width:54px;height:54px;display:flex;align-items:flex-end;justify-content:center;margin-left:-8px;">
+          <img src="${src}" alt="${p.name}" style="width:52px;height:52px;object-fit:contain;transform:scaleX(-1);filter:drop-shadow(0 5px 4px rgba(0,0,0,0.38));opacity:0.94;">
+        </div>`;
+      }).join('');
+    }
   }
   function arUpdateMaxGauge(delta) {
     if (!arState) return;
