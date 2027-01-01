@@ -8252,7 +8252,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     if (isMine && arState && arState.active && typeof arAutoOn !== 'undefined' && arAutoOn) {
       if (arAutoTimer) clearTimeout(arAutoTimer);
       arAutoTimer = setTimeout(() => {
-        if (!arAutoOn || !arState || !arState.active || arState.turnOwner !== 'me') return;
+        if (!arAutoOn || !arState || !arState.active || arBusy) return;
         const me = arState.myTeam[arState.myIdx];
         if (me && me.hp <= me.maxHp * 0.42 && arState.healLeft > 0) arTurn('heal');
         else if ((arState.maxGauge || 0) >= 100 && arState.maxLeft > 0) arTurn('max');
@@ -9031,7 +9031,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
   document.getElementById('arAutoBtn')?.addEventListener('click', () => {
     arAutoOn = !arAutoOn;
     arSyncAutoBtn();
-    if (arAutoOn && arState && arState.active && arState.turnOwner === 'me') {
+    if (arAutoOn && arState && arState.active && !arBusy) {
       arSetTurnUI(true);
     }
   });
