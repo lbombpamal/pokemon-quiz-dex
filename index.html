@@ -4572,7 +4572,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
           const te = getDexEntry(target.id) || { count: 0, shiny: false };
           te.count += 1;
           if (e && e.shiny) te.shiny = true;
-          if (target.primal && Math.random() < 0.15) te.shiny = true;
+          if (target.primal && Math.random() < 0.30) te.shiny = true;
           setDexEntry(target.id, te);
           setPartnerId(target.id);
           addXP(60);
@@ -4596,7 +4596,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
           const te = getDexEntry(target.id) || { count: 0, shiny: false };
           te.count += 1;
           if (e && e.shiny) te.shiny = true;
-          if (target.primal && Math.random() < 0.15) te.shiny = true;
+          if (target.primal && Math.random() < 0.30) te.shiny = true;
           setDexEntry(target.id, te);
           setPartnerId(target.id);
           addXP(60);
@@ -4986,7 +4986,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
           const fe = getDexEntry(fid);
           const te = getDexEntry(tid) || { count: 0, shiny: false }; te.count += 1;
           if (fe && fe.shiny) te.shiny = true;
-          if (target.primal && Math.random() < 0.15) te.shiny = true;
+          if (target.primal && Math.random() < 0.30) te.shiny = true;
           setDexEntry(tid, te);
           setPartnerId(tid);
           const evoCoin = target.legend ? 60 : 150;
@@ -5010,7 +5010,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
           const fe = getDexEntry(fid);
           const te = getDexEntry(tid) || { count: 0, shiny: false }; te.count += 1;
           if (fe && fe.shiny) te.shiny = true;
-          if (target.primal && Math.random() < 0.15) te.shiny = true;
+          if (target.primal && Math.random() < 0.30) te.shiny = true;
           setDexEntry(tid, te);
           setPartnerId(tid); addXP(60);
           msgEl.textContent = `✨ 사탕 ${target.primal ? '원시회귀' : '진화'} 대성공! ${te.shiny ? '✨이로치 ' : ''}${target.name}이(가) 도감에 등록됐어요! (+60XP)`;
