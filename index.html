@@ -1543,6 +1543,59 @@ img.custom-mega-shiny, .mega-awakened-wrap > img.custom-mega-shiny {
   80% { transform: translate(6px, 4px); }
 }
 
+  /* ===== ⚔️ 배틀 입장 전 5문제 퀴즈 게이트 ===== */
+  .battle-gate-overlay {
+    display: none; position: fixed; inset: 0; z-index: 9995;
+    background: rgba(15,23,42,0.74); padding: 10px;
+    align-items: center; justify-content: center;
+    overflow-y: auto; -webkit-overflow-scrolling: touch;
+  }
+  .battle-gate-overlay.open { display: flex; }
+  .battle-gate-card {
+    width: 100%; max-width: 640px; max-height: calc(100dvh - 20px);
+    overflow-y: auto; background: #FFFFFF; color: #0F172A;
+    border-radius: 24px; border: 4px solid #1E293B;
+    box-shadow: 0 18px 48px rgba(0,0,0,0.45);
+    padding: 14px 14px calc(16px + env(safe-area-inset-bottom));
+    font-family: 'Pretendard', sans-serif; text-align: left;
+  }
+  .bg-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .bg-title { font-family: 'Jua', sans-serif; font-size: clamp(20px, 3.6vw, 26px); color: #0F172A; line-height: 1.2; }
+  .bg-battle { margin-top: 5px; display: inline-block; font-family: 'Jua', sans-serif; font-size: clamp(14px, 2.4vw, 17px); color: #7C2D12; background: #FEF3C7; border: 2px solid #F59E0B; border-radius: 999px; padding: 3px 12px; line-height: 1.3; }
+  .bg-close { min-height: 44px; min-width: 44px; padding: 0 12px; border-radius: 14px; border: 2.5px solid #1E293B; background: #F1F5F9; color: #0F172A; font-family: 'Jua', sans-serif; font-size: 15px; cursor: pointer; flex-shrink: 0; touch-action: manipulation; }
+  .bg-close:active { transform: translateY(2px); }
+  .bg-dots { display: flex; gap: 8px; justify-content: center; margin: 12px 0 4px; }
+  .bg-dot { width: 24px; height: 24px; border-radius: 50%; border: 2.5px solid #334155; background: #E2E8F0; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 900; color: #0F172A; line-height: 1; }
+  .bg-dot.ok { background: #22C55E; border-color: #166534; color: #FFFFFF; }
+  .bg-dot.bad { background: #EF4444; border-color: #991B1B; color: #FFFFFF; }
+  .bg-qcat { text-align: center; margin-top: 6px; font-size: 13px; font-weight: 800; color: #1D4ED8; }
+  .bg-q { margin-top: 8px; padding: 14px; border-radius: 16px; background: #F8FAFC; border: 2px solid #CBD5E1; font-family: 'Jua', sans-serif; font-size: clamp(20px, 3.6vw, 26px); line-height: 1.4; color: #0F172A; text-align: center; word-break: keep-all; }
+  .bg-opts { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 10px; }
+  @media (min-width: 640px) and (orientation: landscape) { .bg-opts { grid-template-columns: 1fr 1fr; } }
+  .bg-opt { min-height: 58px; padding: 10px 14px; border-radius: 16px; border: 3px solid #1E293B; background: #FFFFFF; color: #0F172A; font-family: 'Jua', sans-serif; font-size: clamp(18px, 3vw, 22px); font-weight: 700; cursor: pointer; box-shadow: 0 3px 0 #1E293B; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .bg-opt:active { transform: translateY(2px); box-shadow: 0 1px 0 #1E293B; }
+  .bg-opt.correct { background: #BBF7D0; border-color: #16A34A; color: #14532D; }
+  .bg-opt.wrong { background: #FECACA; border-color: #DC2626; color: #7F1D1D; }
+  .bg-opt:disabled { cursor: default; opacity: 0.94; }
+  .bg-feedback { margin-top: 10px; text-align: center; font-size: clamp(15px, 2.6vw, 18px); font-weight: 800; line-height: 1.45; word-break: keep-all; }
+  .bg-feedback.ok { color: #15803D; }
+  .bg-feedback.bad { color: #B91C1C; }
+  .bg-exp { display: block; margin-top: 4px; font-weight: 700; color: #334155; font-size: clamp(13px, 2.2vw, 16px); }
+  .bg-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  .bg-actions.row2 { flex-direction: row; }
+  .bg-actions.row2 > button { flex: 1; }
+  .bg-btn { min-height: 56px; padding: 0 18px; border-radius: 16px; border: 3px solid #1E293B; font-family: 'Jua', sans-serif; font-size: clamp(18px, 3vw, 22px); cursor: pointer; box-shadow: 0 3px 0 #1E293B; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .bg-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #1E293B; }
+  .bg-btn.next { background: #38BDF8; color: #0F172A; }
+  .bg-btn.enter { background: linear-gradient(135deg, #22C55E, #16A34A); color: #FFFFFF; border-color: #14532D; box-shadow: 0 4px 0 #14532D; }
+  .bg-btn.retry { background: #FDE047; color: #0F172A; }
+  .bg-btn.cancel { background: #F1F5F9; color: #334155; }
+  .bg-btn.speak { background: #DBEAFE; border-color: #1D4ED8; color: #1E3A8A; font-size: clamp(16px, 2.6vw, 19px); min-height: 48px; margin-top: 8px; }
+  .bg-result-emoji { font-size: 54px; line-height: 1; text-align: center; }
+  .bg-result-msg { margin-top: 8px; font-family: 'Jua', sans-serif; font-size: clamp(21px, 3.4vw, 26px); color: #0F172A; text-align: center; word-break: keep-all; }
+  .bg-result-sub { margin-top: 6px; font-size: clamp(14px, 2.4vw, 17px); font-weight: 700; color: #475569; text-align: center; word-break: keep-all; }
+  .bg-auto-note { margin-top: 6px; font-size: 13px; font-weight: 700; color: #64748B; text-align: center; }
+
   </style>
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon.jpg">
@@ -2146,6 +2199,25 @@ img.custom-mega-shiny, .mega-awakened-wrap > img.custom-mega-shiny {
       <div id="modalTags" style="margin:4px 0 8px;"></div>
       <div id="modalMeta" style="font-size:13px;font-weight:700;color:var(--muted);"></div>
       <div class="modal-actions" id="modalActions"></div>
+    </div>
+  </div>
+
+  <!-- ⚔️ 배틀 입장 전 5문제 퀴즈 게이트 (메가·거다이 레이드 탑 / 3대3 / 메뉴 레이드 공통) -->
+  <div class="battle-gate-overlay" id="battleGateOverlay" role="dialog" aria-modal="true" aria-labelledby="bgTitle">
+    <div class="battle-gate-card">
+      <div class="bg-head">
+        <div>
+          <div class="bg-title" id="bgTitle">⚔️ 배틀 입장 퀴즈 (1/5)</div>
+          <div class="bg-battle" id="bgBattleLabel">배틀 입장</div>
+        </div>
+        <button type="button" class="bg-close" id="bgCloseBtn" aria-label="배틀 입장 취소">✕ 닫기</button>
+      </div>
+      <div class="bg-dots" id="bgDots" aria-label="5문제 진행 상황"></div>
+      <div class="bg-qcat" id="bgQCat"></div>
+      <div class="bg-q" id="bgQuestion"></div>
+      <div class="bg-opts" id="bgOpts"></div>
+      <div class="bg-feedback" id="bgFeedback" aria-live="polite"></div>
+      <div class="bg-actions" id="bgActions"></div>
     </div>
   </div>
 
@@ -9360,7 +9432,363 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     requestAnimationFrame(() => { d.style.transform = 'translate(-50%,-36px) scale(1.12)'; d.style.opacity = '0'; });
     setTimeout(() => d.remove(), 700);
   }
+  // ===== ⚔️ 배틀 입장 전 5문제 퀴즈 게이트 (2027-01-02) =====
+  // 맵 메가 레이드 탑 · 맵 거다이맥스 레이드 탑 · 일반 3대3 배틀 · 메뉴 레이드(초급/중급/전설/레이드 보스)
+  // 등 모든 배틀은 이 게이트에서 현재 난이도(level)에 맞는 5문제를 먼저 풀어야 시작된다.
+  // 5문제 중 3문제 이상 맞히면 배틀 입장! (2문제 이하면 다시 5문제 도전 / 취소)
+  const BATTLE_GATE_LEN = 5;
+  const BATTLE_GATE_PASS = 3;
+  let battleGateState = null;          // { label, questions, idx, correct, answers, phase, locked, entered }
+  let pendingBattleCallback = null;    // 5문제를 통과한 뒤에만 호출할 실제 배틀 진입 함수
+  let pendingBattleLabel = '';
+  let _battleGateAutoTimer = null;
+
+  function battleGateIsOpen() {
+    const ov = document.getElementById('battleGateOverlay');
+    return !!(battleGateState && ov && ov.classList && ov.classList.contains('open'));
+  }
+  function battleGateLabelForCurrentBattle() {
+    if (arTier === 'raid') {
+      const boss = arForcedRaidBossId ? DEX_MAP[arForcedRaidBossId] : null;
+      if (boss) {
+        if (gmaxTowerLaunch) return `${boss.name.startsWith('거다이맥스') ? boss.name : '거다이맥스 ' + boss.name} 레이드 입장`;
+        return `${getRaidBossTitle(boss)} 레이드 입장`;
+      }
+      return '레이드 보스 입장';
+    }
+    if (arTier === 'boss') return '전설 3대3 배틀 입장';
+    if (arTier === 'mid') return '중급 3대3 배틀 입장';
+    return '초급 3대3 배틀 입장';
+  }
+
+  // 현재 난이도(level)에 맞는 배틀 입장용 5문제를 새로 뽑는다 (한글 따라쓰기 trace 문제는 제외).
+  function buildBattleGateQuestions(lv) {
+    const roundSeen = new Set();
+    try { getDaily300Deck(); } catch (e) {}
+    reviewBudget = 1;
+    const mode = (lv === 'easy' || lv === 'elem' || lv === 'fun') ? lv : 'all';
+    const out = [];
+    const addQ = (q) => {
+      if (!q || !q.q || q.kind === 'trace' || !Array.isArray(q.opts) || q.opts.length < 2) return false;
+      const k = normQKey(q.q);
+      if (out.some(x => normQKey(x.q) === k)) return false;
+      out.push(q); roundSeen.add(q.q);
+      return true;
+    };
+    // ── 유치원(easy) 풀: 한 자리 수 덧셈·뺄셈 + 한글·상식 + 영어(발음 지원) ──
+    const kBank = KINDER_EASY_BANK.filter(q => isKinderSafeQ(q));
+    const easyEng = kBank.filter(q => q.cat && q.cat.includes('영어') && q.en);
+    const easyKor = [...kBank.filter(q => q.cat && q.cat.includes('한글')), ...QUIZ_BANK.filter(q => q.lv === 'easy' && q.kind === 'study' && q.cat === '한글' && isKinderSafeQ(q))];
+    const easyCommon = [...kBank.filter(q => q.cat && !q.cat.includes('한글') && !q.cat.includes('영어')), ...QUIZ_BANK.filter(q => q.lv === 'easy' && q.kind === 'study' && q.cat === '상식' && isKinderSafeQ(q))];
+    const easyFun = QUIZ_BANK.filter(q => q.lv === 'easy' && q.kind === 'fun' && isKinderSafeQ(q));
+    // ── 초등 저학년(elem) 풀: 초2 500문항(국어·수학·통합) + 한자 8급·속담·상식·도덕 ──
+    const g2 = (typeof G2_CURRICULUM_BANK !== 'undefined' ? G2_CURRICULUM_BANK : []).filter(q => q && q.kind === 'study');
+    const g2Korean = g2.filter(q => q.cat && q.cat.includes('국어'));
+    const g2Math = g2.filter(q => q.cat && q.cat.includes('수학'));
+    const g2World = g2.filter(q => q.cat && q.cat.includes('통합'));
+    const pillars = (typeof ELEM_FIVE_PILLAR_BANK !== 'undefined' ? ELEM_FIVE_PILLAR_BANK : []);
+    const hanjaPool = [...WORLD_STUDY_BANK, ...pillars].filter(q => q.kind === 'study' && q.cat && q.cat.includes('한자'));
+    const proverbPool = [...WORLD_STUDY_BANK, ...QUIZ_BANK, ...pillars, ...g2].filter(q => q.kind === 'study' && q.cat && q.cat.includes('속담'));
+    const worldPool = [...WORLD_STUDY_BANK, ...pillars, ...g2World].filter(q => q.kind === 'study' && q.cat && !q.cat.includes('국어') && !q.cat.includes('속담') && !q.cat.includes('한자') && !q.cat.includes('수학') && !q.cat.includes('넌센스'));
+    const koreanPool = [...QUIZ_BANK, ...WORLD_STUDY_BANK, ...pillars, ...g2Korean].filter(q => q.kind === 'study' && q.cat && (q.cat.includes('국어') || q.cat.includes('속담')));
+    const mathPool = [...QUIZ_BANK, ...WORLD_STUDY_BANK, ...pillars, ...g2Math].filter(q => q.kind === 'study' && q.cat && q.cat.includes('수학'));
+    const funPool = [...QUIZ_BANK.filter(q => q.kind === 'fun'), ...EXTRA_FUN];
+
+    const easySlot = (slot) => {
+      // 5문제: ①영어(영어 발음) ②한 자리 수 셈 ③한글·어휘 ④상식 ⑤넌센스 또는 상식·한글
+      if (slot === 0) {
+        const e = pickFresh(easyEng, roundSeen, 'easy', isKinderSafeQ);
+        if (e && e.en && isKinderSafeQ(e)) return e;
+        const alt = shuffle(easyEng.filter(q => !roundSeen.has(q.q)))[0];
+        return alt || e;
+      }
+      if (slot === 1) return genFreshDynamic('easy', roundSeen);
+      if (slot === 2) return pickFresh(easyKor, roundSeen, 'easy', isKinderSafeQ);
+      if (slot === 3) return pickFresh(easyCommon, roundSeen, 'easy', isKinderSafeQ);
+      return Math.random() < 0.45 ? pickFresh(easyFun, roundSeen, 'easy', isKinderSafeQ) : pickFresh(easyCommon, roundSeen, 'easy', isKinderSafeQ);
+    };
+    const elemSlot = (slot) => {
+      // 5문제: ①초2 국어 ②초2 수학 ③한자 8급 ④속담 ⑤초2 통합·상식·도덕
+      if (slot === 0) return pickFresh(g2Korean, roundSeen, 'elem');
+      if (slot === 1) return pickFresh(g2Math, roundSeen, 'elem');
+      if (slot === 2) return pickFresh(hanjaPool, roundSeen, 'elem');
+      if (slot === 3) return pickFresh(proverbPool, roundSeen, 'elem');
+      return pickFresh(worldPool, roundSeen, 'elem');
+    };
+    const funSlot = () => pickFresh(funPool, roundSeen, 'elem');
+
+    let plan;
+    if (mode === 'easy') plan = ['easy', 'easy', 'easy', 'easy', 'easy'];
+    else if (mode === 'elem') plan = ['elem', 'elem', 'elem', 'elem', 'elem'];
+    else if (mode === 'fun') plan = ['fun', 'fun', 'fun', 'fun', 'fun'];
+    else plan = ['elem', 'easy', 'elem', 'easy', 'elem']; // 전체: 초등 3 + 유치원 2
+    const slotIdx = { easy: 0, elem: 0 };
+    for (const kind of plan) {
+      if (out.length >= BATTLE_GATE_LEN) break;
+      let q = null;
+      if (kind === 'easy') q = easySlot(slotIdx.easy++);
+      else if (kind === 'fun') q = funSlot();
+      else q = elemSlot(slotIdx.elem++);
+      if (!addQ(q)) {
+        // 그 슬롯이 막히면(이미 나온 문제·부적합) 같은 난이도의 넓은 풀에서 한 문제 더 시도
+        const fb = kind === 'easy'
+          ? pickFresh([...easyEng, ...easyKor, ...easyCommon], roundSeen, 'easy', isKinderSafeQ)
+          : (kind === 'fun' ? pickFresh(funPool, roundSeen, 'elem')
+            : pickFresh([...g2Korean, ...g2Math, ...g2World, ...hanjaPool, ...proverbPool, ...worldPool, ...koreanPool, ...mathPool], roundSeen, 'elem'));
+        addQ(fb);
+      }
+    }
+    // 어떤 풀이 소진돼도 항상 정확히 5문제를 채운다 (동적 문제 폴백)
+    let guard = 0;
+    while (out.length < BATTLE_GATE_LEN && guard < 80) {
+      guard++;
+      const k = mode === 'easy' ? 'easy' : (mode === 'fun' ? 'fun' : 'elem');
+      let q = null;
+      if (k === 'easy') {
+        q = genFreshDynamic('easy', roundSeen);
+        if (q && !isKinderSafeQ(q)) continue;
+      } else if (k === 'fun') {
+        q = pickFresh(funPool, roundSeen, 'elem');
+      } else {
+        q = genFreshDynamic('elem', roundSeen);
+      }
+      addQ(q);
+    }
+    return balanceAnswerSlots(out.slice(0, BATTLE_GATE_LEN));
+  }
+
+  function _bgSetText(id, txt) {
+    const el = document.getElementById(id);
+    if (el && el.textContent !== txt) el.textContent = txt;
+  }
+  function battleGateRenderDots() {
+    const dots = document.getElementById('bgDots');
+    if (!dots || !battleGateState) return;
+    let html = '';
+    for (let i = 0; i < BATTLE_GATE_LEN; i++) {
+      const a = battleGateState.answers[i];
+      const cls = a === true ? 'bg-dot ok' : (a === false ? 'bg-dot bad' : 'bg-dot');
+      const mark = a === true ? '✓' : (a === false ? '✕' : '');
+      html += `<span class="${cls}">${mark}</span>`;
+    }
+    dots.innerHTML = html;
+  }
+  function battleGateRenderHeader() {
+    const st = battleGateState;
+    if (!st) return;
+    _bgSetText('bgTitle', st.phase === 'result'
+      ? `⚔️ 배틀 입장 퀴즈 결과 (${st.correct}/${BATTLE_GATE_LEN})`
+      : `⚔️ 배틀 입장 퀴즈 (${Math.min(BATTLE_GATE_LEN, st.idx + 1)}/${BATTLE_GATE_LEN})`);
+    _bgSetText('bgBattleLabel', st.label || '배틀 입장');
+  }
+  function battleGateRenderQuestion() {
+    const st = battleGateState;
+    if (!st) return;
+    const item = st.questions[st.idx];
+    battleGateRenderHeader();
+    battleGateRenderDots();
+    _bgSetText('bgQCat', item ? formatQuizCatLabel(item, false) : '');
+    _bgSetText('bgQuestion', item ? item.q : '');
+    const fb = document.getElementById('bgFeedback');
+    if (fb) { fb.className = 'bg-feedback'; fb.innerHTML = ''; }
+    const act = document.getElementById('bgActions');
+    if (act) { act.className = 'bg-actions'; act.innerHTML = ''; }
+    const box = document.getElementById('bgOpts');
+    if (box) {
+      box.innerHTML = '';
+      if (item && Array.isArray(item.opts)) {
+        item.opts.forEach((lbl, i) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'bg-opt';
+          b.dataset.bgOpt = String(i);
+          b.textContent = lbl;
+          b.addEventListener('click', () => battleGateAnswer(i));
+          box.appendChild(b);
+        });
+      }
+    }
+  }
+  function battleGateRenderResult() {
+    const st = battleGateState;
+    if (!st) return;
+    const passed = st.correct >= BATTLE_GATE_PASS;
+    battleGateRenderHeader();
+    battleGateRenderDots();
+    const qcat = document.getElementById('bgQCat'); if (qcat) qcat.textContent = '';
+    const box = document.getElementById('bgOpts'); if (box) box.innerHTML = '';
+    const qel = document.getElementById('bgQuestion');
+    if (qel) {
+      qel.innerHTML = `<div class="bg-result-emoji">${passed ? '🏆' : '💪'}</div>`
+        + `<div class="bg-result-msg">${passed ? `통과! 5문제 중 ${st.correct}문제를 맞혔어요!` : `아쉬워요! 5문제 중 ${st.correct}문제를 맞혔어요.`}</div>`
+        + `<div class="bg-result-sub">${passed ? `${st.label} — 이제 배틀을 시작해요!` : '3문제 이상 맞히면 배틀에 입장할 수 있어요. 다시 도전해 봐요!'}</div>`;
+    }
+    const fb = document.getElementById('bgFeedback');
+    if (fb) { fb.className = 'bg-feedback'; fb.innerHTML = ''; }
+    const act = document.getElementById('bgActions');
+    if (act) {
+      act.innerHTML = '';
+      if (passed) {
+        act.className = 'bg-actions';
+        const eb = document.createElement('button');
+        eb.type = 'button'; eb.className = 'bg-btn enter'; eb.id = 'bgEnterBtn';
+        eb.textContent = '⚔️ 배틀 입장!';
+        eb.addEventListener('click', () => battleGateEnter());
+        act.appendChild(eb);
+        const note = document.createElement('div');
+        note.className = 'bg-auto-note'; note.id = 'bgAutoNote';
+        note.textContent = '잠시 후 자동으로 배틀에 입장해요!';
+        act.appendChild(note);
+        if (_battleGateAutoTimer) clearTimeout(_battleGateAutoTimer);
+        _battleGateAutoTimer = setTimeout(() => { _battleGateAutoTimer = null; battleGateEnter(); }, 600);
+      } else {
+        act.className = 'bg-actions row2';
+        const rb = document.createElement('button');
+        rb.type = 'button'; rb.className = 'bg-btn retry'; rb.id = 'bgRetryBtn';
+        rb.textContent = '🔄 다시 5문제 도전!';
+        rb.addEventListener('click', () => battleGateRetry());
+        act.appendChild(rb);
+        const cb = document.createElement('button');
+        cb.type = 'button'; cb.className = 'bg-btn cancel'; cb.id = 'bgCancelBtn';
+        cb.textContent = '취소';
+        cb.addEventListener('click', () => battleGateCancel());
+        act.appendChild(cb);
+      }
+    }
+  }
+  function _battleGateHide() {
+    if (_battleGateAutoTimer) { clearTimeout(_battleGateAutoTimer); _battleGateAutoTimer = null; }
+    const ov = document.getElementById('battleGateOverlay');
+    if (ov) { ov.classList.remove('open'); ov.style.display = ''; }
+  }
+  function openBattleEntryGate(label, onPass) {
+    if (_battleGateAutoTimer) { clearTimeout(_battleGateAutoTimer); _battleGateAutoTimer = null; }
+    pendingBattleCallback = (typeof onPass === 'function') ? onPass : null;
+    pendingBattleLabel = label || '배틀 입장';
+    const qs = buildBattleGateQuestions(typeof level !== 'undefined' ? level : 'all');
+    battleGateState = {
+      label: pendingBattleLabel, questions: qs, idx: 0, correct: 0, answers: [],
+      phase: 'quiz', locked: false, entered: false
+    };
+    const ov = document.getElementById('battleGateOverlay');
+    if (ov) { ov.classList.add('open'); ov.style.display = 'flex'; }
+    battleGateRenderQuestion();
+    return true;
+  }
+  // 정답 선택: 채점 → 기존 학습 기록(recordStudy → applyAnswerToMastery: MASTERED/WRONG/RECENT) 연동 → 피드백
+  function battleGateAnswer(optIdx) {
+    const st = battleGateState;
+    if (!st || st.phase !== 'quiz' || st.locked) return false;
+    const item = st.questions[st.idx];
+    if (!item) return false;
+    st.locked = true;
+    const chosen = Number(optIdx);
+    const correct = chosen === item.a;
+    st.answers[st.idx] = correct;
+    if (correct) st.correct += 1;
+    try { recordStudy(correct, item); } catch (e) {}
+    st.phase = 'feedback';
+    const box = document.getElementById('bgOpts');
+    if (box && box.querySelectorAll) {
+      const bs = box.querySelectorAll('.bg-opt');
+      for (let i = 0; i < bs.length; i++) {
+        const b = bs[i];
+        if (i === item.a) b.classList.add('correct');
+        else if (i === chosen) b.classList.add('wrong');
+        b.disabled = true;
+      }
+    }
+    const fb = document.getElementById('bgFeedback');
+    if (fb) {
+      const ansWord = item.opts[item.a];
+      const enText = item.en ? String(item.en) : '';
+      fb.className = 'bg-feedback ' + (correct ? 'ok' : 'bad');
+      fb.innerHTML = correct
+        ? `⭕ 정답이에요! 🎉<span class="bg-exp">${item.exp || ''}</span>`
+        : `❌ 아쉬워요! 정답은 “${ansWord}”<span class="bg-exp">${item.exp || ''}</span>`;
+      if (enText) {
+        const sb = document.createElement('button');
+        sb.type = 'button'; sb.className = 'bg-btn speak'; sb.id = 'bgSpeakBtn';
+        sb.textContent = '🔊 다시 듣기';
+        sb.addEventListener('click', (e) => { if (e && e.preventDefault) e.preventDefault(); speakEnglish(enText); });
+        fb.appendChild(sb);
+        if (correct) { try { setTimeout(() => speakEnglish(enText), 280); } catch (e) {} }
+      }
+    }
+    battleGateRenderDots();
+    const act = document.getElementById('bgActions');
+    if (act) {
+      act.className = 'bg-actions';
+      act.innerHTML = '';
+      const nb = document.createElement('button');
+      nb.type = 'button'; nb.className = 'bg-btn next'; nb.id = 'bgNextBtn';
+      nb.textContent = st.idx >= BATTLE_GATE_LEN - 1 ? '결과 보기 🎯' : '다음 문제 ➡️';
+      nb.addEventListener('click', () => battleGateNext());
+      act.appendChild(nb);
+    }
+    return correct;
+  }
+  function battleGateNext() {
+    const st = battleGateState;
+    if (!st || st.phase !== 'feedback') return false;
+    if (st.idx >= BATTLE_GATE_LEN - 1) {
+      st.phase = 'result';
+      battleGateRenderResult();
+      return true;
+    }
+    st.idx += 1;
+    st.locked = false;
+    st.phase = 'quiz';
+    battleGateRenderQuestion();
+    return true;
+  }
+  // 3/5 이상 통과 시에만 실제 배틀 진입 함수(pendingBattleCallback)를 호출한다! (보스·탑·거다이·추천팀 인자 그대로)
+  function battleGateEnter() {
+    const st = battleGateState;
+    if (!st || st.phase !== 'result' || st.entered) return false;
+    if (st.correct < BATTLE_GATE_PASS) return false;
+    const cb = pendingBattleCallback;
+    st.entered = true;
+    pendingBattleCallback = null;
+    pendingBattleLabel = '';
+    battleGateState = null;
+    _battleGateHide();
+    if (typeof cb === 'function') { try { cb(); } catch (e) {} }
+    return true;
+  }
+  function battleGateRetry() {
+    const st = battleGateState;
+    if (!st || st.phase !== 'result' || st.correct >= BATTLE_GATE_PASS) return false;
+    if (_battleGateAutoTimer) { clearTimeout(_battleGateAutoTimer); _battleGateAutoTimer = null; }
+    st.questions = buildBattleGateQuestions(typeof level !== 'undefined' ? level : 'all');
+    st.idx = 0; st.correct = 0; st.answers = []; st.phase = 'quiz'; st.locked = false; st.entered = false;
+    battleGateRenderQuestion();
+    return true;
+  }
+  function battleGateCancel() {
+    battleGateState = null;
+    pendingBattleCallback = null;
+    pendingBattleLabel = '';
+    // 맵 레이드 탑에서 넘어온 강제 보스 지정은 취소 시 풀어 둔다 (다음 배틀은 선택한 메뉴 배틀로 시작)
+    arForcedRaidBossId = 0;
+    arForcedRaidRegion = '';
+    gmaxTowerLaunch = false;
+    _battleGateHide();
+    return true;
+  }
+
+  // 모든 배틀 진입(새 배틀 시작 · 맵 메가/거다이 레이드 탑 · 메뉴 레이드)은 이 게이트를 먼저 통과해야 한다!
   function startArenaBattle() {
+    const caught = DEX.filter(p => (getDexEntry(p.id)?.count || 0) > 0);
+    if (!caught.length) {
+      const logEl = document.getElementById('arLog');
+      if (logEl) logEl.textContent = '먼저 숲속에서 포켓몬을 1마리 이상 잡아 오세요!';
+      return false;
+    }
+    return openBattleEntryGate(battleGateLabelForCurrentBattle(), startArenaBattleCore);
+  }
+
+  function startArenaBattleCore() {
     const caught = DEX.filter(p => (getDexEntry(p.id)?.count || 0) > 0)
       .sort((a, b) => ((getDexEntry(b.id)?.bestCP || 0) + (getDexEntry(b.id)?.lv || 1) * 100) - ((getDexEntry(a.id)?.bestCP || 0) + (getDexEntry(a.id)?.lv || 1) * 100));
     if (!caught.length) {
@@ -9979,6 +10407,8 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     if (stBtn) { stBtn.style.display = ''; stBtn.textContent = '⚔️ 새 배틀 시작!'; }
     renderArena();
   });
+  // 배틀 입장 퀴즈 게이트: 우측 상단 ✕ 닫기 = 배틀 진입 취소
+  document.getElementById('bgCloseBtn')?.addEventListener('click', () => { battleGateCancel(); });
 
   document.getElementById('celebCloseBtn').addEventListener('click', () => {
     document.getElementById('catchOverlay').classList.remove('open');
