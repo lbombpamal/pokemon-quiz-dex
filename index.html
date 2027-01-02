@@ -1617,7 +1617,7 @@ img.custom-mega-shiny, .mega-awakened-wrap > img.custom-mega-shiny {
   .va-key { min-height:clamp(50px,9.6vw,62px); border-radius:14px; border:3px solid #1E293B; background:#FFFFFF; color:#0F172A; font-family:'Jua',sans-serif; font-size:clamp(24px,4.6vw,32px); font-weight:900; cursor:pointer; box-shadow:0 4px 0 #1E293B; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
   .va-key:active { transform:translateY(2px); box-shadow:0 2px 0 #1E293B; }
   .va-key-fn { background:#E2E8F0; font-size:clamp(17px,3.2vw,22px); }
-  .va-key-ok { background:linear-gradient(135deg,#22C55E,#16A34A); color:#FFFFFF; border-color:#14532D; box-shadow:0 4px 0 #14532D; font-size:clamp(17px,3.2vw,22px); }
+  .va-key-ok { grid-column:1 / -1; width:100%; min-height:clamp(58px,11vw,72px); background:linear-gradient(135deg,#22C55E,#16A34A); color:#FFFFFF; border-color:#14532D; box-shadow:0 4px 0 #14532D; font-size:clamp(22px,4.4vw,30px); }
   .va-key-ok:disabled { opacity:0.45; cursor:default; transform:none; filter:grayscale(0.5); }
   .va-explain { margin:10px auto 0; text-align:left; background:#FFFBEB; border:2.5px solid #F59E0B; border-radius:14px; padding:10px 12px; color:#0F172A; font-size:clamp(14px,2.6vw,17px); font-weight:700; line-height:1.5; max-width:520px; }
   .va-explain-title { font-family:'Jua',sans-serif; font-size:clamp(17px,3vw,21px); color:#B45309; margin-bottom:4px; }
@@ -4384,23 +4384,36 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       + `<div class="va-row va-row-ans"><span class="va-op">&nbsp;</span>${boxes}</div>`
       + `</div>`;
   }
-  // 큰 숫자 패드(3열 그리드, 계산기 배열!): 7 8 9 / 4 5 6 / 1 2 3 / 0 ⌫ ✅ 확인 — 확인 버튼은 빈 값이면 비활성화
+  // 큰 숫자 패드(3열 그리드): 1 2 3 / 4 5 6 / 7 8 9 / ⌫ 0 지우기 + 바로 아래 전폭 ✅ 확인 — 확인 버튼은 빈 값이면 비활성화
   function buildVerticalPad(container, onKey, okDisabled) {
     if (!container) return null;
     container.innerHTML = '';
     container.style.display = 'grid';
-    const keys = ['7','8','9','4','5','6','1','2','3','0','back','ok'];
-    let okBtn = null;
+    container.style.gridTemplateColumns = 'repeat(3, 1fr)';
+    container.style.gap = '8px';
+    container.style.width = '100%';
+    container.style.maxWidth = '420px';
+    container.style.margin = '6px auto 4px';
+    const keys = ['1','2','3','4','5','6','7','8','9','back','0','clear'];
     keys.forEach(k => {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'va-key' + (k === 'back' ? ' va-key-fn' : (k === 'ok' ? ' va-key-ok' : ''));
+      b.className = 'va-key' + ((k === 'back' || k === 'clear') ? ' va-key-fn' : '');
       b.dataset.vaKey = k;
-      b.textContent = k === 'back' ? '⌫ 지우기' : (k === 'ok' ? '✅ 확인' : k);
-      if (k === 'ok') { b.disabled = !!okDisabled; okBtn = b; }
+      b.textContent = k === 'back' ? '⌫' : (k === 'clear' ? '지우기' : k);
       b.addEventListener('click', () => onKey(k));
       container.appendChild(b);
     });
+    const okBtn = document.createElement('button');
+    okBtn.type = 'button';
+    okBtn.className = 'va-key va-key-ok';
+    okBtn.dataset.vaKey = 'ok';
+    okBtn.textContent = '✅ 확인';
+    okBtn.style.gridColumn = '1 / -1';
+    okBtn.style.width = '100%';
+    okBtn.disabled = !!okDisabled;
+    okBtn.addEventListener('click', () => onKey('ok'));
+    container.appendChild(okBtn);
     return okBtn;
   }
   function hasAddCarry(a, b) {
@@ -6051,6 +6064,8 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     if (!pad) return;
     if (key === 'back') {
       verticalInput = verticalInput.slice(0, -1);
+    } else if (key === 'clear') {
+      verticalInput = '';
     } else if (key === 'ok') {
       if (!verticalInput.length) return;
       submitVerticalCatchAnswer();
@@ -10832,6 +10847,8 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     if (!pad) return;
     if (key === 'back') {
       battleGateInput = battleGateInput.slice(0, -1);
+    } else if (key === 'clear') {
+      battleGateInput = '';
     } else if (key === 'ok') {
       if (!battleGateInput.length) return;
       battleGateSubmitVertical();
