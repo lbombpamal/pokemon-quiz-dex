@@ -800,7 +800,7 @@
   .forest-wrap.reg-volcano {
     background: linear-gradient(180deg, #7C2D12 0%, #C2410C 45%, #44403C 45%, #292524 100%);
   }
-  .forest-wrap.reg-hill {
+  .forest-wrap.reg-hill, .forest-wrap.reg-thunder {
     background: linear-gradient(180deg, #FDE047 0%, #FEF08A 45%, #84CC16 45%, #4D7C0F 100%);
   }
   .forest-wrap.reg-ruin {
@@ -1596,6 +1596,37 @@ img.custom-mega-shiny, .mega-awakened-wrap > img.custom-mega-shiny {
   .bg-result-sub { margin-top: 6px; font-size: clamp(14px, 2.4vw, 17px); font-weight: 700; color: #475569; text-align: center; word-break: keep-all; }
   .bg-auto-note { margin-top: 6px; font-size: 13px; font-weight: 700; color: #64748B; text-align: center; }
 
+  /* ===== 세로셈 카드 · 숫자 패드 · 단계별 풀이 (초등 산수 2항 전용) ===== */
+  #quizVertical { display:none; flex-direction:column; align-items:center; width:100%; }
+  #quizKeypad { display:none; }
+  #bgVertical { display:none; flex-direction:column; align-items:center; width:100%; }
+  #bgKeypad { display:none; }
+  .va-card { display:flex; flex-direction:column; align-items:flex-end; gap:2px; margin:6px auto 8px; padding:12px 18px 10px; border-radius:18px; background:#FFFFFF; border:3px solid #1E293B; box-shadow:0 4px 0 rgba(15,23,42,0.12); max-width:100%; }
+  .va-row { display:flex; align-items:center; justify-content:flex-end; gap:2px; }
+  .va-op { width:1.2em; min-width:38px; text-align:center; font-family:'Jua',sans-serif; font-size:clamp(30px,6vw,46px); color:#1D4ED8; font-weight:900; line-height:1; }
+  .va-cell { width:clamp(46px,8.4vw,64px); height:clamp(48px,8.8vw,68px); display:flex; align-items:center; justify-content:center; font-family:'JetBrains Mono','Pretendard',monospace; font-variant-numeric:tabular-nums; font-size:clamp(34px,6.6vw,52px); font-weight:800; color:#0F172A; line-height:1; }
+  .va-line { width:100%; border-bottom:4px solid #1E293B; border-radius:2px; margin:4px 0 5px; }
+  .va-row-ans .va-cell { border:3px solid #1E293B; border-radius:10px; background:#FFFBEB; color:#B45309; margin-left:3px; }
+  .va-row-ans .va-cell.filled { background:#FEF3C7; }
+  .va-card.va-ok .va-row-ans .va-cell { border-color:#16A34A; background:#DCFCE7; color:#166534; }
+  .va-card.va-bad .va-row-ans .va-cell { border-color:#DC2626; background:#FEE2E2; color:#B91C1C; }
+  .va-pad { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:6px auto 4px; width:100%; max-width:420px; }
+  .va-key { min-height:clamp(50px,9.6vw,62px); border-radius:14px; border:3px solid #1E293B; background:#FFFFFF; color:#0F172A; font-family:'Jua',sans-serif; font-size:clamp(24px,4.6vw,32px); font-weight:900; cursor:pointer; box-shadow:0 4px 0 #1E293B; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+  .va-key:active { transform:translateY(2px); box-shadow:0 2px 0 #1E293B; }
+  .va-key-fn { background:#E2E8F0; font-size:clamp(17px,3.2vw,22px); }
+  .va-key-ok { background:linear-gradient(135deg,#22C55E,#16A34A); color:#FFFFFF; border-color:#14532D; box-shadow:0 4px 0 #14532D; font-size:clamp(17px,3.2vw,22px); }
+  .va-key-ok:disabled { opacity:0.45; cursor:default; transform:none; filter:grayscale(0.5); }
+  .va-explain { margin:10px auto 0; text-align:left; background:#FFFBEB; border:2.5px solid #F59E0B; border-radius:14px; padding:10px 12px; color:#0F172A; font-size:clamp(14px,2.6vw,17px); font-weight:700; line-height:1.5; max-width:520px; }
+  .va-explain-title { font-family:'Jua',sans-serif; font-size:clamp(17px,3vw,21px); color:#B45309; margin-bottom:4px; }
+  .va-explain-list { margin:0; padding-left:0; list-style:none; display:flex; flex-direction:column; gap:3px; }
+  .va-explain-list li { word-break:keep-all; }
+  .va-explain-ans { margin-top:5px; font-family:'Jua',sans-serif; font-size:clamp(17px,3vw,21px); color:#15803D; }
+  .va-typed { font-size:0.9em; color:#B91C1C; font-weight:800; }
+  @media (orientation: landscape) and (max-height: 560px) {
+    .va-cell { width:clamp(38px,7vw,52px); height:clamp(40px,7.4vw,54px); font-size:clamp(28px,5.4vw,42px); }
+    .va-key { min-height:clamp(40px,7.2vw,50px); font-size:clamp(20px,3.8vw,26px); }
+    .va-pad { max-width:360px; gap:6px; }
+  }
   </style>
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon.jpg">
@@ -1675,7 +1706,7 @@ img.custom-mega-shiny, .mega-awakened-wrap > img.custom-mega-shiny {
         <button class="seg-btn active" type="button" data-reg="forest">🌲 초록 숲</button>
         <button class="seg-btn" type="button" data-reg="beach">🏖️ 푸른 해변</button>
         <button class="seg-btn" type="button" data-reg="volcano">🌋 화산 동굴</button>
-        <button class="seg-btn" type="button" data-reg="hill">⚡ 번개 언덕</button>
+        <button class="seg-btn" type="button" data-reg="thunder">⚡ 번개 언덕</button>
         <button class="seg-btn" type="button" data-reg="ruin">🌙 신비의 유적</button>
         <button class="seg-btn" type="button" data-reg="snow">❄️ 얼음 설원</button>
         <button class="seg-btn" type="button" data-reg="desert">🏜️ 황금 사막</button>
@@ -1759,6 +1790,8 @@ img.custom-mega-shiny, .mega-awakened-wrap > img.custom-mega-shiny {
         <div class="quiz-unit" id="quizUnit" style="display:none;font-size:11.5px;font-weight:800;color:#64748B;margin:-2px 0 6px 2px;line-height:1.35;"></div>
         <div class="hint-text" id="hintText"></div>
         <h3 class="quiz-q" id="quizQ">문제를 불러오는 중...</h3>
+        <div class="quiz-vertical" id="quizVertical"></div>
+        <div class="quiz-keypad" id="quizKeypad"></div>
         <div class="quiz-opts" id="quizOpts"></div>
         <div class="quiz-feedback" id="quizFeedback">6문제 이상 맞추면 포켓몬을 잡아요! (볼 1개 사용)</div>
       </div>
@@ -2215,6 +2248,8 @@ img.custom-mega-shiny, .mega-awakened-wrap > img.custom-mega-shiny {
       <div class="bg-dots" id="bgDots" aria-label="5문제 진행 상황"></div>
       <div class="bg-qcat" id="bgQCat"></div>
       <div class="bg-q" id="bgQuestion"></div>
+      <div class="bg-vertical" id="bgVertical"></div>
+      <div class="bg-keypad" id="bgKeypad"></div>
       <div class="bg-opts" id="bgOpts"></div>
       <div class="bg-feedback" id="bgFeedback" aria-live="polite"></div>
       <div class="bg-actions" id="bgActions"></div>
@@ -2520,7 +2555,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     // Elementary 1-2 - study
     { lv:'elem', kind:'study', cat:'수학', q:'8 + 7 은 얼마일까요?', opts:['13','14','15','16'], a:2, hint:'8에 2를 더해 10을 만든 뒤 남은 5를 더해요.', exp:'10 + 5 = 15예요!' },
     { lv:'elem', kind:'study', cat:'수학', q:'15 - 8 은 얼마일까요?', opts:['6','7','8','9'], a:1, hint:'8에 몇을 더해야 15가 될까요?', exp:'8 + 7 = 15니까 답은 7!' },
-    { lv:'elem', kind:'study', cat:'수학', q:'구구단! 3 × 4 는 얼마일까요?', opts:['9','10','12','15'], a:2, hint:'3을 4번 더해 보세요.', exp:'3+3+3+3 = 12예요!' },
+    { lv:'elem', kind:'study', cat:'수학', q:'구구단! 3 × 4 는 얼마일까요?', opts:['9','10','12','15'], a:2, hint:'3을 4번 더해 보세요.', exp:'3을 4번 더하면 12예요!' },
     { lv:'elem', kind:'study', cat:'수학', q:'구구단! 2 × 7 은 얼마일까요?', opts:['12','14','16','18'], a:1, hint:'7을 두 번 더해요.', exp:'7 + 7 = 14예요!' },
     { lv:'elem', kind:'study', cat:'수학', q:'구구단! 5 × 6 은 얼마일까요?', opts:['25','30','35','40'], a:1, hint:'5씩 6번 뛰어 세어요.', exp:'5×6 = 30이에요!' },
     { lv:'elem', kind:'study', cat:'수학', q:'1시간은 모두 몇 분일까요?', opts:['30분','50분','60분','100분'], a:2, hint:'시계 긴바늘이 한 바퀴 돌면?', exp:'1시간은 60분이에요!' },
@@ -2691,8 +2726,8 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
   // Daily 500-question pre-picked unique deck + strict persistent no-repeat tracker (up to 2,000)
   const USED_QS_KEY = 'pkc_used_qs';
   const DAILY_DATE_KEY = 'pkc_daily_quiz_date';
-  const DAILY_DECK_KEY = 'pkc_daily_deck_500_v1';
-  const LEGACY_DAILY_DECK_KEYS = ['pkc_daily_deck_100', 'pkc_daily_deck_300_v4', 'pkc_daily_deck_300_v5', 'pkc_daily_deck_300_v6', 'pkc_daily_deck_300_v7'];
+  const DAILY_DECK_KEY = 'pkc_daily_deck_500_v2';
+  const LEGACY_DAILY_DECK_KEYS = ['pkc_daily_deck_100', 'pkc_daily_deck_300_v4', 'pkc_daily_deck_300_v5', 'pkc_daily_deck_300_v6', 'pkc_daily_deck_300_v7', 'pkc_daily_deck_500_v1'];
   const ELEM_FIVE_PILLAR_BANK = [
     // 한자 (8급 기초)
     { lv:'elem', kind:'study', cat:'한자 8급', q:'한자 "山"의 뜻과 음은?', opts:['뫼 산','물 수','불 화','나무 목'], a:0, hint:'세 봉우리가 솟은 모양이에요!', exp:'山은 뫼(산) 산이에요!' },
@@ -2922,30 +2957,30 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
 
     // ===== 수학 2-1 (총 100문항) =====
     { lv:'elem', kind:'study', cat:'수학 2-1', unit:'1. 세 자리 수', q:'100은 10이 모두 몇 개 모인 수일까요?', opts:['5개','9개','10개','100개'], a:2, hint:'10개씩 묶음이 1개는 10, 2개는 20 …', exp:'100은 10이 10개 모인 수예요!' },
-    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'1. 세 자리 수', q:'352에서 숫자 5는 얼마를 나타낼까요?', opts:['5','50','500','5,000'], a:1, hint:'5는 십의 자리에 있어요.', exp:'352 = 300 + 50 + 2 → 5는 50을 나타내요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'1. 세 자리 수', q:'352에서 숫자 5는 얼마를 나타낼까요?', opts:['5','50','500','5,000'], a:1, hint:'5는 십의 자리에 있어요.', exp:'352에서 5는 십의 자리 숫자예요. 십의 자리 5는 50을 나타내요!' },
     { lv:'elem', kind:'study', cat:'수학 2-1', unit:'1. 세 자리 수', q:'230부터 10씩 뛰어 세면 240 다음에 오는 수는 무엇일까요?', opts:['242','250','260','330'], a:1, hint:'10씩 커지는 규칙이에요.', exp:'240 다음은 250, 그다음은 260이에요!' },
     { lv:'elem', kind:'study', cat:'수학 2-1', unit:'1. 세 자리 수', q:'315와 351 중 더 큰 수는 무엇일까요?', opts:['315','351','같다','알 수 없다'], a:1, hint:'백의 자리가 같으면 십의 자리를 비교해요.', exp:'십의 자리 1보다 5가 크므로 351 > 315예요!' },
     { lv:'elem', kind:'study', cat:'수학 2-1', unit:'2. 여러 가지 도형', q:'삼각형의 변은 모두 몇 개일까요?', opts:['2개','3개','4개','5개'], a:1, hint:'꼭짓점의 수와 같아요.', exp:'삼각형은 변 3개, 꼭짓점 3개예요!' },
     { lv:'elem', kind:'study', cat:'수학 2-1', unit:'2. 여러 가지 도형', q:'사각형의 꼭짓점은 모두 몇 개일까요?', opts:['3개','4개','5개','6개'], a:1, hint:'변의 수와 같아요.', exp:'사각형은 변 4개, 꼭짓점 4개예요!' },
     { lv:'elem', kind:'study', cat:'수학 2-1', unit:'2. 여러 가지 도형', q:'원의 특징으로 알맞은 것은 무엇일까요?', opts:['꼭짓점이 3개이다','변이 모두 곧다','꼭짓점이 없고 둥글다','변이 4개이다'], a:2, hint:'동전이나 시계 모양을 떠올려 보세요.', exp:'원은 꼭짓점 없이 둥근 모양이에요!' },
     { lv:'elem', kind:'study', cat:'수학 2-1', unit:'2. 여러 가지 도형', q:'칠교판은 모두 몇 조각일까요?', opts:['5조각','6조각','7조각','8조각'], a:2, hint:'이름에 "칠(七)"이 들어 있어요!', exp:'칠교판은 7조각(삼각형 5개, 사각형 1개, 평행사변형 1개)이에요!' },
-    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'47 + 38은 얼마일까요?', opts:['75','84','85','95'], a:2, hint:'47 + 3 = 50으로 만들어서 더해 봐요.', exp:'47 + 38 = 47 + 3 + 35 = 50 + 35 = 85예요!' },
-    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'52 - 18은 얼마일까요?', opts:['34','36','44','46'], a:0, hint:'52에서 10을 빼고 다시 8을 빼 봐요.', exp:'52 - 18 = 34예요! (34 + 18 = 52)' },
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'962 + 13은 얼마일까요?', opts:['965','975','985','976'], a:1, va:{a:962, op:'+', b:13}, hint:'일의 자리부터 차례로 더해 봐요. 받아올림은 없어요!', exp:'962 + 13 = 975예요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'536 - 97은 얼마일까요?', opts:['439','449','429','539'], a:0, va:{a:536, op:'-', b:97}, hint:'일의 자리부터 빼요. 모자라면 윗자리에서 10을 빌려와요!', exp:'536 - 97 = 439예요!' },
     { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'34 + 18 = 52일 때, 52 - 18은 얼마일까요?', opts:['18','34','52','86'], a:1, hint:'덧셈식과 뺄셈식은 서로 거꾸로예요.', exp:'34 + 18 = 52이면 52 - 18 = 34, 52 - 34 = 18이에요!' },
-    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'28 + 15 - 9는 얼마일까요?', opts:['34','32','44','24'], a:0, hint:'앞에서부터 차례로 계산해요.', exp:'28 + 15 = 43, 43 - 9 = 34예요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'972 - 113은 얼마일까요?', opts:['849','869','859','958'], a:2, va:{a:972, op:'-', b:113}, hint:'일의 자리부터 빼요. 모자라면 윗자리에서 10을 빌려와요!', exp:'972 - 113 = 859예요!' },
     { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'□ + 6 = 15에서 □에 들어갈 수는 무엇일까요?', opts:['7','8','9','21'], a:2, hint:'15 - 6을 계산해요.', exp:'□ = 15 - 6 = 9예요!' },
-    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'76 + 48은 얼마일까요?', opts:['114','124','134','224'], a:1, hint:'합이 세 자리 수가 될 수도 있어요.', exp:'76 + 48 = 124예요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'482 + 384는 얼마일까요?', opts:['856','876','866','766'], a:2, va:{a:482, op:'+', b:384}, hint:'일의 자리부터 더해요. 받아올림이 생기면 윗자리에 1을 꼭 더해 줘요!', exp:'482 + 384 = 866예요!' },
     { lv:'elem', kind:'study', cat:'수학 2-1', unit:'4. 길이 재기', q:'클립이나 손뼉 길이처럼 내 마음대로 정한 단위로 길이를 재면 무엇이 불편할까요?', opts:['길이가 짧아진다','사람마다 잰 값이 달라진다','자로 잴 수 없다','단위가 없어진다'], a:1, hint:'사람마다 클립의 크기가 조금씩 달라요.', exp:'사람마다 단위가 달라서 1cm 같은 약속된 단위가 필요해요!' },
     { lv:'elem', kind:'study', cat:'수학 2-1', unit:'4. 길이 재기', q:'자로 물건의 길이를 잴 때 바른 방법은 무엇일까요?', opts:['물건의 한끝을 자의 0 눈금에 맞춘다','물건을 자의 가운데에 놓는다','자의 끝 아무 곳에나 맞춘다','눈으로만 어림한다'], a:0, hint:'0 눈금에서 시작해야 해요.', exp:'물건의 한끝을 자의 0 눈금에 맞추고 다른 끝의 눈금을 읽어요!' },
     { lv:'elem', kind:'study', cat:'수학 2-1', unit:'5. 분류하기', q:'여러 가지 사물을 어떤 기준에 따라 나누는 것을 무엇이라고 할까요?', opts:['어림하기','분류하기','더하기','비교하기'], a:1, hint:'모양이나 색깔에 따라 나눠요.', exp:'기준에 따라 나누는 것을 분류라고 해요!' },
     { lv:'elem', kind:'study', cat:'수학 2-1', unit:'5. 분류하기', q:'분류할 때 무엇보다 먼저 정해야 하는 것은 무엇일까요?', opts:['기준','개수','순서','이름'], a:0, hint:'"색깔로 나눌까, 모양으로 나눌까?"', exp:'분류하기 전에 어떤 기준으로 나눌지 먼저 정해요!' },
-    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'6. 곱셈', q:'3 + 3 + 3 + 3을 곱셈식으로 바르게 나타낸 것은 무엇일까요?', opts:['3 × 3','3 × 4','4 × 4','3 + 4'], a:1, hint:'3이 모두 몇 번 더해졌나요?', exp:'3이 4번 더해져서 3 × 4 = 12, "3의 4배"예요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'6. 곱셈', q:'3이 4번 더해진 것을 곱셈식으로 바르게 나타낸 것은 무엇일까요?', opts:['3 × 3','3 × 4','4 × 4','3 + 4'], a:1, hint:'3이 모두 몇 번 더해졌나요?', exp:'3이 4번 더해져서 3 × 4 = 12, "3의 4배"예요!' },
     { lv:'elem', kind:'study', cat:'수학 2-1', unit:'6. 곱셈', q:'사과가 2개씩 5봉지 있으면 모두 몇 개일까요?', opts:['7개','10개','12개','25개'], a:1, hint:'2씩 5묶음이에요.', exp:'2 × 5 = 10 → 사과는 모두 10개예요!' },
     { lv:'elem', kind:'study', cat:'수학 2-1', unit:'1. 세 자리 수', q:'500은 100이 몇 개 모인 수일까요?', opts:['10개','500개','50개','5개'], a:3, hint:'100이 2개면 200, 3개면 300이에요.', exp:'100이 5개 모이면 500이에요!' },
     { lv:'elem', kind:'study', cat:'수학 2-1', unit:'1. 세 자리 수', q:'숫자로 쓴 세 자리 수 "407"을 바르게 읽은 것은 무엇일까요?', opts:['사십칠','사천칠','사백삼','사백칠'], a:3, hint:'백의 자리 4, 십의 자리 0, 일의 자리 7이에요.', exp:'407은 "사백칠"이라고 읽어요!' },
     { lv:'elem', kind:'study', cat:'수학 2-1', unit:'1. 세 자리 수', q:'삼백육십오를 숫자로 바르게 쓴 것은 무엇일까요?', opts:['3605','635','365','356'], a:2, hint:'백의 자리 3, 십의 자리 6, 일의 자리 5예요.', exp:'삼백육십오는 365로 써요!' },
-    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'1. 세 자리 수', q:'589에서 숫자 8은 얼마를 나타낼까요?', opts:['8','80','8000','800'], a:1, hint:'8은 십의 자리에 있어요.', exp:'589 = 500 + 80 + 9 → 8은 80을 나타내요!' },
-    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'1. 세 자리 수', q:'276에서 숫자 2는 얼마를 나타낼까요?', opts:['200','20','2','2000'], a:0, hint:'2는 백의 자리에 있어요.', exp:'276 = 200 + 70 + 6 → 2는 200을 나타내요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'1. 세 자리 수', q:'589에서 숫자 8은 얼마를 나타낼까요?', opts:['8','80','8000','800'], a:1, hint:'8은 십의 자리에 있어요.', exp:'589에서 8은 십의 자리 숫자예요. 십의 자리 8은 80을 나타내요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'1. 세 자리 수', q:'276에서 숫자 2는 얼마를 나타낼까요?', opts:['200','20','2','2000'], a:0, hint:'2는 백의 자리에 있어요.', exp:'276에서 2는 백의 자리 숫자예요. 백의 자리 2는 200을 나타내요!' },
     { lv:'elem', kind:'study', cat:'수학 2-1', unit:'1. 세 자리 수', q:'734의 백의 자리 숫자는 무엇일까요?', opts:['3','4','7','70'], a:2, hint:'오른쪽부터 일, 십, 백의 자리예요.', exp:'734의 백의 자리 숫자는 7이에요!' },
     { lv:'elem', kind:'study', cat:'수학 2-1', unit:'1. 세 자리 수', q:'620부터 100씩 뛰어 세면 620 다음에 오는 수는 무엇일까요?', opts:['820','630','621','720'], a:3, hint:'100씩 커지는 규칙이에요.', exp:'620 → 720 → 820 → 920이에요!' },
     { lv:'elem', kind:'study', cat:'수학 2-1', unit:'1. 세 자리 수', q:'480부터 10씩 뛰어 세면 480, 490 다음에 오는 수는 무엇일까요?', opts:['491','580','500','510'], a:2, hint:'10씩 커지는 규칙이에요.', exp:'490 다음에 10을 더하면 500이에요!' },
@@ -2954,7 +2989,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     { lv:'elem', kind:'study', cat:'수학 2-1', unit:'1. 세 자리 수', q:'다음 중 가장 작은 수는 무엇일까요?', opts:['416','406','401','461'], a:2, hint:'백의 자리 4가 모두 같으면 십의 자리를 비교해요.', exp:'십의 자리가 0으로 가장 작으므로 401이 가장 작아요!' },
     { lv:'elem', kind:'study', cat:'수학 2-1', unit:'1. 세 자리 수', q:'□ 안에 들어갈 알맞은 기호는 무엇일까요? 462 □ 428', opts:['=','+','>','<'], a:2, hint:'백의 자리가 같으면 십의 자리를 비교해요.', exp:'십의 자리 6 > 2이므로 462 > 428이에요!' },
     { lv:'elem', kind:'study', cat:'수학 2-1', unit:'1. 세 자리 수', q:'수 카드 3, 7, 5를 한 번씩 써서 만든 가장 큰 세 자리 수는 무엇일까요?', opts:['753','735','573','357'], a:0, hint:'가장 큰 숫자를 백의 자리에 놓아요.', exp:'큰 숫자부터 차례로 놓으면 753이에요!' },
-    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'1. 세 자리 수', q:'386은 300 + 80 + □예요. □에 들어갈 수는 무엇일까요?', opts:['86','60','6','8'], a:2, hint:'일의 자리 숫자를 살펴보세요.', exp:'386 = 300 + 80 + 6이에요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'1. 세 자리 수', q:'386에서 300을 뺀 수는 얼마일까요?', opts:['86','60','6','8'], a:0, hint:'백의 자리 수를 빼고 남은 수를 생각해 봐요.', exp:'386 - 300 = 86이에요!' },
     { lv:'elem', kind:'study', cat:'수학 2-1', unit:'2. 여러 가지 도형', q:'삼각형의 꼭짓점은 모두 몇 개일까요?', opts:['4개','2개','5개','3개'], a:3, hint:'변의 수와 같아요.', exp:'삼각형은 꼭짓점이 3개예요!' },
     { lv:'elem', kind:'study', cat:'수학 2-1', unit:'2. 여러 가지 도형', q:'사각형의 변은 모두 몇 개일까요?', opts:['5개','3개','4개','6개'], a:2, hint:'곧은 선이 몇 개인지 세어 보세요.', exp:'사각형은 변이 4개예요!' },
     { lv:'elem', kind:'study', cat:'수학 2-1', unit:'2. 여러 가지 도형', q:'다음 중 곧은 선 3개로 둘러싸인 도형은 무엇일까요?', opts:['사각형','삼각형','원','칠교판'], a:1, hint:'변이 3개인 도형이에요.', exp:'곧은 선 3개로 둘러싸인 도형은 삼각형이에요!' },
@@ -2967,24 +3002,24 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     { lv:'elem', kind:'study', cat:'수학 2-1', unit:'2. 여러 가지 도형', q:'원의 변은 어떤 모양일까요?', opts:['둥글다','곧다','세모나다','네모나다'], a:0, hint:'원의 가장자리를 손가락으로 그려 보세요.', exp:'원은 변이 곧지 않고 둥글어요!' },
     { lv:'elem', kind:'study', cat:'수학 2-1', unit:'2. 여러 가지 도형', q:'다음 중 사각형이 아닌 것은 무엇일까요?', opts:['책 표지','칠판','동그란 접시','창문'], a:2, hint:'변이 4개인지 살펴보세요.', exp:'동그란 접시는 원 모양이라 사각형이 아니에요!' },
     { lv:'elem', kind:'study', cat:'수학 2-1', unit:'2. 여러 가지 도형', q:'칠교판 7조각을 모두 사용하면 무엇을 할 수 있을까요?', opts:['여러 가지 모양을 만들 수 있다','원만 만들 수 있다','삼각형만 만들 수 있다','아무 모양도 만들 수 없다'], a:0, hint:'칠교판 조각을 옮겨 붙여 보세요.', exp:'칠교판 7조각을 모두 써서 여러 가지 모양을 만들 수 있어요!' },
-    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'36 + 27은 얼마일까요?', opts:['64','63','73','62'], a:1, hint:'36에서 27를 더해 보세요. 받아올림이 있는지 살펴봐요!', exp:'36 + 27 = 63예요!' },
-    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'58 + 24는 얼마일까요?', opts:['82','81','83','92'], a:0, hint:'58에서 24를 더해 보세요. 받아올림이 있는지 살펴봐요!', exp:'58 + 24 = 82예요!' },
-    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'45 + 39는 얼마일까요?', opts:['83','84','94','85'], a:1, hint:'45에서 39를 더해 보세요. 받아올림이 있는지 살펴봐요!', exp:'45 + 39 = 84예요!' },
-    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'29 + 47은 얼마일까요?', opts:['76','86','75','77'], a:0, hint:'29에서 47를 더해 보세요. 받아올림이 있는지 살펴봐요!', exp:'29 + 47 = 76예요!' },
-    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'67 + 25는 얼마일까요?', opts:['92','93','91','102'], a:0, hint:'67에서 25를 더해 보세요. 받아올림이 있는지 살펴봐요!', exp:'67 + 25 = 92예요!' },
-    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'18 + 55는 얼마일까요?', opts:['83','74','72','73'], a:3, hint:'18에서 55를 더해 보세요. 받아올림이 있는지 살펴봐요!', exp:'18 + 55 = 73예요!' },
-    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'49 + 36은 얼마일까요?', opts:['95','84','86','85'], a:3, hint:'49에서 36를 더해 보세요. 받아올림이 있는지 살펴봐요!', exp:'49 + 36 = 85예요!' },
-    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'63 - 27은 얼마일까요?', opts:['46','36','37','35'], a:1, hint:'63에서 27를 빼요. 받아내림이 있는지 살펴봐요!', exp:'63 - 27 = 36예요!' },
-    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'82 - 58은 얼마일까요?', opts:['24','23','34','25'], a:0, hint:'82에서 58를 빼요. 받아내림이 있는지 살펴봐요!', exp:'82 - 58 = 24예요!' },
-    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'71 - 35는 얼마일까요?', opts:['35','36','37','46'], a:1, hint:'71에서 35를 빼요. 받아내림이 있는지 살펴봐요!', exp:'71 - 35 = 36예요!' },
-    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'90 - 46은 얼마일까요?', opts:['43','44','54','45'], a:1, hint:'90에서 46를 빼요. 받아내림이 있는지 살펴봐요!', exp:'90 - 46 = 44예요!' },
-    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'65 - 28은 얼마일까요?', opts:['37','38','36','47'], a:0, hint:'65에서 28를 빼요. 받아내림이 있는지 살펴봐요!', exp:'65 - 28 = 37예요!' },
-    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'43 - 19는 얼마일까요?', opts:['25','24','23','34'], a:1, hint:'43에서 19를 빼요. 받아내림이 있는지 살펴봐요!', exp:'43 - 19 = 24예요!' },
-    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'80 - 52는 얼마일까요?', opts:['28','27','38','29'], a:0, hint:'80에서 52를 빼요. 받아내림이 있는지 살펴봐요!', exp:'80 - 52 = 28예요!' },
-    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'35 + 28 - 17은 얼마일까요?', opts:['46','56','47','45'], a:0, hint:'앞에서부터 차례로 계산해요.', exp:'35 + 28 = 63, 63 - 17 = 46예요!' },
-    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'62 + 19 - 34는 얼마일까요?', opts:['48','46','47','57'], a:2, hint:'앞에서부터 차례로 계산해요.', exp:'62 + 19 = 81, 81 - 34 = 47예요!' },
-    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'48 + 16 - 27은 얼마일까요?', opts:['38','47','36','37'], a:3, hint:'앞에서부터 차례로 계산해요.', exp:'48 + 16 = 64, 64 - 27 = 37예요!' },
-    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'74 - 26 - 18은 얼마일까요?', opts:['30','31','40','29'], a:0, hint:'앞에서부터 차례로 빼요.', exp:'74 - 26 = 48, 48 - 18 = 30예요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'154 + 58은 얼마일까요?', opts:['202','212','222','211'], a:1, va:{a:154, op:'+', b:58}, hint:'일의 자리부터 더해요. 받아올림이 생기면 윗자리에 1을 꼭 더해 줘요!', exp:'154 + 58 = 212예요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'490 + 59는 얼마일까요?', opts:['539','540','549','559'], a:2, va:{a:490, op:'+', b:59}, hint:'일의 자리부터 더해요. 받아올림이 생기면 윗자리에 1을 꼭 더해 줘요!', exp:'490 + 59 = 549예요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'761 + 203은 얼마일까요?', opts:['954','974','864','964'], a:3, va:{a:761, op:'+', b:203}, hint:'일의 자리부터 차례로 더해 봐요. 받아올림은 없어요!', exp:'761 + 203 = 964예요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'659 + 16은 얼마일까요?', opts:['665','675','685','674'], a:1, va:{a:659, op:'+', b:16}, hint:'일의 자리부터 더해요. 받아올림이 생기면 윗자리에 1을 꼭 더해 줘요!', exp:'659 + 16 = 675예요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'301 + 186은 얼마일까요?', opts:['487','477','497','587'], a:0, va:{a:301, op:'+', b:186}, hint:'일의 자리부터 차례로 더해 봐요. 받아올림은 없어요!', exp:'301 + 186 = 487예요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'440 + 30은 얼마일까요?', opts:['460','480','470','440'], a:2, va:{a:440, op:'+', b:30}, hint:'일의 자리부터 차례로 더해 봐요. 받아올림은 없어요!', exp:'440 + 30 = 470예요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'925 + 56은 얼마일까요?', opts:['971','991','980','981'], a:3, va:{a:925, op:'+', b:56}, hint:'일의 자리부터 더해요. 받아올림이 생기면 윗자리에 1을 꼭 더해 줘요!', exp:'925 + 56 = 981예요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'973 - 119는 얼마일까요?', opts:['844','854','864','744'], a:1, va:{a:973, op:'-', b:119}, hint:'일의 자리부터 빼요. 모자라면 윗자리에서 10을 빌려와요!', exp:'973 - 119 = 854예요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'461 - 130은 얼마일까요?', opts:['331','321','341','231'], a:0, va:{a:461, op:'-', b:130}, hint:'일의 자리부터 차례로 빼 봐요. 받아내림은 없어요!', exp:'461 - 130 = 331예요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'568 - 63은 얼마일까요?', opts:['495','515','505','504'], a:2, va:{a:568, op:'-', b:63}, hint:'일의 자리부터 차례로 빼 봐요. 받아내림은 없어요!', exp:'568 - 63 = 505예요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'896 - 230은 얼마일까요?', opts:['656','666','676','766'], a:1, va:{a:896, op:'-', b:230}, hint:'일의 자리부터 차례로 빼 봐요. 받아내림은 없어요!', exp:'896 - 230 = 666예요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'733 - 210은 얼마일까요?', opts:['523','513','533','423'], a:0, va:{a:733, op:'-', b:210}, hint:'일의 자리부터 차례로 빼 봐요. 받아내림은 없어요!', exp:'733 - 210 = 523예요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'444 - 212는 얼마일까요?', opts:['222','242','322','232'], a:3, va:{a:444, op:'-', b:212}, hint:'일의 자리부터 차례로 빼 봐요. 받아내림은 없어요!', exp:'444 - 212 = 232예요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'558 - 63은 얼마일까요?', opts:['485','495','505','494'], a:1, va:{a:558, op:'-', b:63}, hint:'일의 자리부터 빼요. 모자라면 윗자리에서 10을 빌려와요!', exp:'558 - 63 = 495예요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'35 + 28은 얼마일까요?', opts:['63','53','73','62'], a:0, hint:'35에 28을 더해 봐요. 받아올림이 있는지 살펴봐요!', exp:'35 + 28 = 63이에요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'365 + 78은 얼마일까요?', opts:['433','443','453','442'], a:1, va:{a:365, op:'+', b:78}, hint:'일의 자리부터 더해요. 받아올림이 생기면 윗자리에 1을 꼭 더해 줘요!', exp:'365 + 78 = 443예요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'648 - 59는 얼마일까요?', opts:['579','599','588','589'], a:3, va:{a:648, op:'-', b:59}, hint:'일의 자리부터 빼요. 모자라면 윗자리에서 10을 빌려와요!', exp:'648 - 59 = 589예요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'507 - 138은 얼마일까요?', opts:['369','359','379','368'], a:0, va:{a:507, op:'-', b:138}, hint:'일의 자리부터 빼요. 모자라면 윗자리에서 10을 빌려와요!', exp:'507 - 138 = 369예요!' },
     { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'56 + 27 = 83일 때, 83 - 27은 얼마일까요?', opts:['46','110','56','66'], a:2, hint:'덧셈식과 뺄셈식은 서로 거꾸로예요.', exp:'56 + 27 = 83이면 83 - 27 = 56이에요!' },
     { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'56 + 27 = 83일 때, 83 - 56은 얼마일까요?', opts:['29','27','37','17'], a:1, hint:'83에서 56을 빼면 돼요.', exp:'56 + 27 = 83이면 83 - 56 = 27이에요!' },
     { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'□ + 24 = 51에서 □에 들어갈 수는 무엇일까요?', opts:['35','25','27','75'], a:2, hint:'51 - 24를 계산해요.', exp:'□ = 51 - 24 = 27이에요!' },
@@ -3008,13 +3043,13 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     { lv:'elem', kind:'study', cat:'수학 2-1', unit:'5. 분류하기', q:'같은 사물이라도 기준이 달라지면 어떻게 될까요?', opts:['분류할 수 없다','분류한 결과가 달라진다','사물이 없어진다','결과가 항상 같다'], a:1, hint:'색깔로 나누는 것과 모양으로 나누는 것은 달라요.', exp:'기준이 달라지면 분류한 결과도 달라져요!' },
     { lv:'elem', kind:'study', cat:'수학 2-1', unit:'5. 분류하기', q:'분류한 결과를 말할 때 알맞은 말은 무엇일까요?', opts:['개수를 세지 않고 말한다','아무 말도 하지 않는다','빨간 것은 3개, 파란 것은 2개예요','제일 큰 것만 말한다'], a:2, hint:'기준과 개수를 함께 말해요.', exp:'어떤 기준으로 나누었는지와 개수를 함께 말해요!' },
     { lv:'elem', kind:'study', cat:'수학 2-1', unit:'5. 분류하기', q:'사과 3개, 배 2개, 감 4개가 있어요. 사과는 배보다 몇 개 더 많을까요?', opts:['1개','5개','2개','3개'], a:0, hint:'3 - 2를 계산해요.', exp:'3 - 2 = 1 → 사과가 배보다 1개 더 많아요!' },
-    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'5. 분류하기', q:'색깔별로 분류했어요. 빨간 공 5개, 파란 공 3개, 노란 공 2개일 때 공은 모두 몇 개일까요?', opts:['8개','12개','10개','9개'], a:2, hint:'5 + 3 + 2를 계산해요.', exp:'5 + 3 + 2 = 10 → 모두 10개예요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'5. 분류하기', q:'색깔별로 분류했어요. 빨간 공 5개, 파란 공 3개일 때 공은 모두 몇 개일까요?', opts:['8개','12개','10개','9개'], a:0, hint:'5 + 3을 계산해요.', exp:'5 + 3 = 8 → 모두 8개예요!' },
     { lv:'elem', kind:'study', cat:'수학 2-1', unit:'5. 분류하기', q:'분류할 때 주의할 점은 무엇일까요?', opts:['기준을 자주 바꾼다','아무 사물이나 빼고 센다','한 사물을 여러 곳에 넣는다','빠진 것이나 겹치는 것이 없게 나눈다'], a:3, hint:'하나씩 차례로 나누어요.', exp:'분류할 때는 빠진 것도, 겹치는 것도 없게 나누어요!' },
     { lv:'elem', kind:'study', cat:'수학 2-1', unit:'5. 분류하기', q:'동물을 분류하는 기준으로 알맞은 것은 무엇일까요?', opts:['태어난 요일','사는 곳','좋아하는 친구','좋아하는 노래'], a:1, hint:'동물의 특징 중 하나예요.', exp:'동물은 사는 곳이나 먹이, 몸의 특징으로 분류할 수 있어요!' },
     { lv:'elem', kind:'study', cat:'수학 2-1', unit:'5. 분류하기', q:'가게에서 물건을 종류별로 나누어 놓은 것은 무엇을 한 것일까요?', opts:['어림한 것','분류한 것','계산한 것','측정한 것'], a:1, hint:'종류에 따라 나누었어요.', exp:'종류에 따라 나누어 놓은 것은 분류한 것이에요!' },
-    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'6. 곱셈', q:'5 + 5 + 5를 곱셈식으로 바르게 나타낸 것은 무엇일까요?', opts:['5 + 3','5 × 5','3 + 3 + 3','5 × 3'], a:3, hint:'5가 모두 몇 번 더해졌나요?', exp:'5가 3번 더해져서 5 × 3이에요!' },
-    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'6. 곱셈', q:'4 + 4 + 4 + 4 + 4는 4가 몇 번 더해진 것일까요?', opts:['6번','5번','20번','4번'], a:1, hint:'4의 개수를 세어 보세요.', exp:'4가 5번 더해진 것이에요!' },
-    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'6. 곱셈', q:'7 + 7 + 7을 곱셈식으로 나타내면 무엇일까요?', opts:['3 × 7','7 × 7','7 + 3','7 × 3'], a:3, hint:'7이 3번 더해졌어요.', exp:'7씩 3묶음이므로 7 × 3으로 나타내요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'6. 곱셈', q:'5가 3번 더해진 것을 곱셈식으로 바르게 나타낸 것은 무엇일까요?', opts:['5 + 3','5 × 5','5 + 5','5 × 3'], a:3, hint:'5가 모두 몇 번 더해졌나요?', exp:'5가 3번 더해져서 5 × 3이에요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'6. 곱셈', q:'4씩 5번 더한 것은 4의 몇 배일까요?', opts:['6배','5배','20배','4배'], a:1, hint:'4가 몇 번 더해졌는지 세어 보세요.', exp:'4가 5번 더해졌으므로 4의 5배예요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'6. 곱셈', q:'7이 3번 더해진 것을 곱셈식으로 나타내면 무엇일까요?', opts:['3 × 7','7 × 7','7 + 3','7 × 3'], a:3, hint:'7이 3번 더해졌어요.', exp:'7씩 3묶음이므로 7 × 3으로 나타내요!' },
     { lv:'elem', kind:'study', cat:'수학 2-1', unit:'6. 곱셈', q:'6개씩 4상자에 들어 있는 것은 "6의 몇 배"일까요?', opts:['4배','10배','6배','2배'], a:0, hint:'상자가 몇 개인지 세어 보세요.', exp:'6개씩 4묶음이므로 6의 4배예요!' },
     { lv:'elem', kind:'study', cat:'수학 2-1', unit:'6. 곱셈', q:'한 봉지에 8개씩 3봉지 있으면 모두 몇 개일까요?', opts:['11개','24개','32개','16개'], a:1, hint:'8 × 3을 계산해요.', exp:'8 × 3 = 24 → 모두 24개예요!' },
     { lv:'elem', kind:'study', cat:'수학 2-1', unit:'6. 곱셈', q:'곱셈식 3 × 5에서 "5"는 무엇을 나타낼까요?', opts:['한 묶음에 들어 있는 수','더한 결과','묶음의 수','전체의 수'], a:2, hint:'× 뒤의 수는 무엇을 세는 수예요.', exp:'3 × 5에서 5는 3씩 묶인 묶음의 수예요!' },
@@ -3024,7 +3059,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
 
     // ===== 수학 2-2 (총 100문항) =====
     { lv:'elem', kind:'study', cat:'수학 2-2', unit:'1. 네 자리 수', q:'100이 10개인 수는 무엇일까요?', opts:['200','1,000','10,000','110'], a:1, hint:'100이 10개 모이면 1,000이에요!', exp:'100이 10개이면 1,000(천)이에요!' },
-    { lv:'elem', kind:'study', cat:'수학 2-2', unit:'1. 네 자리 수', q:'3,482에서 숫자 4는 얼마를 나타낼까요?', opts:['4','40','400','4,000'], a:2, hint:'4는 백의 자리에 있어요.', exp:'3,482 = 3,000 + 400 + 80 + 2 → 4는 400을 나타내요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-2', unit:'1. 네 자리 수', q:'3,482에서 숫자 4는 얼마를 나타낼까요?', opts:['4','40','400','4,000'], a:2, hint:'4는 백의 자리에 있어요.', exp:'3,482에서 4는 백의 자리 숫자예요. 백의 자리 4는 400을 나타내요!' },
     { lv:'elem', kind:'study', cat:'수학 2-2', unit:'1. 네 자리 수', q:'2,650부터 100씩 뛰어 세면 2,650 다음에 오는 수는 무엇일까요?', opts:['2,660','2,750','2,850','3,650'], a:1, hint:'100씩 커지는 규칙이에요.', exp:'2,650 → 2,750 → 2,850 → 2,950 → 3,050이에요!' },
     { lv:'elem', kind:'study', cat:'수학 2-2', unit:'1. 네 자리 수', q:'4,315와 4,298 중 더 큰 수는 무엇일까요?', opts:['4,315','4,298','같다','알 수 없다'], a:0, hint:'천의 자리가 같으면 백의 자리를 비교해요.', exp:'백의 자리 3이 2보다 크므로 4,315 > 4,298이에요!' },
     { lv:'elem', kind:'study', cat:'수학 2-2', unit:'2. 곱셈구구', q:'7 × 8은 얼마일까요?', opts:['48','54','56','64'], a:2, hint:'7×7=49에서 7을 한 번 더해요.', exp:'칠 팔 오십육! 7 × 8 = 56이에요!' },
@@ -3045,8 +3080,8 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     { lv:'elem', kind:'study', cat:'수학 2-2', unit:'6. 규칙 찾기', q:'1, 3, 5, 7, 다음에 올 수는 무엇일까요?', opts:['8','9','10','11'], a:1, hint:'2씩 커지는 규칙이에요.', exp:'1, 3, 5, 7, 9 — 2씩 커져요!' },
     { lv:'elem', kind:'study', cat:'수학 2-2', unit:'1. 네 자리 수', q:'1,000은 100이 몇 개 모인 수일까요?', opts:['1개','20개','10개','100개'], a:2, hint:'100이 10개 모이면 1,000이에요.', exp:'1,000은 100이 10개 모인 수예요!' },
     { lv:'elem', kind:'study', cat:'수학 2-2', unit:'1. 네 자리 수', q:'1,000이 4개인 수는 무엇일까요?', opts:['4','40,000','4,000','400'], a:2, hint:'1,000이 몇 개인지 세어 보세요.', exp:'1,000이 4개이면 4,000이에요!' },
-    { lv:'elem', kind:'study', cat:'수학 2-2', unit:'1. 네 자리 수', q:'5,736에서 숫자 7은 얼마를 나타낼까요?', opts:['7','70','7,000','700'], a:3, hint:'7은 백의 자리에 있어요.', exp:'5,736 = 5,000 + 700 + 30 + 6 → 7은 700을 나타내요!' },
-    { lv:'elem', kind:'study', cat:'수학 2-2', unit:'1. 네 자리 수', q:'8,240에서 숫자 2는 얼마를 나타낼까요?', opts:['200','20','2,000','2'], a:0, hint:'2는 백의 자리에 있어요.', exp:'8,240 = 8,000 + 200 + 40 → 2는 200을 나타내요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-2', unit:'1. 네 자리 수', q:'5,736에서 숫자 7은 얼마를 나타낼까요?', opts:['7','70','7,000','700'], a:3, hint:'7은 백의 자리에 있어요.', exp:'5,736에서 7은 백의 자리 숫자예요. 백의 자리 7은 700을 나타내요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-2', unit:'1. 네 자리 수', q:'8,240에서 숫자 2는 얼마를 나타낼까요?', opts:['200','20','2,000','2'], a:0, hint:'2는 백의 자리에 있어요.', exp:'8,240에서 2는 백의 자리 숫자예요. 백의 자리 2는 200을 나타내요!' },
     { lv:'elem', kind:'study', cat:'수학 2-2', unit:'1. 네 자리 수', q:'7,095의 천의 자리 숫자는 무엇일까요?', opts:['9','7','0','5'], a:1, hint:'오른쪽부터 일, 십, 백, 천의 자리예요.', exp:'7,095의 천의 자리 숫자는 7이에요!' },
     { lv:'elem', kind:'study', cat:'수학 2-2', unit:'1. 네 자리 수', q:'삼천오백이십사를 숫자로 바르게 쓴 것은 무엇일까요?', opts:['3,502','3,524','35,024','3,254'], a:1, hint:'천의 자리 3, 백의 자리 5, 십의 자리 2, 일의 자리 4예요.', exp:'삼천오백이십사는 3,524로 써요!' },
     { lv:'elem', kind:'study', cat:'수학 2-2', unit:'1. 네 자리 수', q:'6,204를 바르게 읽은 것은 무엇일까요?', opts:['육천이백사','육천이천사','육천이십사','육백이백사'], a:0, hint:'천의 자리 6, 백의 자리 2, 십의 자리 0, 일의 자리 4예요.', exp:'6,204는 "육천이백사"라고 읽어요!' },
@@ -3110,7 +3145,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     { lv:'elem', kind:'study', cat:'수학 2-2', unit:'5. 표와 그래프', q:'좋아하는 과일을 조사했더니 사과 6명, 딸기 4명, 포도 3명이에요. 가장 많은 과일은 무엇일까요?', opts:['모두 같다','사과','딸기','포도'], a:1, hint:'개수가 가장 많은 것을 찾아요.', exp:'6명으로 가장 많은 사과가 가장 많아요!' },
     { lv:'elem', kind:'study', cat:'수학 2-2', unit:'5. 표와 그래프', q:'좋아하는 동물을 조사했더니 고양이 5명, 강아지 8명, 토끼 3명이에요. 가장 적은 동물은 무엇일까요?', opts:['모두 같다','강아지','토끼','고양이'], a:2, hint:'개수가 가장 적은 것을 찾아요.', exp:'3명으로 가장 적은 동물은 토끼예요!' },
     { lv:'elem', kind:'study', cat:'수학 2-2', unit:'5. 표와 그래프', q:'좋아하는 색을 조사했더니 빨강 7명, 파랑 5명, 노랑 4명이에요. 빨강은 노랑보다 몇 명 더 많을까요?', opts:['2명','1명','4명','3명'], a:3, hint:'7 - 4를 계산해요.', exp:'7 - 4 = 3 → 빨강은 노랑보다 3명 더 많아요!' },
-    { lv:'elem', kind:'study', cat:'수학 2-2', unit:'5. 표와 그래프', q:'좋아하는 계절을 조사했더니 봄 4명, 여름 6명, 가을 2명, 겨울 3명이에요. 모두 몇 명을 조사했을까요?', opts:['16명','14명','15명','13명'], a:2, hint:'4 + 6 + 2 + 3을 계산해요.', exp:'4 + 6 + 2 + 3 = 15 → 모두 15명을 조사했어요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-2', unit:'5. 표와 그래프', q:'좋아하는 계절을 조사했더니 봄 4명, 여름 6명이에요. 모두 몇 명을 조사했을까요?', opts:['16명','14명','10명','13명'], a:2, hint:'4 + 6을 계산해요.', exp:'4 + 6 = 10 → 모두 10명을 조사했어요!' },
     { lv:'elem', kind:'study', cat:'수학 2-2', unit:'5. 표와 그래프', q:'표로 나타내면 편리한 점은 무엇일까요?', opts:['자료의 많고 적음을 알기 쉽다','자료가 없어진다','개수를 셀 필요가 없다','조사할 필요가 없다'], a:0, hint:'표에 개수를 수로 정리해요.', exp:'표로 나타내면 자료의 많고 적음을 알기 쉬워요!' },
     { lv:'elem', kind:'study', cat:'수학 2-2', unit:'5. 표와 그래프', q:'그래프에서 ○가 가장 많이 쌓인 곳은 무엇을 뜻할까요?', opts:['아무것도 없는 것','가장 작은 것','개수가 가장 많은 것','개수가 가장 적은 것'], a:2, hint:'○ 하나가 하나의 개수예요.', exp:'○가 가장 많이 쌓인 곳이 개수가 가장 많은 것이에요!' },
     { lv:'elem', kind:'study', cat:'수학 2-2', unit:'6. 규칙 찾기', q:'5, 10, 15, 20, 다음에 올 수는 무엇일까요?', opts:['30','21','24','25'], a:3, hint:'5씩 커지는 규칙이에요.', exp:'5씩 커지는 규칙 → 다음 수는 25예요!' },
@@ -3380,7 +3415,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       }
       LEGACY_DAILY_DECK_KEYS.forEach(k => { if (localStorage.getItem(k) !== null) localStorage.removeItem(k); });
       const raw = JSON.parse(localStorage.getItem(DAILY_DECK_KEY) || 'null');
-      if (Array.isArray(raw) && raw.length === DAILY_DECK_SIZE) {
+      if (Array.isArray(raw) && raw.length === DAILY_DECK_SIZE && !raw.some(x => hasThreeOrMoreAddSub(x))) {
         _daily300Cache = raw;
         _daily300Date = today;
         return raw;
@@ -3400,6 +3435,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         if (!item || !item.q || byQ.has(item.q)) return;
         // Strictly lower elementary: no high-grade, no percentage/discount!
         if (item.lv === 'high') return;
+        if (hasThreeOrMoreAddSub(item)) return;
         if (item.q.includes('%') || item.q.includes('퍼센트') || item.q.includes('할인') || item.q.includes('백분율')) return;
         byQ.set(item.q, item);
       });
@@ -3430,13 +3466,13 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       // 0-2) 기존 초등 5기둥(한자 8급·속담·국어·상식·도덕, ELEM_FIVE_PILLAR_BANK)도 매일 골고루 포함!
       for (const item of ELEM_FIVE_PILLAR_BANK) {
         if (deck.length >= DAILY_DECK_SIZE) break;
-        if (!item || !item.q) continue;
+        if (!item || !item.q || hasThreeOrMoreAddSub(item)) continue;
         if (!seenDeck.has(item.q)) { seenDeck.add(item.q); deck.push(item); }
       }
       // 0-3) 2022 개정 초2 1·2학기 500문항(G2_CURRICULUM_BANK): 남은 자리(386)를 과목·학기 6묶음에 골고루 나누어,
       //      날짜마다 시작 위치를 돌려(로테이션) 며칠 안에 500문항 전체가 한 바퀴 돌며 모두 출제된다!
       const g2Static = (typeof G2_CURRICULUM_BANK !== 'undefined' ? G2_CURRICULUM_BANK : [])
-        .filter(item => item && item.q && !(item.q.includes('%') || item.q.includes('퍼센트') || item.q.includes('할인')));
+        .filter(item => item && item.q && !hasThreeOrMoreAddSub(item) && !(item.q.includes('%') || item.q.includes('퍼센트') || item.q.includes('할인')));
       const g2Slots = Math.max(0, DAILY_DECK_SIZE - deck.length);
       if (g2Static.length && g2Slots > 0) {
         const g2Groups = {};
@@ -3474,7 +3510,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         guard++;
         const lvPick = dynLevels[guard % dynLevels.length];
         const cand = genDynamicStudy(lvPick);
-        if (cand && cand.q && !cand.q.includes('%') && !cand.q.includes('퍼센트') && !cand.q.includes('할인') && !seenDeck.has(cand.q) && !usedQKeys.has(cand.q)) {
+        if (cand && cand.q && !hasThreeOrMoreAddSub(cand) && !cand.q.includes('%') && !cand.q.includes('퍼센트') && !cand.q.includes('할인') && !seenDeck.has(cand.q) && !usedQKeys.has(cand.q)) {
           seenDeck.add(cand.q);
           deck.push(cand);
         }
@@ -3500,13 +3536,13 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
   function genFreshDynamic(lv, roundSeen) {
     for (let i = 0; i < 60; i++) {
       const cand = genDynamicStudy(lv);
-      if (cand && cand.q && (lv !== 'easy' || isKinderSafeQ(cand)) && !usedQKeys.has(cand.q) && (!roundSeen || !roundSeen.has(cand.q))) {
+      if (cand && cand.q && !hasThreeOrMoreAddSub(cand) && (lv !== 'easy' || isKinderSafeQ(cand)) && !usedQKeys.has(cand.q) && (!roundSeen || !roundSeen.has(cand.q))) {
         markUsedQ(cand.q, roundSeen);
         return cand;
       }
     }
     const fallback = genDynamicStudy(lv);
-    if (fallback && fallback.q) markUsedQ(fallback.q, roundSeen);
+    if (fallback && fallback.q && !hasThreeOrMoreAddSub(fallback)) markUsedQ(fallback.q, roundSeen);
     return fallback;
   }
 
@@ -3575,6 +3611,217 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     if (!isMath) return true;
     return isKinderAddSubQ(q);
   }
+  // 초등 저학년 산수 가드: 숫자 3개 이상을 잇달아 더하거나 빼는(+, - 연산자 2개 이상) 식은 출제하지 않는다.
+  function hasThreeOrMoreAddSub(q) {
+    if (!q) return false;
+    const fields = [q.q, q.hint, q.exp];
+    if (Array.isArray(q.opts)) fields.push(...q.opts);
+    for (const f of fields) {
+      if (typeof f !== 'string' || !f) continue;
+      if (/(?:□|\d[\d,]*)\s*(?:개|명|마리|권|살|cm|m|원|점|초|분|시간|쪽|번|배|상자|봉지|묶음|조각|가지|대|잔|그루|송이|켤레|벌|장|칸|줄|모둠|팀|사람)?\s*[+\-]\s*(?:□|\d[\d,]*)\s*(?:개|명|마리|권|살|cm|m|원|점|초|분|시간|쪽|번|배|상자|봉지|묶음|조각|가지|대|잔|그루|송이|켤레|벌|장|칸|줄|모둠|팀|사람)?\s*[+\-]\s*(?:□|\d[\d,]*)/.test(f)) return true;
+    }
+    return false;
+  }
+
+  // ===== 세로셈(2항 덧셈·뺄셈) 판별·단계별 풀이·카드·숫자 패드 (초등 elem/all 전용, 유치원 제외) =====
+  const VA_PLACE_NAMES = ['일', '십', '백', '천'];
+  function getVerticalArith(q) {
+    if (!q || !q.q) return null;
+    if (q.lv !== 'elem' && q.lv !== 'all') return null; // 유치원(easy)은 절대 세로셈/숫자패드로 바꾸지 않는다
+    if (hasThreeOrMoreAddSub(q)) return null;
+    const cat = String(q.cat || '');
+    if (/유치원|영어/.test(cat)) return null;
+    let a = null, op = null, b = null;
+    if (q.va && Number.isInteger(q.va.a) && Number.isInteger(q.va.b) && (q.va.op === '+' || q.va.op === '-')) {
+      a = q.va.a; b = q.va.b; op = q.va.op;
+    } else {
+      const m = String(q.q).match(/^(\d{1,3})\s*([+\-])\s*(\d{1,3})\s*(?:은|는)?\s*얼마/);
+      if (!m) return null;
+      a = Number(m[1]); op = m[2]; b = Number(m[3]);
+    }
+    const result = op === '+' ? a + b : a - b;
+    if (!(a >= 0 && b >= 0 && result >= 0 && a <= 999 && b <= 999 && result <= 999)) return null;
+    if (op === '-' && a < b) return null;
+    // 4지선다 보기가 모두 숫자이고 정답 보기가 계산 결과와 같을 때만 세로셈으로 출제한다 (개념·서술형 제외)
+    if (!Array.isArray(q.opts) || q.opts.length < 2 || !(q.a >= 0 && q.a < q.opts.length)) return null;
+    for (const o of q.opts) { if (!/^\s*-?\d+\s*$/.test(String(o))) return null; }
+    if (Number(String(q.opts[q.a]).trim()) !== result) return null;
+    return { a, op, b, result, cols: Math.max(String(a).length, String(b).length, String(result).length) };
+  }
+  // 자릿수별 풀이: 일의 자리 → 십의 자리 → 백의 자리 순서로 받아올림/받아내림을 단계별 설명
+  function buildVerticalExplain(a, op, b) {
+    const result = op === '+' ? a + b : a - b;
+    const cols = Math.max(String(a).length, String(b).length, String(result).length);
+    const ad = String(a).padStart(cols, '0').split('').reverse().map(Number);
+    const bd = String(b).padStart(cols, '0').split('').reverse().map(Number);
+    const steps = [];
+    const objP = (n) => ([0, 1, 3, 6, 7, 8].indexOf(Number(n) % 10) >= 0 ? '을' : '를'); // 칠→을, 구→를 (숫자 읽는 소리 받침)
+    if (op === '+') {
+      let carry = 0;
+      for (let p = 0; p < cols; p++) {
+        const da = ad[p], db = bd[p];
+        const sum = da + db + carry;
+        const digit = sum % 10;
+        const nextCarry = sum >= 10 ? 1 : 0;
+        const place = VA_PLACE_NAMES[p] + '의 자리';
+        const expr = carry > 0 ? `${da} + ${db} + ${carry}(받아올림) = ${sum}` : `${da} + ${db} = ${sum}`;
+        let tail;
+        if (nextCarry) {
+          const nextPlace = (VA_PLACE_NAMES[p + 1] || '다음') + '의 자리';
+          tail = `${digit} 쓰고, ${nextPlace}로 ${nextCarry} 받아올림!`;
+        } else {
+          tail = `${digit}`;
+        }
+        steps.push({ place: p, title: place, text: `${expr} → ${tail}` });
+        carry = nextCarry;
+      }
+      if (carry > 0) steps.push({ place: cols, title: (VA_PLACE_NAMES[cols] || '다음') + '의 자리', text: `받아올림한 ${carry} → ${carry}` });
+    } else {
+      let borrow = 0;
+      for (let p = 0; p < cols; p++) {
+        const cur = ad[p] - borrow;
+        const db = bd[p];
+        const place = VA_PLACE_NAMES[p] + '의 자리';
+        let text;
+        if (cur < db) {
+          const nextPlace = (VA_PLACE_NAMES[p + 1] || '다음') + '의 자리';
+          const boosted = cur + 10;
+          const digit = boosted - db;
+          text = borrow > 0
+            ? `1 빌려줘서 ${cur} 남았는데 ${db}${objP(db)} 못 빼요 → ${nextPlace}에서 10 빌려오기! ${boosted} - ${db} = ${digit}`
+            : `${cur}에서 ${db}${objP(db)} 못 빼요 → ${nextPlace}에서 10 빌려오기! ${boosted} - ${db} = ${digit}`;
+          borrow = 1;
+        } else {
+          const digit = cur - db;
+          text = borrow > 0
+            ? `1 빌려줘서 ${cur} 남았어요 → ${cur} - ${db} = ${digit}`
+            : `${cur} - ${db} = ${digit}`;
+          borrow = 0;
+        }
+        steps.push({ place: p, title: place, text });
+      }
+    }
+    return { a, op, b, result, cols, steps };
+  }
+  function verticalExplainHTML(a, op, b) {
+    const info = buildVerticalExplain(a, op, b);
+    const mark = ['①', '②', '③', '④'];
+    const lines = info.steps.map((st, i) => `<li><b>${mark[i] || (i + 1) + '.'} ${st.title}:</b> ${st.text}</li>`).join('');
+    return `<div class="va-explain" data-va-explain="1"><div class="va-explain-title">💡 풀이</div><ol class="va-explain-list">${lines}</ol><div class="va-explain-ans">→ 정답: <b>${info.result}</b></div></div>`;
+  }
+  // 세로셈 카드: 위 줄 A, 아래 줄 +/− 와 B, 가로선, 정답 네모칸(cols칸) — 누르는 대로 왼쪽부터 채워진다.
+  function verticalCardHTML(va, input, opts) {
+    const o = opts || {};
+    const cols = va.cols;
+    const padA = String(va.a).padStart(cols, ' ').split('');
+    const padB = String(va.b).padStart(cols, ' ').split('');
+    const inp = String(input == null ? '' : input).replace(/[^0-9]/g, '');
+    const resPad = o.reveal ? String(va.result).padStart(cols, ' ').split('') : null;
+    const cell = (ch, cls) => `<span class="va-cell${cls ? ' ' + cls : ''}">${ch === ' ' || ch === '' ? '&nbsp;' : ch}</span>`;
+    const rowA = padA.map(ch => cell(ch)).join('');
+    const rowB = padB.map(ch => cell(ch)).join('');
+    let boxes = '';
+    for (let i = 0; i < cols; i++) {
+      let ch = '';
+      if (o.reveal) ch = (resPad[i] === ' ' ? '' : resPad[i]);
+      else if (i < inp.length) ch = inp[i];
+      boxes += cell(ch, 'va-box' + (ch !== '' ? ' filled' : ''));
+    }
+    const statusCls = o.grade === true ? ' va-ok' : (o.grade === false ? ' va-bad' : '');
+    return `<div class="va-card va-cols-${cols}${statusCls}" data-va-card="1">`
+      + `<div class="va-row va-row-a"><span class="va-op">&nbsp;</span>${rowA}</div>`
+      + `<div class="va-row va-row-b"><span class="va-op">${va.op === '+' ? '+' : '−'}</span>${rowB}</div>`
+      + `<div class="va-line"></div>`
+      + `<div class="va-row va-row-ans"><span class="va-op">&nbsp;</span>${boxes}</div>`
+      + `</div>`;
+  }
+  // 큰 숫자 패드(3열 그리드): 7 8 9 / 4 5 6 / 1 2 3 / ⌫ 0 ✅ 확인 — 확인 버튼은 빈 값이면 비활성화
+  function buildVerticalPad(container, onKey, okDisabled) {
+    if (!container) return null;
+    container.innerHTML = '';
+    container.style.display = 'grid';
+    const keys = ['7','8','9','4','5','6','1','2','3','back','0','ok'];
+    let okBtn = null;
+    keys.forEach(k => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'va-key' + (k === 'back' ? ' va-key-fn' : (k === 'ok' ? ' va-key-ok' : ''));
+      b.dataset.vaKey = k;
+      b.textContent = k === 'back' ? '⌫ 지우기' : (k === 'ok' ? '✅ 확인' : k);
+      if (k === 'ok') { b.disabled = !!okDisabled; okBtn = b; }
+      b.addEventListener('click', () => onKey(k));
+      container.appendChild(b);
+    });
+    return okBtn;
+  }
+  function hasAddCarry(a, b) {
+    let carry = 0;
+    while (a > 0 || b > 0) {
+      const sum = (a % 10) + (b % 10) + carry;
+      if (sum >= 10) return true;
+      carry = 0; a = Math.floor(a / 10); b = Math.floor(b / 10);
+    }
+    return false;
+  }
+  function hasSubBorrow(a, b) {
+    let borrow = 0;
+    while (a > 0 || b > 0) {
+      const da = (a % 10) - borrow;
+      const db = b % 10;
+      if (da < db) return true;
+      borrow = 0; a = Math.floor(a / 10); b = Math.floor(b / 10);
+    }
+    return false;
+  }
+  function makeVerticalElemOpts(ans) {
+    const s = new Set([ans]);
+    const offs = [1, 2, 10, 20, 9, 11, 100, 90, 110];
+    let guard = 0;
+    while (s.size < 4 && guard < 80) {
+      guard++;
+      const off = offs[genRandInt(0, offs.length - 1)] * (Math.random() < 0.5 ? -1 : 1);
+      const cand = ans + off;
+      if (cand > 0 && cand <= 999 && cand !== ans) s.add(cand);
+    }
+    while (s.size < 4) s.add(Math.max(1, ans + s.size * 7));
+    const arr = shuffle([...s]);
+    return { opts: arr.map(String), a: arr.indexOf(ans) };
+  }
+  // 초등 저학년 동적 세로셈: 3자리 ± 2·3자리 2항 전용 (받아올림/받아내림 포함·미포함 골고루)
+  function genVerticalElemQ() {
+    const isAdd = Math.random() < 0.5;
+    const twoDigitB = Math.random() < 0.5;
+    let a = 482, b = 384, ans = 866, guard = 0;
+    if (isAdd) {
+      const wantCarry = Math.random() < 0.55;
+      for (guard = 0; guard < 120; guard++) {
+        a = genRandInt(120, 899);
+        b = twoDigitB ? genRandInt(13, 98) : genRandInt(105, 699);
+        ans = a + b;
+        if (ans > 999 || ans < 100) continue;
+        if (hasAddCarry(a, b) !== wantCarry) continue;
+        break;
+      }
+      if (guard >= 120) { a = 482; b = 384; ans = 866; }
+      const o = makeVerticalElemOpts(ans);
+      const hint = hasAddCarry(a, b) ? '일의 자리부터 더해요. 받아올림이 생기면 윗자리에 1을 꼭 더해 줘요!' : '일의 자리부터 차례로 더해 봐요. 받아올림은 없어요!';
+      return { lv:'elem', kind:'study', cat:'저학년 · 세로셈 덧셈', q:`${a} + ${b} = ?`, opts:o.opts, a:o.a, va:{ a, op:'+', b }, hint, exp:`${a} + ${b} = ${ans}예요!` };
+    } else {
+      const wantBorrow = Math.random() < 0.55;
+      for (guard = 0; guard < 120; guard++) {
+        a = genRandInt(210, 999);
+        b = twoDigitB ? genRandInt(13, 98) : genRandInt(105, 699);
+        ans = a - b;
+        if (ans < 100 || ans > 999) continue;
+        if (hasSubBorrow(a, b) !== wantBorrow) continue;
+        break;
+      }
+      if (guard >= 120) { a = 536; b = 97; ans = 439; }
+      const o = makeVerticalElemOpts(ans);
+      const hint = hasSubBorrow(a, b) ? '일의 자리부터 빼요. 모자라면 윗자리에서 10을 빌려와요!' : '일의 자리부터 차례로 빼 봐요. 받아내림은 없어요!';
+      return { lv:'elem', kind:'study', cat:'저학년 · 세로셈 뺄셈', q:`${a} - ${b} = ?`, opts:o.opts, a:o.a, va:{ a, op:'-', b }, hint, exp:`${a} - ${b} = ${ans}예요!` };
+    }
+  }
   function makeKidUniqueOpts(ans, unit = '') {
     // 0~9 한 자리 수 보기만 생성 (유치원 수학 전용)
     const pool = [0,1,2,3,4,5,6,7,8,9].filter(v => v !== ans);
@@ -3604,14 +3851,9 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       }
     } else if (lv === 'elem') {
       const t = genRandInt(0, 3);
-      if (t === 0) {
-        const x = genRandInt(12, 48), y = genRandInt(11, 39), ans = x + y;
-        const o = makeUniqueOpts(ans, 4);
-        return { lv:'elem', kind:'study', cat:'저학년 · 덧셈', q:`${x} + ${y} = ?`, opts:o.opts, a:o.a, hint:'십의 자리끼리, 일의 자리끼리 더해 보세요!', exp:`${x} + ${y} = ${ans}예요!` };
-      } else if (t === 1) {
-        const x = genRandInt(35, 92), y = genRandInt(11, 34), ans = x - y;
-        const o = makeUniqueOpts(ans, 4);
-        return { lv:'elem', kind:'study', cat:'저학년 · 뺄셈', q:`${x} - ${y} = ?`, opts:o.opts, a:o.a, hint:'십의 자리부터 빼고 일의 자리를 정리해 보세요!', exp:`${x} - ${y} = ${ans}예요!` };
+      if (t === 0 || t === 1) {
+        // 3자리 ± 2·3자리 2항 세로셈 전용 (받아올림/받아내림 포함·미포함)
+        return genVerticalElemQ();
       } else if (t === 2) {
         return genGugudanQ();
       } else {
@@ -3683,12 +3925,12 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     //  4) 오늘의 덱 남은 문제(다른 풀에서 넘어옴), 덱까지 모두 mastered면 덱 사이클 초기화
     //  5) 그래도 없으면 새 동적 문제
     const allow = allowFn || (fallbackLv === 'easy' ? isKinderSafeQ : null);
-    const basePool = allow ? pool.filter(allow) : pool;
+    const basePool = (allow ? pool.filter(allow) : pool).filter(x => !hasThreeOrMoreAddSub(x));
     const deck = getDaily300Deck();
     let deckSet = _deckQSetCache;
     if (!deckSet || _deckQSetRef !== deck) { deckSet = new Set(deck.map(x => x.q)); _deckQSetCache = deckSet; _deckQSetRef = deck; }
     const inRound = x => !!(roundSeen && roundSeen.has(x.q));
-    const usable = x => !!(x && x.q && (!allow || allow(x)) && !inRound(x));
+    const usable = x => !!(x && x.q && (!allow || allow(x)) && !inRound(x)) && !hasThreeOrMoreAddSub(x);
     const poolOk = basePool.filter(usable);
     const isMastered = x => masteredQKeys.has(normQKey(x.q));
     const isRecent = x => recentQSet.has(normQKey(x.q));
@@ -4102,14 +4344,14 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     const useLv = lv === 'all' ? ['easy','elem'][genRandInt(0, 1)] : (lv === 'high' ? 'elem' : lv);
     reviewBudget = 2;
     const extraFive = (typeof ELEM_FIVE_PILLAR_BANK !== 'undefined' ? ELEM_FIVE_PILLAR_BANK : []);
-    const g2Bank = (typeof G2_CURRICULUM_BANK !== 'undefined' ? G2_CURRICULUM_BANK : []);
+    const g2Bank = (typeof G2_CURRICULUM_BANK !== 'undefined' ? G2_CURRICULUM_BANK : []).filter(q => q && !hasThreeOrMoreAddSub(q));
     // 2022 개정 초2 1·2학기 500문항: 국어(2-1·2-2 160) / 수학(2-1·2-2 200) / 통합(2-1·2-2 140)
     const g2Korean = g2Bank.filter(q => q.kind === 'study' && q.cat && q.cat.includes('국어'));
     const g2Math = g2Bank.filter(q => q.kind === 'study' && q.cat && q.cat.includes('수학'));
     const g2World = g2Bank.filter(q => q.kind === 'study' && q.cat && q.cat.includes('통합'));
     // 라운드 12문제 배분: 국어·속담 4 · 수학 4 · 한자8급 2 · 통합·상식·도덕 1 · 넌센스 1 (합계 12)
     const koreanPool = [...QUIZ_BANK, ...WORLD_STUDY_BANK, ...extraFive, ...g2Korean].filter(q => q.kind === 'study' && q.cat && (q.cat.includes('국어') || q.cat.includes('속담')));
-    const mathPool = [...QUIZ_BANK, ...WORLD_STUDY_BANK, ...extraFive, ...g2Math].filter(q => q.kind === 'study' && q.cat && q.cat.includes('수학'));
+    const mathPool = [...QUIZ_BANK, ...WORLD_STUDY_BANK, ...extraFive, ...g2Math].filter(q => q.kind === 'study' && q.cat && q.cat.includes('수학') && !hasThreeOrMoreAddSub(q));
     const hanjaPool = [...WORLD_STUDY_BANK, ...extraFive].filter(q => q.cat && q.cat.includes('한자'));
     const worldPool = [...WORLD_STUDY_BANK, ...extraFive, ...g2World].filter(q => q.kind === 'study' && q.cat && !q.cat.includes('국어') && !q.cat.includes('속담') && !q.cat.includes('한자') && !q.cat.includes('수학') && !q.cat.includes('넌센스'));
     const funOnePool = [...QUIZ_BANK.filter(q => q.kind === 'fun'), ...EXTRA_FUN];
@@ -4131,7 +4373,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       pickFresh(worldPool, roundSeen, useLv),
       // 넌센스·유머 1문제!
       pickFresh(funOnePool, roundSeen, useLv)
-    ].filter(Boolean);
+    ].filter(Boolean).filter(q => !hasThreeOrMoreAddSub(q));
     const shuffled = balanceAnswerSlots(shuffle(list).slice(0, ROUND_LEN_STD));
     return shuffled;
   }
@@ -4361,6 +4603,9 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
   let qResults = [];
   let hintUsed = false;
   let busy = false;
+  let verticalActive = false;   // 현재 문제가 초등 2항 세로셈(숫자 패드 입력)인지
+  let verticalInput = '';       // 숫자 패드로 누른 답
+  let verticalOkBtn = null;     // ✅ 확인 버튼 (빈 값이면 비활성화)
 
   let currentCP = 100;
   let encounterTier = 'normal';
@@ -4589,6 +4834,11 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       else { unitEl.textContent = ''; unitEl.style.display = 'none'; }
     }
     document.getElementById('quizQ').textContent = item.q;
+    const vaItem = getVerticalArith(item);
+    verticalActive = !!vaItem;
+    verticalInput = '';
+    verticalOkBtn = null;
+    if (!vaItem) hideCatchVerticalUI();
     document.getElementById('hintText').className = 'hint-text';
     document.getElementById('hintText').textContent = '';
     document.getElementById('hintBtn').disabled = false;
@@ -5088,11 +5338,71 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       if (nextBtn) nextBtn.addEventListener('click', advanceTrace);
       return;
     }
+    if (vaItem) { showCatchVerticalUI(item, vaItem); return; }
     item.opts.forEach((lbl, idx) => {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'opt-btn'; b.textContent = lbl;
       b.addEventListener('click', () => answerCatch(idx, b));
       optsEl.appendChild(b);
+    });
+  }
+
+  // ===== 포획 퀴즈: 세로셈 카드 + 숫자 패드 입력 (초등 2항 산수 전용) =====
+  function hideCatchVerticalUI() {
+    const vEl = document.getElementById('quizVertical');
+    const kEl = document.getElementById('quizKeypad');
+    if (vEl) { vEl.style.display = 'none'; vEl.innerHTML = ''; }
+    if (kEl) { kEl.style.display = 'none'; kEl.innerHTML = ''; }
+    verticalOkBtn = null;
+  }
+  function showCatchVerticalUI(item, va) {
+    const qEl = document.getElementById('quizQ');
+    if (qEl) qEl.style.display = 'none';
+    const optsEl = document.getElementById('quizOpts');
+    if (optsEl) { optsEl.innerHTML = ''; optsEl.style.display = 'none'; }
+    const vEl = document.getElementById('quizVertical');
+    if (vEl) { vEl.style.display = 'flex'; vEl.innerHTML = verticalCardHTML(va, '', {}); }
+    const kEl = document.getElementById('quizKeypad');
+    verticalOkBtn = buildVerticalPad(kEl, verticalKeyPress, true);
+    const fbEl = document.getElementById('quizFeedback');
+    if (fbEl) fbEl.textContent = '숫자 패드를 눌러 답을 만들고 ✅ 확인을 눌러요!';
+  }
+  function verticalKeyPress(key) {
+    if (!verticalActive || busy) return;
+    const item = quizList[qIndex];
+    const va = getVerticalArith(item);
+    if (!va) return;
+    if (key === 'back') {
+      verticalInput = verticalInput.slice(0, -1);
+    } else if (key === 'ok') {
+      if (!verticalInput.length) return;
+      submitVerticalCatchAnswer();
+      return;
+    } else if (/^[0-9]$/.test(String(key))) {
+      if (verticalInput.length >= va.cols) return;
+      verticalInput += String(key);
+    } else return;
+    const vEl = document.getElementById('quizVertical');
+    if (vEl) vEl.innerHTML = verticalCardHTML(va, verticalInput, {});
+    if (verticalOkBtn) verticalOkBtn.disabled = verticalInput.length === 0;
+  }
+  function submitVerticalCatchAnswer() {
+    if (busy || !verticalActive) return;
+    const item = quizList[qIndex];
+    const va = getVerticalArith(item);
+    if (!va || !verticalInput.length) return;
+    const typed = Number(verticalInput);
+    applyCatchAnswer(typed === va.result, null, { vertical: true, va, typed });
+  }
+  if (document && typeof document.addEventListener === 'function') {
+    document.addEventListener('keydown', (e) => {
+      if (!verticalActive || busy) return;
+      const ov = document.getElementById('battleGateOverlay');
+      if (ov && ov.classList && ov.classList.contains && ov.classList.contains('open')) return;
+      const k = e.key;
+      if (/^[0-9]$/.test(k)) { verticalKeyPress(k); if (e.preventDefault) e.preventDefault(); }
+      else if (k === 'Backspace') { verticalKeyPress('back'); if (e.preventDefault) e.preventDefault(); }
+      else if (k === 'Enter') { verticalKeyPress('ok'); if (e.preventDefault) e.preventDefault(); }
     });
   }
 
@@ -5110,26 +5420,39 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
 
   function answerCatch(idx, btn) {
     if (busy) return;
+    const item = quizList[qIndex];
+    const correct = idx === item.a;
+    applyCatchAnswer(correct, btn, null);
+  }
+  // 포획 퀴즈 공통 채점 처리 (4지선다·세로셈 숫자 패드 공용): recordStudy 동일 호출
+  function applyCatchAnswer(correct, btn, extra) {
+    if (busy) return;
     if (getBalls() <= 0) {
       document.getElementById('quizFeedback').textContent = '몬스터볼이 부족해요! [오늘의 볼 12문제] 탭에서 받아 오세요!';
       return;
     }
     busy = true;
     const item = quizList[qIndex];
+    const va = (extra && extra.vertical && extra.va) ? extra.va : null;
+    const typed = (extra && extra.vertical) ? extra.typed : null;
     const buttons = document.querySelectorAll('#quizOpts .opt-btn');
-    const correct = idx === item.a;
     recordStudy(correct, item);
+    const fbEl = document.getElementById('quizFeedback');
 
     if (correct) {
-      btn.classList.add('correct');
+      if (btn) btn.classList.add('correct');
       qResults[qIndex] = 'ok';
       addXP(15);
       grantPokemonXP(getPartnerId(), 15);
       beep([[523.25, 0.08, 0], [783.99, 0.12, 0.06]]);
       playHitBurstOnPokemon();
-      document.getElementById('quizFeedback').textContent = `정답! ${item.exp || ''}`;
+      if (va) {
+        fbEl.innerHTML = `⭕ 정답! ${item.exp || ''}` + verticalExplainHTML(va.a, va.op, va.b);
+      } else {
+        fbEl.textContent = `정답! ${item.exp || ''}`;
+      }
     } else {
-      btn.classList.add('wrong');
+      if (btn) btn.classList.add('wrong');
       if (buttons[item.a]) buttons[item.a].classList.add('correct');
       qResults[qIndex] = 'bad';
       wrongHits += 1;
@@ -5145,9 +5468,16 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         setTimeout(() => tw.classList.remove('hit-recoil'), 500);
       }
       updateBattleTrainerUI(wrongHits >= MAX_WRONG_KO);
-      document.getElementById('quizFeedback').textContent = wrongHits >= MAX_WRONG_KO
-        ? `😵 4번 틀려서 쓰러졌어요! ${currentPoke.name}을(를) 놓쳤어요!`
-        : `앗! 공격당했어요! 정답은 “${item.opts[item.a]}” (${item.exp || ''})`;
+      if (va) {
+        const baseMsg = wrongHits >= MAX_WRONG_KO
+          ? `😵 4번 틀려서 쓰러졌어요! ${currentPoke.name}을(를) 놓쳤어요!`
+          : `앗! 공격당했어요! 정답은 “${item.opts[item.a]}” <span class="va-typed">(내 답: ${typed})</span>`;
+        fbEl.innerHTML = baseMsg + verticalExplainHTML(va.a, va.op, va.b);
+      } else {
+        fbEl.textContent = wrongHits >= MAX_WRONG_KO
+          ? `😵 4번 틀려서 쓰러졌어요! ${currentPoke.name}을(를) 놓쳤어요!`
+          : `앗! 공격당했어요! 정답은 “${item.opts[item.a]}” (${item.exp || ''})`;
+      }
 
       // Pokemon DRAMATIC lunge attack + shockwave + projectile emoji!
       const atkMap = { '불꽃':'🔥', '물':'💧', '전기':'⚡', '풀':'🍃', '얼음':'❄️', '고스트':'👻', '에스퍼':'🌀', '드래곤':'🐉', '악':'💢', '페어리':'✨', '격투':'👊', '바위':'🪨', '땅':'🌋', '독':'☠️', '비행':'🌪️', '벌레':'🕸️', '강철':'⚙️' };
@@ -5187,12 +5517,18 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     const ansWord = item.opts && item.opts[item.a] !== undefined ? item.opts[item.a] : '';
     const enText = item && item.en ? String(item.en) : '';
     const isKORound = wrongHits >= MAX_WRONG_KO;
+    const vaCardHtml = va ? verticalCardHTML(va, String(typed), { reveal: true, grade: correct }) : '';
+    const expBlock = va
+      ? verticalExplainHTML(va.a, va.op, va.b)
+      : (item.exp ? `<div style="margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,0.92);font-size:18px;font-weight:700;color:#1E293B;line-height:1.5;word-break:keep-all;">💡 ${item.exp}</div>` : '');
     card.innerHTML = `
       <div style="pointer-events:auto;width:100%;max-width:460px;padding:20px 22px;border-radius:24px;border:4px solid ${correct ? '#16A34A' : '#DC2626'};background:${correct ? '#DCFCE7' : '#FEE2E2'};box-shadow:0 16px 40px rgba(15,23,42,0.34);text-align:center;">
         <div style="font-family:'Jua',sans-serif;font-size:32px;color:${correct ? '#15803D' : '#B91C1C'};line-height:1.15;">${correct ? '⭕ 정답이에요! (+15XP)' : (isKORound ? '😵 쓰러졌어요! (KO)' : '❌ 아쉬워요!')}</div>
         ${isKORound && currentPoke ? `<div style="margin-top:8px;padding:8px 14px;border-radius:14px;background:#FEF3C7;border:2.5px solid #D97706;font-family:'Jua',sans-serif;font-size:22px;color:#92400E;">💨 ${currentPoke.name}이(가) 도망갔다!</div>` : ''}
+        ${vaCardHtml ? `<div style="display:flex;justify-content:center;">${vaCardHtml}</div>` : ''}
         <div style="font-family:'Jua',sans-serif;font-size:25px;color:#0F172A;margin-top:8px;">정답: ${ansWord}</div>
-        ${item.exp ? `<div style="margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,0.92);font-size:18px;font-weight:700;color:#1E293B;line-height:1.5;word-break:keep-all;">💡 ${item.exp}</div>` : ''}
+        ${(va && !correct) ? `<div style="font-family:'Jua',sans-serif;font-size:19px;color:#7F1D1D;margin-top:4px;">내가 누른 답: ${typed}</div>` : ''}
+        ${expBlock}
         ${enText ? `<button type="button" id="ansSpeakBtn" style="margin-top:14px;min-height:52px;width:100%;padding:0 24px;border:3px solid #1D4ED8;border-radius:16px;background:#DBEAFE;color:#1E3A8A;font-family:'Jua',sans-serif;font-size:20px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,0.18);">🔊 다시 듣기</button>` : ''}
         <button type="button" id="ansNextNowBtn" style="margin-top:${enText ? '10px' : '16px'};min-height:52px;padding:0 28px;border:3px solid #1E293B;border-radius:16px;background:${correct ? '#16A34A' : '#EF4444'};color:#FFF;font-family:'Jua',sans-serif;font-size:20px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,0.22);">${isKORound || qIndex >= getRoundTotal() - 1 ? '결과 보기 🎯' : '다음 문제 ➡️'}</button>
       </div>
@@ -5221,6 +5557,10 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         setTimeout(() => {
           if (!advanced) document.body.appendChild(card);
         }, 300);
+      } else if (va) {
+        // 초등 세로셈 정답: 세로셈 카드 + 단계별 풀이를 보여 주고 천천히 넘어간다
+        setTimeout(() => { if (!advanced) document.body.appendChild(card); }, 260);
+        setTimeout(goNext, 8000);
       } else {
         // Correct answer: skip popup and keep snappy momentum right after hit FX!
         setTimeout(goNext, 650);
@@ -5232,6 +5572,8 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       }, 480);
       if (enText) {
         // 영어 문제 오답: 정답 공개(해설 카드) 후에만 「🔊 다시 듣기」로 들려주고, 자동으로 넘기지 않아요.
+      } else if (va) {
+        setTimeout(goNext, 9500);
       } else {
         setTimeout(goNext, (item.exp ? 5800 : 4700) + 480);
       }
@@ -5240,6 +5582,13 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
 
   function finishCatchRound(isRaidBonus) {
     document.body.classList.remove('trace-fs');
+    // 세로셈 카드·숫자 패드 정리 후 결과/볼 선택 화면으로 전환
+    try { if (typeof hideCatchVerticalUI === 'function') hideCatchVerticalUI(); } catch (e) {}
+    verticalActive = false;
+    const _qElEnd = document.getElementById('quizQ');
+    if (_qElEnd) _qElEnd.style.display = '';
+    const _optElEnd = document.getElementById('quizOpts');
+    if (_optElEnd) _optElEnd.style.display = '';
     const score = isRaidBonus ? getRoundTotal() : qResults.filter(x => x === 'ok').length;
     const totalQ = getRoundTotal();
     const passQ = getPassNeed();
@@ -7682,7 +8031,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
   let currentRegion = 'forest';
   try {
     const sr = localStorage.getItem('pkc_region');
-    if (sr && ['forest','beach','volcano','hill','thunder','ruin','snow','desert','sakura'].includes(sr)) currentRegion = sr;
+    if (sr && ['forest','beach','volcano','hill','thunder','ruin','snow','desert','sakura'].includes(sr)) currentRegion = (sr === 'hill' ? 'thunder' : sr);
   } catch (e) {}
   setTimeout(() => {
     document.querySelectorAll('#regionBar .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.reg === currentRegion));
@@ -7703,6 +8052,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     beach: ['물', '얼음', '비행'],
     volcano: ['불꽃', '바위', '땅', '드래곤'],
     hill: ['전기', '강철', '에스퍼', '격투'],
+    thunder: ['전기', '강철', '에스퍼', '격투'],
     ruin: ['고스트', '악', '페어리', '에스퍼'],
     snow: ['얼음', '물', '강철', '페어리'],
     desert: ['땅', '바위', '불꽃', '독'],
@@ -7972,18 +8322,26 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
   const RAID_BOSS_POOL = [10035, 10036, 10078, 10079, 644, 487, 646, 250, 493, 249, 643, 658, 149, 131, 151, 25, 143, 791, 792, 888, 889];
   const RAID_COOLDOWN_MS = 10 * 60 * 1000;
   const RAID_STATE_KEY = 'pkc_raid_towers_v1';
-  const GMAX_STATE_KEY = 'pkc_gmax_towers_v1';
+  const GMAX_STATE_KEY = 'pkc_gmax_towers_v2';
+  const GMAX_STATE_LEGACY_KEYS = ['pkc_gmax_towers_v1'];
+  // 지역별 고유 거다이맥스 보스 (GMAX_DATA: 10202=팬텀, 10203=킹크랩)
   const REGION_GMAX_BOSS = {
     forest:  10195, // 거다이맥스 이상해꽃
     beach:   10197, // 거다이맥스 거북왕
     volcano: 10196, // 거다이맥스 리자몽
-    thunder: 10199, // 거다이맥스 피카츄
-    ruins:   10203, // 거다이맥스 팬텀
+    thunder: 10199, // 거다이맥스 피카츄 (⚡ 번개 언덕)
+    hill:    10199, // 옛 지역 키 별칭 → 번개 언덕 피카츄
+    ruin:    10202, // 거다이맥스 팬텀 (신비의 유적)
+    ruins:   10202, // 옛 지역 키 별칭 → 팬텀
     snow:    10204, // 거다이맥스 라프라스
     desert:  10206, // 거다이맥스 잠만보
     sakura:  10205, // 거다이맥스 이브이
-    rainbow: 10202  // 거다이맥스 킹크랩/또는 랜덤
+    rainbow: 10203  // 거다이맥스 킹크랩 (무지개섬)
   };
+  // 지역 키 정규화: 번개 언덕은 'thunder' 하나로 통일 (옛 'hill' 저장값·호출도 같은 보스/상태를 쓰게 한다)
+  function canonRaidRegion(reg) {
+    return (reg === 'hill' || reg === 'ruins') ? (reg === 'hill' ? 'thunder' : 'ruin') : reg;
+  }
   function getGmaxBossPool() {
     if (typeof GMAX_DATA !== 'undefined' && Array.isArray(GMAX_DATA) && GMAX_DATA.length) {
       return GMAX_DATA.map(a => a[0]);
@@ -7991,15 +8349,19 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     return [10195, 10196, 10197, 10198, 10199, 10200, 10201, 10202, 10203, 10204, 10205, 10206];
   }
   function loadGmaxTowers() {
-    try { return JSON.parse(localStorage.getItem(GMAX_STATE_KEY) || '{}') || {}; } catch { return {}; }
+    try {
+      GMAX_STATE_LEGACY_KEYS.forEach(k => { if (localStorage.getItem(k) !== null) localStorage.removeItem(k); });
+      return JSON.parse(localStorage.getItem(GMAX_STATE_KEY) || '{}') || {};
+    } catch { return {}; }
   }
   function saveGmaxTowers(obj) {
     try { localStorage.setItem(GMAX_STATE_KEY, JSON.stringify(obj)); } catch {}
   }
   function getGmaxTowerState(reg) {
+    reg = canonRaidRegion(reg || currentRegion);
     const all = loadGmaxTowers();
-    const cur = all[reg];
-    if (cur && cur.bossId) {
+    let cur = all[reg];
+    if (cur && cur.bossId && (!DEX_MAP || DEX_MAP[cur.bossId])) {
       if (cur.nextAt && Date.now() >= cur.nextAt) {
         cur.nextAt = 0;
         all[reg] = cur;
@@ -8018,6 +8380,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     return cands.length ? cands[Math.floor(Math.random() * cands.length)] : 10196;
   }
   function rotateGmaxTowerAfterWin(reg) {
+    reg = canonRaidRegion(reg);
     const all = loadGmaxTowers();
     const cur = all[reg] || { bossId: REGION_GMAX_BOSS[reg] || 10196, nextAt: 0, announcedAt: 0 };
     const nextBossId = pickNextGmaxBossId(cur.bossId);
@@ -8035,7 +8398,8 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
   function openMapGmaxTower(bossId, reg) {
     const now = Date.now();
     if (now - _lastRaidTapAt < 450) return;
-    const st = getGmaxTowerState(reg || currentRegion);
+    reg = canonRaidRegion(reg || currentRegion);
+    const st = getGmaxTowerState(reg);
     if (st.nextAt && st.nextAt > now) {
       _lastRaidTapAt = now;
       const bObj = DEX_MAP[st.bossId];
@@ -8053,9 +8417,15 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     try { localStorage.setItem(RAID_STATE_KEY, JSON.stringify(obj)); } catch {}
   }
   function getRegionRaidState(reg) {
+    reg = canonRaidRegion(reg || currentRegion);
     const all = loadRaidTowers();
-    if (!all[reg]) {
+    const cur = all[reg];
+    if (!cur || !cur.bossId || (!DEX_MAP || !DEX_MAP[cur.bossId])) {
       all[reg] = { bossId: REGION_RAID_BOSS[reg] || 10035, nextAt: 0, announcedAt: 0 };
+      saveRaidTowers(all);
+    } else if (cur.nextAt && Date.now() >= cur.nextAt) {
+      cur.nextAt = 0;
+      all[reg] = cur;
       saveRaidTowers(all);
     }
     return all[reg];
@@ -8089,6 +8459,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     setTimeout(() => { b.style.opacity = '0'; setTimeout(() => b.remove(), 480); }, 4200);
   }
   function rotateRaidTowerAfterWin(reg) {
+    reg = canonRaidRegion(reg);
     const all = loadRaidTowers();
     const cur = all[reg] || { bossId: REGION_RAID_BOSS[reg] || 10035, nextAt: 0, announcedAt: 0 };
     const nextBossId = pickNextRaidBossId(cur.bossId);
@@ -8164,7 +8535,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     const now = Date.now();
     if (now - _lastRaidTapAt < 450) return;
     _lastRaidTapAt = now;
-    const targetReg = reg || currentRegion;
+    const targetReg = canonRaidRegion(reg || currentRegion);
     const rState = isGmax ? getGmaxTowerState(targetReg) : getRegionRaidState(targetReg);
     if (rState.nextAt > now) {
       showRaidNotice(`⏳ 다음 보스 등장까지 ${formatRaidMMSS(rState.nextAt - now)} 남았어요!`);
@@ -8255,7 +8626,8 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       const goRaid = (ev) => {
         ev.stopPropagation();
         if (ev.cancelable) ev.preventDefault();
-        openMapRaidTower(raidBossId, currentRegion);
+        const freshRaid = getRegionRaidState(currentRegion);
+        openMapRaidTower(freshRaid.bossId, currentRegion);
       };
       tower.addEventListener('pointerdown', (ev) => ev.stopPropagation());
       tower.addEventListener('touchstart', (ev) => ev.stopPropagation(), { passive: true });
@@ -8294,7 +8666,8 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       const goGmax = (ev) => {
         ev.stopPropagation();
         if (ev.cancelable) ev.preventDefault();
-        openMapGmaxTower(gState.bossId, currentRegion);
+        const freshGmax = getGmaxTowerState(currentRegion);
+        openMapGmaxTower(freshGmax.bossId, currentRegion);
       };
       gTower.addEventListener('pointerdown', (ev) => ev.stopPropagation());
       gTower.addEventListener('touchstart', (ev) => ev.stopPropagation(), { passive: true });
@@ -8418,6 +8791,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
 
   function walkToRegion(newReg, spawnX) {
     lastPortalAt = Date.now();
+    newReg = canonRaidRegion(newReg);
     currentRegion = newReg;
     try { localStorage.setItem('pkc_region', newReg); } catch (e) {}
     document.querySelectorAll('[data-region]').forEach(b => b.classList.toggle('active', b.dataset.region === newReg));
@@ -8611,7 +8985,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
           return;
         }
       }
-      currentRegion = targetReg;
+      currentRegion = canonRaidRegion(targetReg);
       try { localStorage.setItem('pkc_region', currentRegion); } catch (e) {}
       document.querySelectorAll('#regionBar .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
       forestView.className = 'forest-wrap' + (currentRegion !== 'forest' ? ` reg-${currentRegion}` : '');
@@ -9464,6 +9838,9 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
   let pendingBattleCallback = null;    // 5문제를 통과한 뒤에만 호출할 실제 배틀 진입 함수
   let pendingBattleLabel = '';
   let _battleGateAutoTimer = null;
+  let battleGateInput = '';            // 세로셈 게이트 숫자 패드 입력값
+  let battleGateVertical = null;       // 현재 게이트 문제가 세로셈이면 va 객체
+  let battleGateOkBtn = null;          // ✅ 확인 버튼
 
   function battleGateIsOpen() {
     const ov = document.getElementById('battleGateOverlay');
@@ -9492,6 +9869,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     const out = [];
     const addQ = (q) => {
       if (!q || !q.q || q.kind === 'trace' || !Array.isArray(q.opts) || q.opts.length < 2) return false;
+      if (hasThreeOrMoreAddSub(q)) return false;
       const k = normQKey(q.q);
       if (out.some(x => normQKey(x.q) === k)) return false;
       out.push(q); roundSeen.add(q.q);
@@ -9504,7 +9882,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     const easyCommon = [...kBank.filter(q => q.cat && !q.cat.includes('한글') && !q.cat.includes('영어')), ...QUIZ_BANK.filter(q => q.lv === 'easy' && q.kind === 'study' && q.cat === '상식' && isKinderSafeQ(q))];
     const easyFun = QUIZ_BANK.filter(q => q.lv === 'easy' && q.kind === 'fun' && isKinderSafeQ(q));
     // ── 초등 저학년(elem) 풀: 초2 500문항(국어·수학·통합) + 한자 8급·속담·상식·도덕 ──
-    const g2 = (typeof G2_CURRICULUM_BANK !== 'undefined' ? G2_CURRICULUM_BANK : []).filter(q => q && q.kind === 'study');
+    const g2 = (typeof G2_CURRICULUM_BANK !== 'undefined' ? G2_CURRICULUM_BANK : []).filter(q => q && q.kind === 'study' && !hasThreeOrMoreAddSub(q));
     const g2Korean = g2.filter(q => q.cat && q.cat.includes('국어'));
     const g2Math = g2.filter(q => q.cat && q.cat.includes('수학'));
     const g2World = g2.filter(q => q.cat && q.cat.includes('통합'));
@@ -9513,7 +9891,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     const proverbPool = [...WORLD_STUDY_BANK, ...QUIZ_BANK, ...pillars, ...g2].filter(q => q.kind === 'study' && q.cat && q.cat.includes('속담'));
     const worldPool = [...WORLD_STUDY_BANK, ...pillars, ...g2World].filter(q => q.kind === 'study' && q.cat && !q.cat.includes('국어') && !q.cat.includes('속담') && !q.cat.includes('한자') && !q.cat.includes('수학') && !q.cat.includes('넌센스'));
     const koreanPool = [...QUIZ_BANK, ...WORLD_STUDY_BANK, ...pillars, ...g2Korean].filter(q => q.kind === 'study' && q.cat && (q.cat.includes('국어') || q.cat.includes('속담')));
-    const mathPool = [...QUIZ_BANK, ...WORLD_STUDY_BANK, ...pillars, ...g2Math].filter(q => q.kind === 'study' && q.cat && q.cat.includes('수학'));
+    const mathPool = [...QUIZ_BANK, ...WORLD_STUDY_BANK, ...pillars, ...g2Math].filter(q => q.kind === 'study' && q.cat && q.cat.includes('수학') && !hasThreeOrMoreAddSub(q));
     const funPool = [...QUIZ_BANK.filter(q => q.kind === 'fun'), ...EXTRA_FUN];
 
     const easySlot = (slot) => {
@@ -9576,7 +9954,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       }
       addQ(q);
     }
-    return balanceAnswerSlots(out.slice(0, BATTLE_GATE_LEN));
+    return balanceAnswerSlots(out.filter(q => !hasThreeOrMoreAddSub(q)).slice(0, BATTLE_GATE_LEN));
   }
 
   function _bgSetText(id, txt) {
@@ -9610,7 +9988,23 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     battleGateRenderHeader();
     battleGateRenderDots();
     _bgSetText('bgQCat', item ? formatQuizCatLabel(item, false) : '');
-    _bgSetText('bgQuestion', item ? item.q : '');
+    const va = item ? getVerticalArith(item) : null;
+    battleGateVertical = va;
+    battleGateInput = '';
+    battleGateOkBtn = null;
+    const qel = document.getElementById('bgQuestion');
+    const vEl = document.getElementById('bgVertical');
+    const padEl = document.getElementById('bgKeypad');
+    if (va) {
+      // 초등 2항 세로셈: 4지선다 숨김 + 세로셈 카드 + 숫자 패드
+      if (qel) { qel.style.display = 'none'; qel.textContent = ''; }
+      if (vEl) { vEl.style.display = 'flex'; vEl.innerHTML = verticalCardHTML(va, '', {}); }
+      battleGateOkBtn = buildVerticalPad(padEl, battleGateKeyPress, true);
+    } else {
+      if (qel) { qel.style.display = ''; qel.textContent = item ? item.q : ''; }
+      if (vEl) { vEl.style.display = 'none'; vEl.innerHTML = ''; }
+      if (padEl) { padEl.style.display = 'none'; padEl.innerHTML = ''; }
+    }
     const fb = document.getElementById('bgFeedback');
     if (fb) { fb.className = 'bg-feedback'; fb.innerHTML = ''; }
     const act = document.getElementById('bgActions');
@@ -9618,19 +10012,54 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     const box = document.getElementById('bgOpts');
     if (box) {
       box.innerHTML = '';
-      if (item && Array.isArray(item.opts)) {
-        item.opts.forEach((lbl, i) => {
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.className = 'bg-opt';
-          b.dataset.bgOpt = String(i);
-          b.textContent = lbl;
-          b.addEventListener('click', () => battleGateAnswer(i));
-          box.appendChild(b);
-        });
+      if (va) {
+        box.style.display = 'none';
+      } else {
+        box.style.display = '';
+        if (item && Array.isArray(item.opts)) {
+          item.opts.forEach((lbl, i) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'bg-opt';
+            b.dataset.bgOpt = String(i);
+            b.textContent = lbl;
+            b.addEventListener('click', () => battleGateAnswer(i));
+            box.appendChild(b);
+          });
+        }
       }
     }
   }
+  function battleGateKeyPress(key) {
+    const st = battleGateState;
+    if (!st || st.phase !== 'quiz' || st.locked) return;
+    const item = st.questions[st.idx];
+    const va = battleGateVertical || (item ? getVerticalArith(item) : null);
+    if (!va) return;
+    if (key === 'back') {
+      battleGateInput = battleGateInput.slice(0, -1);
+    } else if (key === 'ok') {
+      if (!battleGateInput.length) return;
+      battleGateSubmitVertical();
+      return;
+    } else if (/^[0-9]$/.test(String(key))) {
+      if (battleGateInput.length >= va.cols) return;
+      battleGateInput += String(key);
+    } else return;
+    const vEl = document.getElementById('bgVertical');
+    if (vEl) vEl.innerHTML = verticalCardHTML(va, battleGateInput, {});
+    if (battleGateOkBtn) battleGateOkBtn.disabled = battleGateInput.length === 0;
+  }
+  function battleGateSubmitVertical() {
+    const st = battleGateState;
+    if (!st || st.phase !== 'quiz' || st.locked) return false;
+    const item = st.questions[st.idx];
+    const va = battleGateVertical || (item ? getVerticalArith(item) : null);
+    if (!va || !battleGateInput.length) return false;
+    const correct = Number(battleGateInput) === va.result;
+    return battleGateResolve(correct, -1, va);
+  }
+
   function battleGateRenderResult() {
     const st = battleGateState;
     if (!st) return;
@@ -9638,9 +10067,13 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     battleGateRenderHeader();
     battleGateRenderDots();
     const qcat = document.getElementById('bgQCat'); if (qcat) qcat.textContent = '';
-    const box = document.getElementById('bgOpts'); if (box) box.innerHTML = '';
+    const box = document.getElementById('bgOpts'); if (box) { box.innerHTML = ''; box.style.display = ''; }
+    battleGateVertical = null; battleGateInput = ''; battleGateOkBtn = null;
+    const vElR = document.getElementById('bgVertical'); if (vElR) { vElR.style.display = 'none'; vElR.innerHTML = ''; }
+    const padR = document.getElementById('bgKeypad'); if (padR) { padR.style.display = 'none'; padR.innerHTML = ''; }
     const qel = document.getElementById('bgQuestion');
     if (qel) {
+      qel.style.display = '';
       qel.innerHTML = `<div class="bg-result-emoji">${passed ? '🏆' : '💪'}</div>`
         + `<div class="bg-result-msg">${passed ? `통과! 5문제 중 ${st.correct}문제를 맞혔어요!` : `아쉬워요! 5문제 중 ${st.correct}문제를 맞혔어요.`}</div>`
         + `<div class="bg-result-sub">${passed ? `${st.label} — 이제 배틀을 시작해요!` : '3문제 이상 맞히면 배틀에 입장할 수 있어요. 다시 도전해 봐요!'}</div>`;
@@ -9703,21 +10136,31 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     if (!st || st.phase !== 'quiz' || st.locked) return false;
     const item = st.questions[st.idx];
     if (!item) return false;
-    st.locked = true;
     const chosen = Number(optIdx);
     const correct = chosen === item.a;
+    return battleGateResolve(correct, chosen, null);
+  }
+  // 게이트 공통 채점 (4지선다·세로셈 숫자 패드 공용): recordStudy(→MASTERED/WRONG/RECENT) 동일 기록
+  function battleGateResolve(correct, chosen, va) {
+    const st = battleGateState;
+    if (!st || st.phase !== 'quiz' || st.locked) return false;
+    const item = st.questions[st.idx];
+    if (!item) return false;
+    st.locked = true;
     st.answers[st.idx] = correct;
     if (correct) st.correct += 1;
     try { recordStudy(correct, item); } catch (e) {}
     st.phase = 'feedback';
-    const box = document.getElementById('bgOpts');
-    if (box && box.querySelectorAll) {
-      const bs = box.querySelectorAll('.bg-opt');
-      for (let i = 0; i < bs.length; i++) {
-        const b = bs[i];
-        if (i === item.a) b.classList.add('correct');
-        else if (i === chosen) b.classList.add('wrong');
-        b.disabled = true;
+    if (!va) {
+      const box = document.getElementById('bgOpts');
+      if (box && box.querySelectorAll) {
+        const bs = box.querySelectorAll('.bg-opt');
+        for (let i = 0; i < bs.length; i++) {
+          const b = bs[i];
+          if (i === item.a) b.classList.add('correct');
+          else if (i === chosen) b.classList.add('wrong');
+          b.disabled = true;
+        }
       }
     }
     const fb = document.getElementById('bgFeedback');
@@ -9725,9 +10168,20 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       const ansWord = item.opts[item.a];
       const enText = item.en ? String(item.en) : '';
       fb.className = 'bg-feedback ' + (correct ? 'ok' : 'bad');
-      fb.innerHTML = correct
-        ? `⭕ 정답이에요! 🎉<span class="bg-exp">${item.exp || ''}</span>`
-        : `❌ 아쉬워요! 정답은 “${ansWord}”<span class="bg-exp">${item.exp || ''}</span>`;
+      if (va) {
+        const typedTxt = battleGateInput || '';
+        const head = correct
+          ? `⭕ 정답이에요! 🎉<span class="bg-exp">${item.exp || ''}</span>`
+          : `❌ 아쉬워요! 정답은 “${ansWord}” <span class="va-typed">(내 답: ${typedTxt})</span><span class="bg-exp">${item.exp || ''}</span>`;
+        fb.innerHTML = head + verticalExplainHTML(va.a, va.op, va.b);
+        const vEl = document.getElementById('bgVertical');
+        if (vEl) vEl.innerHTML = verticalCardHTML(va, typedTxt, { reveal: true, grade: correct });
+        if (battleGateOkBtn) battleGateOkBtn.disabled = true;
+      } else {
+        fb.innerHTML = correct
+          ? `⭕ 정답이에요! 🎉<span class="bg-exp">${item.exp || ''}</span>`
+          : `❌ 아쉬워요! 정답은 “${ansWord}”<span class="bg-exp">${item.exp || ''}</span>`;
+      }
       if (enText) {
         const sb = document.createElement('button');
         sb.type = 'button'; sb.className = 'bg-btn speak'; sb.id = 'bgSpeakBtn';
@@ -9750,6 +10204,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     }
     return correct;
   }
+
   function battleGateNext() {
     const st = battleGateState;
     if (!st || st.phase !== 'feedback') return false;
@@ -9761,6 +10216,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     st.idx += 1;
     st.locked = false;
     st.phase = 'quiz';
+    battleGateInput = ''; battleGateVertical = null; battleGateOkBtn = null;
     battleGateRenderQuestion();
     return true;
   }
@@ -9791,12 +10247,25 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     battleGateState = null;
     pendingBattleCallback = null;
     pendingBattleLabel = '';
+    battleGateInput = ''; battleGateVertical = null; battleGateOkBtn = null;
     // 맵 레이드 탑에서 넘어온 강제 보스 지정은 취소 시 풀어 둔다 (다음 배틀은 선택한 메뉴 배틀로 시작)
     arForcedRaidBossId = 0;
     arForcedRaidRegion = '';
     gmaxTowerLaunch = false;
     _battleGateHide();
     return true;
+  }
+
+  if (document && typeof document.addEventListener === 'function') {
+    document.addEventListener('keydown', (e) => {
+      const st = battleGateState;
+      if (!st || st.phase !== 'quiz' || st.locked) return;
+      if (!battleGateVertical) return;
+      const k = e.key;
+      if (/^[0-9]$/.test(k)) { battleGateKeyPress(k); if (e.preventDefault) e.preventDefault(); }
+      else if (k === 'Backspace') { battleGateKeyPress('back'); if (e.preventDefault) e.preventDefault(); }
+      else if (k === 'Enter') { battleGateKeyPress('ok'); if (e.preventDefault) e.preventDefault(); }
+    });
   }
 
   // 모든 배틀 진입(새 배틀 시작 · 맵 메가/거다이 레이드 탑 · 메뉴 레이드)은 이 게이트를 먼저 통과해야 한다!
@@ -9854,10 +10323,10 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       boss.mood = isFromMapTower
         ? (raidVar >= 1.10 ? '🔥 폭주 보스!' : (raidVar >= 1.02 ? '⚡ 최강 컨디션!' : (raidVar <= 0.94 ? '😮‍💨 약간 지친 보스!' : '😤 보통 컨디션')))
         : '';
-      boss.maxHp = Math.round(boss.maxHp * 11.5 * towerBoost * raidVar);
+      boss.maxHp = Math.round(boss.maxHp * 9.2 * towerBoost * raidVar);
       boss.hp = boss.maxHp;
-      boss.atk = Math.round(boss.atk * 2.25 * towerBoost * (isFromMapTower ? (0.92 + Math.random() * 0.20) : 1));
-      boss.def = Math.round(boss.def * 1.50 * towerBoost * (isFromMapTower ? (0.92 + Math.random() * 0.20) : 1));
+      boss.atk = Math.round(boss.atk * 1.95 * towerBoost * (isFromMapTower ? (0.92 + Math.random() * 0.20) : 1));
+      boss.def = Math.round(boss.def * 1.35 * towerBoost * (isFromMapTower ? (0.92 + Math.random() * 0.20) : 1));
       enemyTeam.push(boss);
     } else {
       const ePool = arTier === 'boss'
