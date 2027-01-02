@@ -3462,7 +3462,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     const cols = Math.max(String(a).length, String(b).length, String(result).length);
     const ad = String(a).padStart(cols, '0').split('').reverse().map(Number);
     const bd = String(b).padStart(cols, '0').split('').reverse().map(Number);
-    const pName = (p) => (VA_PLACE_NAMES[p] || (p + 1) + '번째') + ' 자리';
+    const pName = (p) => (VA_PLACE_NAMES[p] ? VA_PLACE_NAMES[p] + '의 자리' : (p + 1) + '번째 자리');
     const objP = (n) => ([0, 1, 3, 6, 7, 8].indexOf(Number(n) % 10) >= 0 ? '을' : '를');
     const eunNeun = (n) => (objP(n) === '을' ? '은' : '는');
     if (op === '+') {
