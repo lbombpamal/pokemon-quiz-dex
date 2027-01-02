@@ -2113,7 +2113,7 @@ img.custom-mega-shiny, .mega-awakened-wrap > img.custom-mega-shiny {
       <button class="seg-btn" data-type="form" id="dexFormTabBtn" type="button" style="border-color:#6366F1;background:linear-gradient(135deg,#EEF2FF,#F5D0FE);color:#312E81;">🌀 폼 (0/82)</button>
       <button class="seg-btn" data-type="rerun" id="dexRerunTabBtn" type="button" style="border-color:#EC4899;background:linear-gradient(135deg,#FCE7F3,#FEF3C7);color:#9D174D;">🎀 복각 (0/21)</button>
       <button class="seg-btn" data-type="mega" type="button">🧬 메가진화 (48)</button>
-      <button class="seg-btn" data-type="custommega" data-filter="custommega" id="dexCustomMegaTabBtn" type="button" style="border-color:#9333EA;background:linear-gradient(135deg,#F3E8FF,#FCE7F3);color:#581C87;">✨ 커스텀 메가 (32종)</button>
+      <button class="seg-btn" data-type="custommega" data-filter="custommega" id="dexCustomMegaTabBtn" type="button" style="border-color:#9333EA;background:linear-gradient(135deg,#F3E8FF,#FCE7F3);color:#581C87;">✨ 커스텀 메가 (42종)</button>
       <button class="seg-btn" data-type="caught" type="button">잡은 것만</button>
       <button class="seg-btn" data-type="legend" type="button">전설·환상</button>
       <button class="seg-btn" data-type="featured" type="button">그림 있는 종</button>
@@ -6657,13 +6657,23 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     135: 'img/m_135.png',
     136: 'img/m_136.png',
     143: 'img/m_143.png',
+    144: 'img/m_144.png',
+    145: 'img/m_145.png',
+    146: 'img/m_146.png',
     149: 'img/m_149.png',
     151: 'img/m_151.png',
+    243: 'img/m_243.png',
+    244: 'img/m_244.png',
+    245: 'img/m_245.png',
     249: 'img/m_249.png',
+    251: 'img/m_251.png',
     250: 'img/m_250.png',
+    385: 'img/m_385.png',
+    386: 'img/m_386.png',
     483: 'img/m_483.png',
     484: 'img/m_484.png',
     487: 'img/m_487.png',
+    491: 'img/m_491.png',
     493: 'img/m_493.png',
     643: 'img/m_643.png',
     644: 'img/m_644.png',
@@ -6693,13 +6703,23 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     135: 'hue-rotate(10deg) saturate(0.62) brightness(1.22)',
     136: 'hue-rotate(-8deg) saturate(1.3) brightness(1.1)',
     143: 'hue-rotate(-34deg) saturate(1.2) brightness(1.08)',
+    144: 'hue-rotate(32deg) saturate(1.25) brightness(1.12)',
+    145: 'hue-rotate(-22deg) saturate(1.35) brightness(1.06)',
+    146: 'hue-rotate(-28deg) saturate(1.4) brightness(1.08)',
     149: 'hue-rotate(88deg) saturate(1.38) brightness(1.05)',
     151: 'hue-rotate(18deg) saturate(1.3) brightness(1.08)',
+    243: 'hue-rotate(-28deg) saturate(1.3) brightness(1.05)',
+    244: 'hue-rotate(60deg) saturate(1.2) brightness(1.08)',
+    245: 'hue-rotate(70deg) saturate(1.25) brightness(1.06)',
     249: 'hue-rotate(92deg) saturate(1.3) brightness(1.08)',
+    251: 'hue-rotate(-90deg) saturate(1.3) brightness(1.08)',
     250: 'hue-rotate(18deg) saturate(1.35) brightness(1.13)',
+    385: 'hue-rotate(-24deg) saturate(1.3) brightness(1.06)',
+    386: 'hue-rotate(40deg) saturate(1.3) brightness(1.05)',
     483: 'hue-rotate(22deg) saturate(1.3) brightness(1.06)',
     484: 'hue-rotate(30deg) saturate(1.3) brightness(1.06)',
     487: 'hue-rotate(52deg) saturate(1.25) brightness(1.05)',
+    491: 'hue-rotate(48deg) saturate(1.4) brightness(1.25)',
     493: 'hue-rotate(42deg) saturate(1.55) brightness(1.14)',
     643: 'hue-rotate(40deg) saturate(1.35) brightness(1.12)',
     644: 'hue-rotate(34deg) saturate(1.25) brightness(1.08)',
@@ -6724,10 +6744,12 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     else imgEl.style.removeProperty('--cm-shiny');
   }
   function getCustomMegaCutout(poke) {
-    return (poke && CUSTOM_MEGA_ART[poke.id]) ? CUSTOM_MEGA_ART[poke.id] : '';
+    const key = (poke && typeof poke === 'object') ? poke.id : poke;
+    return (key && CUSTOM_MEGA_ART[key]) ? CUSTOM_MEGA_ART[key] : '';
   }
   function getCustomMegaArt(poke) {
-    return (poke && CUSTOM_MEGA_ART[poke.id]) ? CUSTOM_MEGA_ART[poke.id] : '';
+    const key = (poke && typeof poke === 'object') ? poke.id : poke;
+    return (key && CUSTOM_MEGA_ART[key]) ? CUSTOM_MEGA_ART[key] : '';
   }
   function getMegaTheme(poke) {
     const t = String((poke && poke.type) || '');
@@ -9145,7 +9167,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
         if (idx === arState.myIdx) return '';
         const dead = f.hp <= 0;
         const p = (f.isDitto && f.tPoke) ? f.tPoke : f.p;
-        const cut = (typeof getCustomMegaCutout === 'function' && arIsMega(f)) ? getCustomMegaCutout(p.id) : null;
+        const cut = (typeof getCustomMegaCutout === 'function' && arIsMega(f)) ? getCustomMegaCutout(p) : null;
         const src = cut || (f.shiny && p.shiny ? p.shiny : p.img);
         if (dead) {
           return `<div style="position:relative;width:54px;height:54px;display:flex;align-items:flex-end;justify-content:center;margin-left:-10px;">
