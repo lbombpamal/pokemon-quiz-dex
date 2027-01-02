@@ -2213,7 +2213,7 @@ img.custom-mega-shiny, .mega-awakened-wrap > img.custom-mega-shiny {
       <button class="seg-btn" data-type="form" id="dexFormTabBtn" type="button" style="border-color:#6366F1;background:linear-gradient(135deg,#EEF2FF,#F5D0FE);color:#312E81;">🌀 폼 (0/82)</button>
       <button class="seg-btn" data-type="rerun" id="dexRerunTabBtn" type="button" style="border-color:#EC4899;background:linear-gradient(135deg,#FCE7F3,#FEF3C7);color:#9D174D;">🎀 복각 (0/21)</button>
       <button class="seg-btn" data-type="mega" type="button">🧬 메가진화 (48)</button>
-      <button class="seg-btn" data-type="custommega" data-filter="custommega" id="dexCustomMegaTabBtn" type="button" style="border-color:#9333EA;background:linear-gradient(135deg,#F3E8FF,#FCE7F3);color:#581C87;">✨ 커스텀 메가 (112종)</button>
+      <button class="seg-btn" data-type="custommega" data-filter="custommega" id="dexCustomMegaTabBtn" type="button" style="border-color:#9333EA;background:linear-gradient(135deg,#F3E8FF,#FCE7F3);color:#581C87;">✨ 커스텀 메가 (122종)</button>
       <button class="seg-btn" data-type="caught" type="button">잡은 것만</button>
       <button class="seg-btn" data-type="legend" type="button">전설·환상</button>
       <button class="seg-btn" data-type="featured" type="button">그림 있는 종</button>
@@ -7820,7 +7820,17 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     160: 'img/m_160.png',
     252: 'img/m_252.png',
     255: 'img/m_255.png',
-    258: 'img/m_258.png'
+    258: 'img/m_258.png',
+    155: 'img/m_155.png',
+    158: 'img/m_158.png',
+    159: 'img/m_159.png',
+    253: 'img/m_253.png',
+    256: 'img/m_256.png',
+    259: 'img/m_259.png',
+    387: 'img/m_387.png',
+    388: 'img/m_388.png',
+    389: 'img/m_389.png',
+    390: 'img/m_390.png'
   };
   // 이로치(색이 다른 포켓몬) 커스텀 메가 일러스트용 색조 변주 — 포켓몬별 대표 이로치 색감에 가깝게
   const CUSTOM_MEGA_SHINY_DEFAULT = 'hue-rotate(42deg) saturate(1.32) brightness(1.06)';
@@ -7936,7 +7946,17 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     160: 'hue-rotate(48deg) saturate(1.1) brightness(1.02)',
     252: 'hue-rotate(68deg) saturate(1.15) brightness(1.06)',
     255: 'hue-rotate(22deg) saturate(1.15) brightness(1.12)',
-    258: 'hue-rotate(75deg) saturate(1.25) brightness(1.05)'
+    258: 'hue-rotate(75deg) saturate(1.25) brightness(1.05)',
+    155: 'hue-rotate(172deg) saturate(0.9) brightness(1.06)',
+    158: 'hue-rotate(-28deg) saturate(1.15) brightness(1.08)',
+    159: 'hue-rotate(-32deg) saturate(1.15) brightness(1.08)',
+    253: 'hue-rotate(-100deg) saturate(1.2) brightness(1.05)',
+    256: 'hue-rotate(-25deg) saturate(1.1) brightness(1.08)',
+    259: 'hue-rotate(48deg) saturate(1.1) brightness(1.04)',
+    387: 'hue-rotate(45deg) saturate(1.2) brightness(1.05)',
+    388: 'hue-rotate(20deg) saturate(1.15) brightness(1.04)',
+    389: 'hue-rotate(22deg) saturate(1.15) brightness(1.05)',
+    390: 'hue-rotate(-42deg) saturate(1.25) brightness(1.05)'
   };
   function customMegaShinyFilter(pid) {
     return CUSTOM_MEGA_SHINY_FILTER[pid] || CUSTOM_MEGA_SHINY_DEFAULT;
