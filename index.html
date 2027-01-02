@@ -292,8 +292,8 @@
   .q-dot.bad { background: var(--bad); border-color: var(--bad); }
   .q-dot.now { border-color: var(--dex-red); background: var(--gold-soft); transform: scale(1.15); }
 
-  .quiz-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
-  .quiz-cat { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: var(--gold-soft); color: #92400E; }
+  .quiz-meta { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .quiz-cat { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: var(--gold-soft); color: #92400E; white-space: normal; line-height: 1.35; word-break: keep-all; }
   .hint-btn {
     min-height: 40px; padding: 0 14px; border-radius: 999px; border: 2px solid var(--gold);
     background: #FFFBEB; color: #92400E; font-size: 14.5px; font-weight: 800; cursor: pointer;
@@ -1703,6 +1703,7 @@ img.custom-mega-shiny, .mega-awakened-wrap > img.custom-mega-shiny {
           <span class="quiz-cat" id="quizCat">수학</span>
           <button class="hint-btn" id="hintBtn" type="button">💡 힌트 보기</button>
         </div>
+        <div class="quiz-unit" id="quizUnit" style="display:none;font-size:11.5px;font-weight:800;color:#64748B;margin:-2px 0 6px 2px;line-height:1.35;"></div>
         <div class="hint-text" id="hintText"></div>
         <h3 class="quiz-q" id="quizQ">문제를 불러오는 중...</h3>
         <div class="quiz-opts" id="quizOpts"></div>
@@ -2618,8 +2619,8 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
   // Daily 300-question pre-picked unique deck + strict persistent no-repeat tracker (up to 2,000)
   const USED_QS_KEY = 'pkc_used_qs';
   const DAILY_DATE_KEY = 'pkc_daily_quiz_date';
-  const DAILY_DECK_KEY = 'pkc_daily_deck_300_v6';
-  const LEGACY_DAILY_DECK_KEYS = ['pkc_daily_deck_100', 'pkc_daily_deck_300_v4', 'pkc_daily_deck_300_v5'];
+  const DAILY_DECK_KEY = 'pkc_daily_deck_300_v7';
+  const LEGACY_DAILY_DECK_KEYS = ['pkc_daily_deck_100', 'pkc_daily_deck_300_v4', 'pkc_daily_deck_300_v5', 'pkc_daily_deck_300_v6'];
   const ELEM_FIVE_PILLAR_BANK = [
     // 한자 (8급 기초)
     { lv:'elem', kind:'study', cat:'한자 8급', q:'한자 "山"의 뜻과 음은?', opts:['뫼 산','물 수','불 화','나무 목'], a:0, hint:'세 봉우리가 솟은 모양이에요!', exp:'山은 뫼(산) 산이에요!' },
@@ -2679,6 +2680,104 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       { lv:'elem', kind:'study', cat:'수학', q:'9 + 8 은 얼마일까요?', opts:['15','16','17','18'], a:2, hint:'9에 1을 더해 10을 만든 뒤 7을 더해요!', exp:'10 + 7 = 17이에요!' },
       { lv:'elem', kind:'study', cat:'상식', q:'1분은 몇 초일까요?', opts:['30초','50초','60초','100초'], a:2, hint:'시계 초바늘이 한 바퀴 도는 시간이에요!', exp:'1분은 60초예요!' },
       { lv:'elem', kind:'study', cat:'도덕', q:'친구가 나에게 장난감을 양보해 주었을 때 바른 말은?', opts:['당연한 거야','고마워, 다음엔 내가 양보할게','난 몰라','싫어'], a:1, hint:'고마운 마음을 말로 표현해요!', exp:'"고마워, 다음엔 내가 양보할게"라고 하면 우정이 더 돈독해져요!' }
+  ];
+  // ===== 2022 개정 초등학교 2학년 1·2학기 과목별 교육과정 퀴즈 83문항 (국어·수학·통합교과) =====
+  // cat: '국어 2-1' / '국어 2-2' / '수학 2-1' / '수학 2-2' / '통합 2-1' / '통합 2-2' / unit: 교과서 단원명(진도 배지 표시용)
+  const G2_CURRICULUM_BANK = [
+    // ===== 국어 2-1 =====
+    { lv:'elem', kind:'study', cat:'국어 2-1', unit:'4. 분위기를 살려 읽어요', q:'"닭"의 바른 발음은 무엇일까요?', opts:['[닥]','[달]','[닭]','[다기]'], a:0, hint:'겹받침 ㄺ은 혼자 있을 때 ㄱ만 소리 나요.', exp:'닭[닥] — 받침 ㄺ 중 ㄱ만 소리 나요!' },
+    { lv:'elem', kind:'study', cat:'국어 2-1', unit:'4. 분위기를 살려 읽어요', q:'"닭이"의 바른 발음은 무엇일까요?', opts:['[다기]','[닥이]','[달이]','[달기]'], a:3, hint:'뒤에 "이"가 오면 두 번째 받침 ㄱ이 뒤로 넘어가요.', exp:'닭이[달기] — 소리는 [달기]지만 쓸 때는 "닭이"예요!' },
+    { lv:'elem', kind:'study', cat:'국어 2-1', unit:'4. 분위기를 살려 읽어요', q:'"값"의 바른 발음은 무엇일까요?', opts:['[갑]','[갓]','[가]','[값]'], a:0, hint:'겹받침 ㅄ 중 ㅂ만 소리 나요.', exp:'값[갑] — 다만 "값이"는 [갑씨]예요!' },
+    { lv:'elem', kind:'study', cat:'국어 2-1', unit:'4. 분위기를 살려 읽어요', q:'"앉아요"의 바른 발음은 무엇일까요?', opts:['[안아요]','[안자요]','[아자요]','[앉아요]'], a:1, hint:'받침 ㄵ의 ㅈ이 뒤로 넘어가요.', exp:'앉아요[안자요] — 쓸 때는 "앉아요"라고 써요!' },
+    { lv:'elem', kind:'study', cat:'국어 2-1', unit:'4. 분위기를 살려 읽어요', q:'"많아요"의 바른 발음은 무엇일까요?', opts:['[만하요]','[만아요]','[마나요]','[많아요]'], a:2, hint:'ㄶ 뒤에 모음이 오면 ㅎ은 소리 나지 않아요.', exp:'많아요[마나요] — ㅎ은 소리 나지 않고 ㄴ이 넘어가요!' },
+    { lv:'elem', kind:'study', cat:'국어 2-1', unit:'4. 분위기를 살려 읽어요', q:'다음 중 겹받침이 있는 낱말은 무엇일까요?', opts:['꽃','밖','웃다','넓다'], a:3, hint:'서로 다른 자음 두 개가 받침에 와야 해요.', exp:'넓다의 ㄼ은 겹받침! 꽃·밖의 ㄲ은 같은 자음이 두 개(쌍받침)예요.' },
+    { lv:'elem', kind:'study', cat:'국어 2-1', unit:'3. 겪은 일을 나타내요', q:'"예쁜 꽃이 피었다."에서 "꽃"을 꾸며 주는 말은 무엇일까요?', opts:['예쁜','꽃','피었다','꽃이'], a:0, hint:'"어떤 꽃?" 하고 물었을 때 대답이 되는 말이에요.', exp:'"예쁜"이 꽃의 모양을 꾸며 줘요!' },
+    { lv:'elem', kind:'study', cat:'국어 2-1', unit:'3. 겪은 일을 나타내요', q:'자신이 겪은 일과 그때의 생각이나 느낌을 쓰는 글은 무엇일까요?', opts:['일기','설명하는 글','안내문','편지'], a:0, hint:'날짜와 날씨를 함께 쓰기도 해요.', exp:'겪은 일과 느낌을 담아 일기를 써요!' },
+    { lv:'elem', kind:'study', cat:'국어 2-1', unit:'5. 마음을 짐작해요', q:'이야기 속 인물의 마음을 짐작할 때 가장 알맞은 것은 무엇일까요?', opts:['인물이 한 일과 한 말을 살펴본다','글자 수를 센다','책의 값을 살핀다','쪽수를 확인한다'], a:0, hint:'인물의 행동과 말에 마음이 드러나요.', exp:'인물이 한 일, 한 말, 표정과 상황을 보고 마음을 짐작해요!' },
+    { lv:'elem', kind:'study', cat:'국어 2-1', unit:'6. 자신의 생각을 표현해요', q:'글을 읽고 중심 내용을 찾는 방법으로 알맞은 것은 무엇일까요?', opts:['제목과 반복해서 나오는 말을 살펴본다','글씨 모양을 따라 그린다','글의 쪽수만 센다','모르는 낱말만 적는다'], a:0, hint:'글쓴이가 하고 싶은 말은 제목과 중요한 문장에 있어요.', exp:'제목, 처음·가운데·끝, 반복되는 말과 중요한 문장을 살펴 중심 내용을 찾아요!' },
+    { lv:'elem', kind:'study', cat:'국어 2-1', unit:'7. 마음을 담아서 말해요', q:'기분이 상하지 않게 고운 말로 바꾼 것은 무엇일까요?', opts:['야, 이리 와!','○○아, 이리 와 줄래?','빨리 안 와?','왜 안 와!'], a:1, hint:'부드러운 말과 부탁하는 말을 써요.', exp:'상대의 기분을 생각하며 고운 말로 이야기해요!' },
+    { lv:'elem', kind:'study', cat:'국어 2-1', unit:'1. 만나서 반가워요!', q:'친구와 대화할 때 바른 태도는 무엇일까요?', opts:['상대의 말을 끊고 내 말만 한다','상대의 말을 집중해서 듣고 말차례를 지킨다','딴짓을 하며 듣는다','큰 소리로 떠든다'], a:1, hint:'말차례를 지키며 대화해요!', exp:'상대의 말을 집중해서 듣고 말차례를 지키며 대화해요!' },
+
+    // ===== 국어 2-2 =====
+    { lv:'elem', kind:'study', cat:'국어 2-2', unit:'4. 마음을 전해요', q:'설명하는 문장의 끝에 쓰는 문장 부호는 무엇일까요?', opts:['마침표(.)','물음표(?)','느낌표(!)','쉼표(,)'], a:0, hint:'"나는 학교에 갑니다" 끝에 붙여요.', exp:'설명하는 문장 끝에는 마침표(.)를 써요!' },
+    { lv:'elem', kind:'study', cat:'국어 2-2', unit:'4. 마음을 전해요', q:'묻는 문장의 끝에 쓰는 문장 부호는 무엇일까요?', opts:['마침표(.)','물음표(?)','느낌표(!)','큰따옴표(" ")'], a:1, hint:'"너는 어디에 가니" 끝에 붙여요.', exp:'묻는 문장 끝에는 물음표(?)를 써요!' },
+    { lv:'elem', kind:'study', cat:'국어 2-2', unit:'4. 마음을 전해요', q:'"와, 눈이 온다"에서 느낌을 크게 나타내려면 끝에 어떤 부호를 쓸까요?', opts:['마침표(.)','물음표(?)','느낌표(!)','쉼표(,)'], a:2, hint:'놀라고 기쁜 마음을 크게 나타내요.', exp:'느낌을 크게 나타내는 문장 끝에는 느낌표(!)를 써요!' },
+    { lv:'elem', kind:'study', cat:'국어 2-2', unit:'4. 마음을 전해요', q:'"지수야 같이 가자."에서 "지수야" 뒤에 알맞은 문장 부호는 무엇일까요?', opts:['마침표(.)','쉼표(,)','물음표(?)','느낌표(!)'], a:1, hint:'부르는 말 뒤에는 잠깐 쉬어요.', exp:'부르는 말 뒤에는 쉼표(,)를 써요: 지수야, 같이 가자.' },
+    { lv:'elem', kind:'study', cat:'국어 2-2', unit:'4. 마음을 전해요', q:'인물이 소리 내어 한 말에 쓰는 따옴표는 무엇일까요?', opts:['큰따옴표(" ")','작은따옴표(\' \')','쉼표(,)','마침표(.)'], a:0, hint:'입을 크게 벌려 말하면 큰따옴표!', exp:'소리 내어 한 말은 큰따옴표(" "), 마음속으로 한 말은 작은따옴표(\' \')예요!' },
+    { lv:'elem', kind:'study', cat:'국어 2-2', unit:'4. 마음을 전해요', q:'"나는 ( ) 오늘은 일찍 자야지 ( ) 하고 생각했다."에서 마음속으로 한 말에 알맞은 따옴표는 무엇일까요?', opts:['큰따옴표(" ")','작은따옴표(\' \')','물음표(?)','느낌표(!)'], a:1, hint:'"생각했다", "속으로"가 나오면 마음속으로 한 말이에요.', exp:'마음속으로 한 말에는 작은따옴표(\' \')를 써요!' },
+    { lv:'elem', kind:'study', cat:'국어 2-2', unit:'5. 바른 말로 이야기 나누어요', q:'날짜나 날수를 나타낼 때 바르게 쓴 말은 무엇일까요?', opts:['몇일','며칠','몇칠','며칟'], a:1, hint:'"몇 일"이 아니라 이렇게 써요.', exp:'"며칠"이 바른 말이에요!' },
+    { lv:'elem', kind:'study', cat:'국어 2-2', unit:'5. 바른 말로 이야기 나누어요', q:'"그릇을 깨끗이 씻는 일"을 바르게 쓴 말은 무엇일까요?', opts:['설겆이','설거지','설거징','설걷이'], a:1, hint:'그릇을 깨끗이 씻는 일이에요.', exp:'"설거지"가 바른 말이에요!' },
+    { lv:'elem', kind:'study', cat:'국어 2-2', unit:'5. 바른 말로 이야기 나누어요', q:'다음 중 맞춤법이 바른 말은 무엇일까요?', opts:['금새','오랫만','금세','왠일'], a:2, hint:'"금시에"가 줄어든 말이에요.', exp:'"금세", "오랜만", "웬일"이 바른 말이에요!' },
+    { lv:'elem', kind:'study', cat:'국어 2-2', unit:'5. 바른 말로 이야기 나누어요', q:'"어떻게 해"가 줄어든 바른 말은 무엇일까요?', opts:['어떻해','어떡해','어떻개','어떡케'], a:1, hint:'"어떻게"가 줄면 "어떡"이 돼요.', exp:'"어떡해"가 바른 말이에요!' },
+    { lv:'elem', kind:'study', cat:'국어 2-2', unit:'5. 바른 말로 이야기 나누어요', q:'"나와 형은 생김새가 ( )." 빈칸에 알맞은 말은 무엇일까요?', opts:['틀리다','다르다','같다','모른다'], a:1, hint:'서로 같지 않을 때 쓰는 말이에요.', exp:'서로 같지 않으면 "다르다", 답이나 계산이 맞지 않으면 "틀리다"예요!' },
+    { lv:'elem', kind:'study', cat:'국어 2-2', unit:'2. 서로 존중해요', q:'친구의 좋은 점을 진심으로 말해 주는 것은 무엇일까요?', opts:['칭찬','비난','불평','야단'], a:0, hint:'"잘했어!", "멋지다!" 하고 말해요.', exp:'상대의 좋은 점을 말해 주는 것은 칭찬이에요!' },
+    { lv:'elem', kind:'study', cat:'국어 2-2', unit:'3. 내용을 살펴요', q:'사물을 설명하는 글에 넣으면 알맞은 내용은 무엇일까요?', opts:['사물의 생김새와 쓰임새','내가 지난주에 먹은 간식','친구와 싸운 이야기','어제 꾼 꿈'], a:0, hint:'사물의 특징이 잘 드러나게 써요.', exp:'사물의 생김새, 색깔, 크기, 쓰임새 같은 특징을 자세히 써요!' },
+    { lv:'elem', kind:'study', cat:'국어 2-2', unit:'6. 매체를 경험해요', q:'인터넷에 댓글을 쓸 때의 바른 태도는 무엇일까요?', opts:['읽는 사람을 생각하며 바르게 쓴다','기분 나쁜 말을 쓴다','남의 글을 그대로 베낀다','비밀번호를 적는다'], a:0, hint:'글을 읽는 사람이 나의 말을 어떻게 느낄지 생각해요.', exp:'댓글도 읽는 사람을 생각하며 바르게 써야 해요!' },
+    { lv:'elem', kind:'study', cat:'국어 2-2', unit:'8. 나도 작가', q:'이야기를 읽고 이어질 이야기를 상상할 때 생각할 것은 무엇일까요?', opts:['앞의 내용과 인물의 성격','종이의 색','글씨의 크기','책의 두께'], a:0, hint:'앞에서 있었던 일과 인물이 어떤 사람인지 떠올려요.', exp:'앞의 내용, 인물의 성격, 사건의 흐름에 어울리게 이어질 이야기를 상상해요!' },
+
+    // ===== 수학 2-1 =====
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'1. 세 자리 수', q:'100은 10이 모두 몇 개 모인 수일까요?', opts:['5개','9개','10개','100개'], a:2, hint:'10개씩 묶음이 1개는 10, 2개는 20 …', exp:'100은 10이 10개 모인 수예요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'1. 세 자리 수', q:'352에서 숫자 5는 얼마를 나타낼까요?', opts:['5','50','500','5,000'], a:1, hint:'5는 십의 자리에 있어요.', exp:'352 = 300 + 50 + 2 → 5는 50을 나타내요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'1. 세 자리 수', q:'230부터 10씩 뛰어 세면 240 다음에 오는 수는 무엇일까요?', opts:['242','250','260','330'], a:1, hint:'10씩 커지는 규칙이에요.', exp:'240 다음은 250, 그다음은 260이에요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'1. 세 자리 수', q:'315와 351 중 더 큰 수는 무엇일까요?', opts:['315','351','같다','알 수 없다'], a:1, hint:'백의 자리가 같으면 십의 자리를 비교해요.', exp:'십의 자리 1보다 5가 크므로 351 > 315예요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'2. 여러 가지 도형', q:'삼각형의 변은 모두 몇 개일까요?', opts:['2개','3개','4개','5개'], a:1, hint:'꼭짓점의 수와 같아요.', exp:'삼각형은 변 3개, 꼭짓점 3개예요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'2. 여러 가지 도형', q:'사각형의 꼭짓점은 모두 몇 개일까요?', opts:['3개','4개','5개','6개'], a:1, hint:'변의 수와 같아요.', exp:'사각형은 변 4개, 꼭짓점 4개예요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'2. 여러 가지 도형', q:'원의 특징으로 알맞은 것은 무엇일까요?', opts:['꼭짓점이 3개이다','변이 모두 곧다','꼭짓점이 없고 둥글다','변이 4개이다'], a:2, hint:'동전이나 시계 모양을 떠올려 보세요.', exp:'원은 꼭짓점 없이 둥근 모양이에요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'2. 여러 가지 도형', q:'칠교판은 모두 몇 조각일까요?', opts:['5조각','6조각','7조각','8조각'], a:2, hint:'이름에 "칠(七)"이 들어 있어요!', exp:'칠교판은 7조각(삼각형 5개, 사각형 1개, 평행사변형 1개)이에요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'47 + 38은 얼마일까요?', opts:['75','84','85','95'], a:2, hint:'47 + 3 = 50으로 만들어서 더해 봐요.', exp:'47 + 38 = 47 + 3 + 35 = 50 + 35 = 85예요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'52 - 18은 얼마일까요?', opts:['34','36','44','46'], a:0, hint:'52에서 10을 빼고 다시 8을 빼 봐요.', exp:'52 - 18 = 34예요! (34 + 18 = 52)' },
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'34 + 18 = 52일 때, 52 - 18은 얼마일까요?', opts:['18','34','52','86'], a:1, hint:'덧셈식과 뺄셈식은 서로 거꾸로예요.', exp:'34 + 18 = 52이면 52 - 18 = 34, 52 - 34 = 18이에요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'28 + 15 - 9는 얼마일까요?', opts:['34','32','44','24'], a:0, hint:'앞에서부터 차례로 계산해요.', exp:'28 + 15 = 43, 43 - 9 = 34예요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'□ + 6 = 15에서 □에 들어갈 수는 무엇일까요?', opts:['7','8','9','21'], a:2, hint:'15 - 6을 계산해요.', exp:'□ = 15 - 6 = 9예요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'3. 덧셈과 뺄셈', q:'76 + 48은 얼마일까요?', opts:['114','124','134','224'], a:1, hint:'합이 세 자리 수가 될 수도 있어요.', exp:'76 + 48 = 124예요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'4. 길이 재기', q:'클립이나 손뼉 길이처럼 내 마음대로 정한 단위로 길이를 재면 무엇이 불편할까요?', opts:['길이가 짧아진다','사람마다 잰 값이 달라진다','자로 잴 수 없다','단위가 없어진다'], a:1, hint:'사람마다 클립의 크기가 조금씩 달라요.', exp:'사람마다 단위가 달라서 1cm 같은 약속된 단위가 필요해요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'4. 길이 재기', q:'자로 물건의 길이를 잴 때 바른 방법은 무엇일까요?', opts:['물건의 한끝을 자의 0 눈금에 맞춘다','물건을 자의 가운데에 놓는다','자의 끝 아무 곳에나 맞춘다','눈으로만 어림한다'], a:0, hint:'0 눈금에서 시작해야 해요.', exp:'물건의 한끝을 자의 0 눈금에 맞추고 다른 끝의 눈금을 읽어요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'5. 분류하기', q:'여러 가지 사물을 어떤 기준에 따라 나누는 것을 무엇이라고 할까요?', opts:['어림하기','분류하기','더하기','비교하기'], a:1, hint:'모양이나 색깔에 따라 나눠요.', exp:'기준에 따라 나누는 것을 분류라고 해요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'5. 분류하기', q:'분류할 때 무엇보다 먼저 정해야 하는 것은 무엇일까요?', opts:['기준','개수','순서','이름'], a:0, hint:'"색깔로 나눌까, 모양으로 나눌까?"', exp:'분류하기 전에 어떤 기준으로 나눌지 먼저 정해요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'6. 곱셈', q:'3 + 3 + 3 + 3을 곱셈식으로 바르게 나타낸 것은 무엇일까요?', opts:['3 × 3','3 × 4','4 × 4','3 + 4'], a:1, hint:'3이 모두 몇 번 더해졌나요?', exp:'3이 4번 더해져서 3 × 4 = 12, "3의 4배"예요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-1', unit:'6. 곱셈', q:'사과가 2개씩 5봉지 있으면 모두 몇 개일까요?', opts:['7개','10개','12개','25개'], a:1, hint:'2씩 5묶음이에요.', exp:'2 × 5 = 10 → 사과는 모두 10개예요!' },
+
+    // ===== 수학 2-2 =====
+    { lv:'elem', kind:'study', cat:'수학 2-2', unit:'1. 네 자리 수', q:'100이 10개인 수는 무엇일까요?', opts:['200','1,000','10,000','110'], a:1, hint:'100이 10개 모이면 1,000이에요!', exp:'100이 10개이면 1,000(천)이에요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-2', unit:'1. 네 자리 수', q:'3,482에서 숫자 4는 얼마를 나타낼까요?', opts:['4','40','400','4,000'], a:2, hint:'4는 백의 자리에 있어요.', exp:'3,482 = 3,000 + 400 + 80 + 2 → 4는 400을 나타내요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-2', unit:'1. 네 자리 수', q:'2,650부터 100씩 뛰어 세면 2,650 다음에 오는 수는 무엇일까요?', opts:['2,660','2,750','2,850','3,650'], a:1, hint:'100씩 커지는 규칙이에요.', exp:'2,650 → 2,750 → 2,850 → 2,950 → 3,050이에요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-2', unit:'1. 네 자리 수', q:'4,315와 4,298 중 더 큰 수는 무엇일까요?', opts:['4,315','4,298','같다','알 수 없다'], a:0, hint:'천의 자리가 같으면 백의 자리를 비교해요.', exp:'백의 자리 3이 2보다 크므로 4,315 > 4,298이에요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-2', unit:'2. 곱셈구구', q:'7 × 8은 얼마일까요?', opts:['48','54','56','64'], a:2, hint:'7×7=49에서 7을 한 번 더해요.', exp:'칠 팔 오십육! 7 × 8 = 56이에요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-2', unit:'2. 곱셈구구', q:'9 × 6은 얼마일까요?', opts:['45','48','54','56'], a:2, hint:'9×5=45에서 9를 한 번 더해요.', exp:'9 × 6 = 54예요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-2', unit:'2. 곱셈구구', q:'3 × 7과 7 × 3의 곱은 서로 같을까요?', opts:['같다 (21)','다르다 (3×7이 더 크다)','다르다 (7×3이 더 크다)','알 수 없다'], a:0, hint:'곱셈표에서 두 수의 자리를 바꾸어 보세요.', exp:'두 수의 순서를 바꾸어 곱해도 곱은 같아요: 3 × 7 = 7 × 3 = 21!' },
+    { lv:'elem', kind:'study', cat:'수학 2-2', unit:'2. 곱셈구구', q:'0 × 5는 얼마일까요?', opts:['0','1','5','50'], a:0, hint:'아무것도 5묶음이면 없어요.', exp:'0과 어떤 수를 곱하면 항상 0이에요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-2', unit:'3. 길이 재기', q:'1 m는 몇 cm일까요?', opts:['10 cm','50 cm','100 cm','1,000 cm'], a:2, hint:'m는 cm보다 100배 큰 단위예요.', exp:'1 m = 100 cm예요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-2', unit:'3. 길이 재기', q:'1 m 20 cm는 모두 몇 cm일까요?', opts:['12 cm','102 cm','120 cm','210 cm'], a:2, hint:'1 m = 100 cm로 바꾸어 더해요.', exp:'100 cm + 20 cm = 120 cm예요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-2', unit:'3. 길이 재기', q:'96 cm + 37 cm는 모두 몇 cm일까요?', opts:['123 cm','133 cm','143 cm','131 cm'], a:1, hint:'96 + 37을 받아올림해서 계산해요.', exp:'96 + 37 = 133 → 133 cm예요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-2', unit:'4. 시각과 시간', q:'1시간이 모두 몇 분인지 바르게 고른 것은 무엇일까요?', opts:['30분','50분','60분','100분'], a:2, hint:'시계의 긴바늘이 한 바퀴 돌면 1시간이에요.', exp:'1시간 = 60분이에요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-2', unit:'4. 시각과 시간', q:'시계에서 짧은바늘과 긴바늘은 각각 무엇을 가리킬까요?', opts:['짧은바늘: 분, 긴바늘: 시','짧은바늘: 시, 긴바늘: 분','둘 다 시를 가리킨다','둘 다 분을 가리킨다'], a:1, hint:'짧은바늘은 몇 시인지 알려 줘요.', exp:'짧은바늘은 시침, 긴바늘은 분침이에요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-2', unit:'4. 시각과 시간', q:'2시 15분에서 30분이 지나면 몇 시 몇 분일까요?', opts:['2시 35분','2시 45분','3시 15분','2시 50분'], a:1, hint:'15분 + 30분 = 45분!', exp:'2시 15분 + 30분 = 2시 45분이에요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-2', unit:'4. 시각과 시간', q:'하루는 모두 몇 시간일까요?', opts:['12시간','20시간','24시간','30시간'], a:2, hint:'오전 12시간 + 오후 12시간!', exp:'하루는 24시간이에요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-2', unit:'4. 시각과 시간', q:'1주일은 며칠일까요?', opts:['5일','6일','7일','10일'], a:2, hint:'월·화·수·목·금·토·일!', exp:'1주일은 7일이에요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-2', unit:'5. 표와 그래프', q:'자료를 조사하여 종류별 개수를 수로 정리한 것은 무엇일까요?', opts:['표','그래프','일기','편지'], a:0, hint:'칸을 나누어 개수를 숫자로 적어요.', exp:'자료를 수로 정리한 것은 표예요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-2', unit:'5. 표와 그래프', q:'자료의 많고 적음을 한눈에 비교하기 쉬운 것은 무엇일까요?', opts:['표','그래프','제목','날짜'], a:1, hint:'○, ×, /를 쌓아 올려 나타내요.', exp:'그래프로 나타내면 자료의 많고 적음을 한눈에 비교하기 쉬워요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-2', unit:'6. 규칙 찾기', q:'2, 4, 6, 8, 다음에 올 수는 무엇일까요?', opts:['9','10','11','12'], a:1, hint:'2씩 커지는 규칙이에요.', exp:'2씩 커지는 규칙 → 다음 수는 10이에요!' },
+    { lv:'elem', kind:'study', cat:'수학 2-2', unit:'6. 규칙 찾기', q:'1, 3, 5, 7, 다음에 올 수는 무엇일까요?', opts:['8','9','10','11'], a:1, hint:'2씩 커지는 규칙이에요.', exp:'1, 3, 5, 7, 9 — 2씩 커져요!' },
+
+    // ===== 통합 2-1 (나·자연·마을·세계) =====
+    { lv:'elem', kind:'study', cat:'통합 2-1', unit:'나', q:'몸이 아플 때 가장 먼저 해야 할 일은 무엇일까요?', opts:['그냥 참는다','어른께 바로 알린다','찬물을 많이 마신다','운동을 세게 한다'], a:1, hint:'혼자 참지 말고 알려요.', exp:'몸이 아플 때는 어른께 바로 알리고 어떻게 아픈지 이야기해요!' },
+    { lv:'elem', kind:'study', cat:'통합 2-1', unit:'나', q:'내가 자라면서 달라지는 모습으로 알맞은 것은 무엇일까요?', opts:['키와 몸무게가 커진다','할 수 있는 일이 줄어든다','몸이 작아진다','키가 그대로다'], a:0, hint:'어릴 적 사진과 지금을 비교해 보세요.', exp:'자라면서 키와 몸무게가 커지고 할 수 있는 일이 늘어나요!' },
+    { lv:'elem', kind:'study', cat:'통합 2-1', unit:'자연', q:'땅속에 사는 동물은 무엇일까요?', opts:['지렁이','나비','잠자리','참새'], a:0, hint:'흙을 파먹으며 땅속을 다녀요.', exp:'지렁이는 땅속에 살고, 나비·잠자리는 땅 위를 날아다녀요!' },
+    { lv:'elem', kind:'study', cat:'통합 2-1', unit:'자연', q:'식물이 자라는 데 필요한 것은 무엇일까요?', opts:['물과 햇빛','텔레비전','장난감','소리'], a:0, hint:'물을 주고 볕이 잘 드는 곳에 두어요.', exp:'식물은 물, 햇빛, 공기, 흙이 있어야 잘 자라요!' },
+    { lv:'elem', kind:'study', cat:'통합 2-1', unit:'자연', q:'반려동물과 함께할 때 알맞은 태도는 무엇일까요?', opts:['함부로 때린다','먹이와 물을 챙겨 준다','큰 소리로 놀란다','한 번도 만져 주지 않는다'], a:1, hint:'가족처럼 돌봐 줘요.', exp:'반려동물은 생명이 있는 가족이에요. 먹이와 물을 주고 아껴 줘요!' },
+    { lv:'elem', kind:'study', cat:'통합 2-1', unit:'마을', q:'마을 사람들이 하는 일을 조사할 때 알맞은 방법은 무엇일까요?', opts:['직접 가서 보고 여쭤본다','상상해서 지어 쓴다','아무것도 하지 않는다','친구 말만 듣고 끝낸다'], a:0, hint:'마을 탐험대가 되어 보세요.', exp:'직접 관찰하고 여쭤보며 조사하는 것이 바른 방법이에요!' },
+    { lv:'elem', kind:'study', cat:'통합 2-1', unit:'세계', q:'다른 나라의 인사말과 문화를 배울 때 알맞은 태도는 무엇일까요?', opts:['우리 것만 옳다고 한다','다름을 인정하고 존중한다','웃으며 따라 하지 않는다','무시한다'], a:1, hint:'틀린 것이 아니라 다른 거예요.', exp:'나라마다 문화가 다른 것을 존중하는 마음이 중요해요!' },
+
+    // ===== 통합 2-2 (계절·인물·물건·기억) =====
+    { lv:'elem', kind:'study', cat:'통합 2-2', unit:'계절', q:'봄, 여름, 가을, 겨울의 순서로 바른 것은 무엇일까요?', opts:['봄-가을-여름-겨울','봄-여름-가을-겨울','여름-봄-겨울-가을','가을-겨울-봄-여름'], a:1, hint:'봄 다음에 더워지는 계절이 와요.', exp:'봄 → 여름 → 가을 → 겨울 순서로 계절이 반복돼요!' },
+    { lv:'elem', kind:'study', cat:'통합 2-2', unit:'계절', q:'여름에 알맞은 옷차림은 무엇일까요?', opts:['두꺼운 패딩','반팔과 반바지','목도리와 장갑','털장갑과 귀마개'], a:1, hint:'여름은 덥고 땀이 나요.', exp:'여름에는 얇고 시원한 반팔·반바지가 좋아요!' },
+    { lv:'elem', kind:'study', cat:'통합 2-2', unit:'인물', q:'훌륭한 일을 해서 본받고 싶은 사람을 무엇이라고 할까요?', opts:['인물','물건','계절','장소'], a:0, hint:'위인도 여기에 들어요.', exp:'본받고 싶은 사람을 인물이라고 해요. 옛날 사람만이 아니라 우리 곁의 사람도 인물이에요!' },
+    { lv:'elem', kind:'study', cat:'통합 2-2', unit:'인물', q:'거북선과 여러 배로 바다를 지킨 조선의 장군은 누구일까요?', opts:['세종대왕','이순신','장영실','허준'], a:1, hint:'임진왜란 때 한산도 앞바다에서 크게 이겼어요.', exp:'이순신 장군은 조선의 장군으로 거북선으로 바다를 지켰어요!' },
+    { lv:'elem', kind:'study', cat:'통합 2-2', unit:'인물', q:'세종대왕 때 스스로 시간을 알려 주는 물시계를 만드는 데 앞장선 사람은 누구일까요?', opts:['장영실','이순신','김정호','정약용'], a:0, hint:'세종대왕 때 뛰어난 발명을 했어요.', exp:'장영실은 스스로 시간을 알려 주는 물시계 자격루를 만드는 데 앞장섰어요!' },
+    { lv:'elem', kind:'study', cat:'통합 2-2', unit:'인물', q:'인물을 알아보는 차례로 알맞은 것은 무엇일까요?', opts:['인물 정하기 → 아는 것·궁금한 것 쓰기 → 찾아보기 → 정리하기','찾아보기 → 인물 정하기 → 정리하기 → 아는 것 쓰기','정리하기 → 찾아보기 → 인물 정하기 → 아는 것 쓰기','아는 것 쓰기 → 정리하기 → 인물 정하기 → 찾아보기'], a:0, hint:'먼저 누구를 알아볼지 정해요.', exp:'인물 정하기 → 아는 것 쓰기 → 궁금한 것 쓰기 → 찾아보기 → 정리하기 → 본받을 점 찾기 순서예요!' },
+    { lv:'elem', kind:'study', cat:'통합 2-2', unit:'물건', q:'불편한 물건을 더 편리하게 바꾸거나 새로운 물건을 만드는 것은 무엇일까요?', opts:['발명','청소','분류','운동'], a:0, hint:'2학년 물건 주제의 핵심 낱말이에요.', exp:'불편을 개선하고 새롭게 만드는 것이 발명이에요!' },
+    { lv:'elem', kind:'study', cat:'통합 2-2', unit:'물건', q:'모두를 위한 생활환경을 만드는 예로 알맞은 것은 무엇일까요?', opts:['가게 앞에 계단만 두기','휠체어도 지나갈 수 있는 경사로 만들기','신호등 없애기','손잡이가 없는 문 달기'], a:1, hint:'휠체어나 유모차도 다닐 수 있어야 해요.', exp:'경사로, 손잡이처럼 누구나 편하게 쓸 수 있는 환경이 모두를 위한 생활환경이에요!' },
+    { lv:'elem', kind:'study', cat:'통합 2-2', unit:'기억', q:'2학년 생활을 돌아보고 3학년을 준비하는 통합교과 주제는 무엇일까요?', opts:['계절','인물','물건','기억'], a:3, hint:'12월에 마지막으로 배우는 주제예요.', exp:'2학년 2학기 마지막 주제 "기억"에서 한 해를 돌아보고 3학년을 준비해요!' },
   ];
   const DAILY_DECK_SIZE = 300;
   function getTodayQuizKey() {
@@ -2774,6 +2873,20 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
       const kinderEngStatic = (typeof KINDER_EASY_BANK !== 'undefined' ? KINDER_EASY_BANK : []).filter(q => q && q.q && q.cat && q.cat.includes('영어') && isKinderSafeQ(q));
       for (const item of kinderEngStatic) {
         if (deck.length >= DAILY_DECK_SIZE) break;
+        if (!seenDeck.has(item.q)) { seenDeck.add(item.q); deck.push(item); }
+      }
+      // 0-2) 2022 개정 초2 1·2학기 과목별 83문항(G2_CURRICULUM_BANK)도 매일 300 덱에 모두 포함!
+      const g2Static = (typeof G2_CURRICULUM_BANK !== 'undefined' ? G2_CURRICULUM_BANK : []);
+      for (const item of g2Static) {
+        if (deck.length >= DAILY_DECK_SIZE) break;
+        if (!item || !item.q) continue;
+        if (item.q.includes('%') || item.q.includes('퍼센트') || item.q.includes('할인')) continue;
+        if (!seenDeck.has(item.q)) { seenDeck.add(item.q); deck.push(item); }
+      }
+      // 0-3) 기존 초등 5기둥(한자 8급·속담·국어·상식·도덕, ELEM_FIVE_PILLAR_BANK)도 매일 골고루 포함!
+      for (const item of ELEM_FIVE_PILLAR_BANK) {
+        if (deck.length >= DAILY_DECK_SIZE) break;
+        if (!item || !item.q) continue;
         if (!seenDeck.has(item.q)) { seenDeck.add(item.q); deck.push(item); }
       }
       for (const item of freshStatic) {
@@ -3319,6 +3432,24 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
   function getPassNeed() {
     return Math.ceil(getRoundTotal() * 0.6);
   }
+  // 초2 1·2학기 과목별 문항의 학기·단원 배지 정보 (예: [2-1] 국어 · 4. 분위기를 살려 읽어요)
+  function getG2Meta(item) {
+    if (!item || !item.unit) return null;
+    const m = String(item.cat || '').match(/^(국어|수학|통합)\s*2-([12])$/);
+    if (!m) return null;
+    return {
+      subject: m[1], sem: '2-' + m[2], tag: `[2-${m[2]}]`,
+      short: `초2 [2-${m[2]}] ${m[1]}`,
+      label: `[2-${m[2]}] ${m[1]} · ${item.unit}`,
+      full: `초2 [2-${m[2]}] ${m[1]} · ${item.unit}`
+    };
+  }
+  function formatQuizCatLabel(item, shortPrefix) {
+    const lvLabel = item.lv === 'easy' ? (shortPrefix ? '7살' : '유치원') : item.lv === 'high' ? '고학년' : (shortPrefix ? '초등' : '저학년');
+    const g2 = getG2Meta(item);
+    if (g2) return shortPrefix ? g2.full : g2.short;
+    return `${lvLabel} · ${item.cat}`;
+  }
 
   function buildFiveQuiz(lv) {
     const roundSeen = new Set();
@@ -3372,26 +3503,32 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     }
     const useLv = lv === 'all' ? ['easy','elem'][genRandInt(0, 1)] : (lv === 'high' ? 'elem' : lv);
     const extraFive = (typeof ELEM_FIVE_PILLAR_BANK !== 'undefined' ? ELEM_FIVE_PILLAR_BANK : []);
-    // EXACT ratio: 국어·속담 30% (3) · 수학 25% (2~3) · 한자8급 25% (2~3) · 상식·도덕 20% (2)
-    const koreanPool = [...QUIZ_BANK, ...WORLD_STUDY_BANK, ...extraFive].filter(q => q.kind === 'study' && q.cat && (q.cat.includes('국어') || q.cat.includes('속담')));
+    const g2Bank = (typeof G2_CURRICULUM_BANK !== 'undefined' ? G2_CURRICULUM_BANK : []);
+    // 2022 개정 초2 1·2학기 과목별 83문항: 국어(2-1·2-2) / 수학(2-1·2-2) / 통합(2-1·2-2)
+    const g2Korean = g2Bank.filter(q => q.kind === 'study' && q.cat && q.cat.includes('국어'));
+    const g2Math = g2Bank.filter(q => q.kind === 'study' && q.cat && q.cat.includes('수학'));
+    const g2World = g2Bank.filter(q => q.kind === 'study' && q.cat && q.cat.includes('통합'));
+    // EXACT ratio: 국어·속담 30% (3) · 수학 30% (3) · 한자8급 20% (2) · 통합·상식·도덕 10% (1) · 넌센스 10% (1)
+    const koreanPool = [...QUIZ_BANK, ...WORLD_STUDY_BANK, ...extraFive, ...g2Korean].filter(q => q.kind === 'study' && q.cat && (q.cat.includes('국어') || q.cat.includes('속담')));
+    const mathPool = [...QUIZ_BANK, ...WORLD_STUDY_BANK, ...extraFive, ...g2Math].filter(q => q.kind === 'study' && q.cat && q.cat.includes('수학'));
     const hanjaPool = [...WORLD_STUDY_BANK, ...extraFive].filter(q => q.cat && q.cat.includes('한자'));
-    const worldPool = [...WORLD_STUDY_BANK, ...extraFive].filter(q => !q.cat || (!q.cat.includes('국어') && !q.cat.includes('속담') && !q.cat.includes('한자')));
+    const worldPool = [...WORLD_STUDY_BANK, ...extraFive, ...g2World].filter(q => q.kind === 'study' && q.cat && !q.cat.includes('국어') && !q.cat.includes('속담') && !q.cat.includes('한자') && !q.cat.includes('수학') && !q.cat.includes('넌센스'));
     const funOnePool = [...QUIZ_BANK.filter(q => q.kind === 'fun'), ...EXTRA_FUN];
-    const mathGetsExtra = Math.random() < 0.5;
     const list = [
-      // 국어·속담 30% (3문제)
+      // 국어·속담 30% (3문제) — 그중 1문제는 초2 국어 2-1/2-2에서!
+      pickFresh(g2Korean, roundSeen, useLv),
       pickFresh(koreanPool, roundSeen, useLv),
       pickFresh(koreanPool, roundSeen, useLv),
-      pickFresh(koreanPool, roundSeen, useLv),
-      // 수학 25% (2~3문제)
+      // 수학 30% (3문제) — 그중 1문제는 초2 수학 2-1/2-2에서, 1문제는 계산 문제!
+      pickFresh(g2Math, roundSeen, useLv),
+      pickFresh(mathPool, roundSeen, useLv),
       genFreshDynamic(useLv, roundSeen),
-      genFreshDynamic(useLv, roundSeen),
-      mathGetsExtra ? genFreshDynamic(useLv, roundSeen) : pickFresh(hanjaPool, roundSeen, useLv),
-      // 한자8급 25% (2~3문제)
+      // 한자8급 20% (2문제)
       pickFresh(hanjaPool, roundSeen, useLv),
       pickFresh(hanjaPool, roundSeen, useLv),
-      // 그외 상식 1문제 + 넌센스·유머 1문제!
+      // 초2 통합교과(2-1·2-2) + 기존 상식·도덕 1문제
       pickFresh(worldPool, roundSeen, useLv),
+      // 넌센스·유머 1문제!
       pickFresh(funOnePool, roundSeen, useLv)
     ].filter(Boolean);
     const shuffled = balanceAnswerSlots(shuffle(list).slice(0, 10));
@@ -3839,7 +3976,13 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     const deckProg = (typeof getDailyDeckRemaining === 'function') ? getDailyDeckRemaining() : null;
     const deckTxt = deckProg ? ` · 오늘 ${Math.min(deckProg.used, deckProg.total)}/${deckProg.total}` : '';
     document.getElementById('quizStep').textContent = `문제 ${qIndex + 1} / ${totalQ} (맞힌 수: ${qResults.filter(x => x === 'ok').length})${deckTxt}`;
-    document.getElementById('quizCat').textContent = `${item.lv === 'easy' ? '유치원' : item.lv === 'high' ? '고학년' : '저학년'} · ${item.cat}`;
+    document.getElementById('quizCat').textContent = formatQuizCatLabel(item, false);
+    const unitEl = document.getElementById('quizUnit');
+    if (unitEl) {
+      const g2m = getG2Meta(item);
+      if (g2m) { unitEl.textContent = `📖 단원: ${item.unit}`; unitEl.style.display = ''; }
+      else { unitEl.textContent = ''; unitEl.style.display = 'none'; }
+    }
     document.getElementById('quizQ').textContent = item.q;
     document.getElementById('hintText').className = 'hint-text';
     document.getElementById('hintText').textContent = '';
@@ -4353,7 +4496,8 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     hintUsed = true;
     const item = quizList[qIndex];
     const h = document.getElementById('hintText');
-    h.textContent = `힌트: ${item.hint || '천천히 다시 읽어 보세요!'}`;
+    const hg2 = getG2Meta(item);
+    h.textContent = `${hg2 ? `📖 ${hg2.full} · ` : ''}힌트: ${item.hint || '천천히 다시 읽어 보세요!'}`;
     h.classList.add('show');
     document.getElementById('hintBtn').disabled = true;
     document.getElementById('hintBtn').textContent = '힌트 사용함';
@@ -4690,7 +4834,9 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
           <div style="overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px;">` +
           missed.map(({ it }) => {
             const ans = it.opts && it.opts[it.a] !== undefined ? it.opts[it.a] : (it.word || '');
+            const g2m = getG2Meta(it);
             return `<div style="padding:10px 14px;border-radius:14px;background:#FFFFFF;border:2px solid #FDE68A;">
+              ${g2m ? `<div style="font-size:11px;font-weight:800;color:#64748B;margin-bottom:2px;">📖 ${g2m.label}</div>` : ''}
               <div style="font-size:16px;font-weight:800;color:#0F172A;line-height:1.4;">Q. ${it.q}</div>
               <div style="font-size:17px;font-family:'Jua',sans-serif;color:#15803D;margin-top:4px;">✅ 정답: ${ans}</div>
               ${it.exp ? `<div style="font-size:14px;color:#475569;margin-top:3px;line-height:1.4;">💡 ${it.exp}</div>` : ''}
@@ -4951,7 +5097,9 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
           box.innerHTML = `<div style="font-family:'Jua',sans-serif;font-size:18px;color:#B45309;margin-bottom:8px;">📝 틀린 문제 다시 보기 (${missed.length}개)</div>` +
             missed.map(({ it }) => {
               const ans = it.opts && it.opts[it.a] !== undefined ? it.opts[it.a] : (it.word || '');
+              const g2m = getG2Meta(it);
               return `<div style="padding:8px 10px;margin-bottom:6px;border-radius:12px;background:#FFFFFF;border:1.5px solid #FDE68A;">
+                ${g2m ? `<div style="font-size:11px;font-weight:800;color:#64748B;margin-bottom:2px;">📖 ${g2m.label}</div>` : ''}
                 <div style="font-size:15px;font-weight:800;color:#0F172A;line-height:1.35;">Q. ${it.q}</div>
                 <div style="font-size:15px;font-weight:800;color:#15803D;margin-top:3px;">✅ 정답: ${ans}</div>
                 ${it.exp ? `<div style="font-size:13px;color:#475569;margin-top:2px;line-height:1.35;">💡 ${it.exp}</div>` : ''}
@@ -4998,7 +5146,7 @@ window.MEGA_DATA=[[10033,"메가이상해꽃","grass","poison",3],[10034,"메가
     }
 
     const item = d.q[d.done];
-    document.getElementById('dailyCat').textContent = `${item.lv === 'easy' ? '7살' : '초등'} · ${item.cat}`;
+    document.getElementById('dailyCat').textContent = formatQuizCatLabel(item, true);
     document.getElementById('dailyQ').textContent = item.q;
     item.opts.forEach((lbl, idx) => {
       const b = document.createElement('button');
